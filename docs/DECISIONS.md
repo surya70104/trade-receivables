@@ -261,3 +261,17 @@ the part of DEC-22 that put connection status on both screens. The link does not
 Screens still show an error when loading or saving fails. The backend health check stays at
 `/api/health`. The test-data warning stays.
 
+
+## DEC-24: Stage 5B screens (30 Nov 2026)
+
+The owner replied "build it" after the description of 5B. This approves the screens, not any
+audit rule.
+
+- A bills screen (year, exact customer code filter, 100 per page) and a customer summary
+  (both years side by side, bill counts that open the bills behind them, 100 per page). The
+  engagement screen links to both.
+- Unknown customers are marked. The share is marked provisional.
+- All figures come from the backend; the screens add up nothing.
+- Added while building: an optional "Show audit columns" view, where blank is shown as "not
+  given"; the year, filter and page are kept in the page address.
+- Showing customer totals above the ageing totals belongs to 5C.

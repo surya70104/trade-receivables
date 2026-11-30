@@ -147,3 +147,90 @@ export async function uploadFile(id: string, file: File): Promise<UploadResult> 
     body: form,
   })) as UploadResult;
 }
+
+export const PAGE_SIZE = 100;
+
+export interface Bill {
+  id: string;
+  party_code: string;
+  party_name: string | null;
+  in_customer_list: boolean;
+  ledger: string | null;
+  bill_number: string | null;
+  bill_date: string | null;
+  amount: string;
+  due_date: string | null;
+  no_due_date_agreed: boolean | null;
+  transaction_date: string | null;
+  current_status: "current" | "non_current" | null;
+  unbilled: boolean | null;
+  disputed: boolean | null;
+  credit_quality: "good" | "significant_increase" | "impaired" | null;
+  secured: boolean | null;
+}
+
+export interface BillPage {
+  total: number;
+  limit: number;
+  offset: number;
+  bills: Bill[];
+}
+
+export interface Totals {
+  bills: number;
+  positive: string;
+  credit: string;
+  net: string;
+}
+
+export interface CustomerAmounts extends Totals {
+  share_percent: string | null;
+}
+
+export interface PartySummary {
+  total_customers: number;
+  limit: number;
+  offset: number;
+  share_rule_status: string;
+  years: {
+    kind: PeriodKind;
+    reporting_date: string;
+    totals: Totals & { positive_net_total: string };
+  }[];
+  customers: {
+    party_code: string;
+    party_name: string | null;
+    in_customer_list: boolean;
+    current: CustomerAmounts;
+    prior: CustomerAmounts | null;
+  }[];
+}
+
+const pageQuery = (page: number) => ({
+  limit: String(PAGE_SIZE),
+  offset: String((page - 1) * PAGE_SIZE),
+});
+
+export async function listBills(
+  id: string,
+  year: PeriodKind,
+  customer: string | null,
+  page: number,
+): Promise<BillPage> {
+  const query = new URLSearchParams({ period: year, ...pageQuery(page) });
+  if (customer) query.set("party_code", customer);
+  const body = await request(`${engagementPath(id)}/bills?${query}`);
+  if (!isObject(body) || !Array.isArray(body.bills)) {
+    throw new ApiError("The backend's answer could not be read.", 200);
+  }
+  return body as unknown as BillPage;
+}
+
+export async function getPartySummary(id: string, page: number): Promise<PartySummary> {
+  const query = new URLSearchParams(pageQuery(page));
+  const body = await request(`${engagementPath(id)}/party-summary?${query}`);
+  if (!isObject(body) || !Array.isArray(body.customers) || !Array.isArray(body.years)) {
+    throw new ApiError("The backend's answer could not be read.", 200);
+  }
+  return body as unknown as PartySummary;
+}

@@ -3,8 +3,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import { type Engagement, getEngagement } from "../api";
 import { BookBalanceCard } from "../components/BookBalanceCard";
-import { BUTTON_PLAIN, ErrorMessage, Loading } from "../components/Messages";
+import { BUTTON_PLAIN, CARD, ErrorMessage, Loading } from "../components/Messages";
 import { UploadCard } from "../components/UploadCard";
+import { href } from "../router";
 
 export function EngagementPage({ id }: { id: string }) {
   const [engagement, setEngagement] = useState<Engagement | null>(null);
@@ -54,6 +55,29 @@ export function EngagementPage({ id }: { id: string }) {
             ))}
           </div>
           <UploadCard engagementId={engagement.id} />
+          <nav aria-label="Saved data" className={`${CARD} space-y-2`}>
+            <h2 className="text-lg font-medium">Saved data</h2>
+            <div className="flex flex-wrap gap-3">
+              <a
+                className={BUTTON_PLAIN}
+                href={href({
+                  name: "bills",
+                  id: engagement.id,
+                  year: "current",
+                  customer: null,
+                  page: 1,
+                })}
+              >
+                View bills
+              </a>
+              <a
+                className={BUTTON_PLAIN}
+                href={href({ name: "customers", id: engagement.id, page: 1 })}
+              >
+                Customer summary
+              </a>
+            </div>
+          </nav>
         </>
       )}
     </div>

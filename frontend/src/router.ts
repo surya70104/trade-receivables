@@ -1,24 +1,63 @@
 // A hash router with no extra library, following the Working Paper Binder.
-//   #/                    engagements
-//   #/engagements/<id>    one engagement: years, book balances, template and upload
+//   #/                                  engagements
+//   #/engagements/<id>                  one engagement
+//   #/engagements/<id>/bills            its bills   (?year=prior&customer=C001&page=2)
+//   #/engagements/<id>/customers        its customer summary   (?page=2)
+// Filters live in the address, so the browser's Back button returns to the same view.
 import { useEffect, useState } from "react";
+
+import type { PeriodKind } from "./api";
 
 export type Route =
   | { name: "engagements" }
   | { name: "engagement"; id: string }
+  | { name: "bills"; id: string; year: PeriodKind; customer: string | null; page: number }
+  | { name: "customers"; id: string; page: number }
   | { name: "not-found" };
 
+const MAX_CODE = 200;
+const MAX_PAGE = 10_000;
+
+function pageNumber(value: string | null): number {
+  const page = Number(value);
+  return Number.isInteger(page) && page >= 1 && page <= MAX_PAGE ? page : 1;
+}
+
 export function parseRoute(hash: string): Route {
-  const path = hash.replace(/^#/, "");
+  const [path = "", query = ""] = hash.replace(/^#/, "").split(/\?(.*)/s);
   if (path === "" || path === "/") return { name: "engagements" };
   // Only a well-formed id reaches a backend address.
-  const found = /^\/engagements\/([0-9a-fA-F-]{36})$/.exec(path);
-  if (found?.[1]) return { name: "engagement", id: found[1] };
-  return { name: "not-found" };
+  const found = /^\/engagements\/([0-9a-fA-F-]{36})(\/bills|\/customers)?$/.exec(path);
+  const id = found?.[1];
+  if (!id) return { name: "not-found" };
+  const values = new URLSearchParams(query);
+  const page = pageNumber(values.get("page"));
+  if (found[2] === "/customers") return { name: "customers", id, page };
+  if (found[2] === "/bills") {
+    const code = values.get("customer")?.trim() ?? "";
+    return {
+      name: "bills",
+      id,
+      year: values.get("year") === "prior" ? "prior" : "current",
+      customer: code && code.length <= MAX_CODE && !code.includes("\u0000") ? code : null,
+      page,
+    };
+  }
+  return { name: "engagement", id };
 }
 
 export function href(route: Exclude<Route, { name: "not-found" }>): string {
-  return route.name === "engagement" ? `#/engagements/${route.id}` : "#/";
+  if (route.name === "engagements") return "#/";
+  const base = `#/engagements/${route.id}`;
+  if (route.name === "engagement") return base;
+  const values = new URLSearchParams();
+  if (route.name === "bills") {
+    if (route.year === "prior") values.set("year", "prior");
+    if (route.customer) values.set("customer", route.customer);
+  }
+  if (route.page > 1) values.set("page", String(route.page));
+  const query = values.toString();
+  return `${base}/${route.name}${query ? `?${query}` : ""}`;
 }
 
 export function useRoute(): Route {
