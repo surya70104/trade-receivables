@@ -1,0 +1,47 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+.claude/settings.local.json
+
+# Local runtime data (uploads, exports, attachments)
+var/
+
+# Client data files are never committed. Made-up test fixtures and the blank
+# upload template are the only exceptions.
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.pdf
+*.zip
+*.dump
+*.bak
+!backend/tests/fixtures/**/*.xlsx
+!backend/tests/fixtures/**/*.csv
+!backend/templates/upload_template.xlsx
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Logs and system files
+*.log
+Thumbs.db
+.DS_Store
