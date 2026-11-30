@@ -9,7 +9,9 @@ Version 0.1 (Stage 1), 30 November 2026.
 
 A link requirement marked *approved* means the feature is required and no listed item blocks it.
 It does not mean a CA has approved any accounting or audit rule. No link requirement is
-complete yet. The basic upload (P-08) is built and tested, not yet accepted.
+complete yet. The basic upload (P-08) and the customer summary API (part of L-05 and L-06,
+using provisional P-18) are built and tested, not yet accepted. L-05 and L-06 still need their
+screens, and showing the summary with the ageing totals.
 
 ## A. Requirements from the link
 
@@ -77,7 +79,7 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 | R-19 | Negative confirmations are not the sole substantive procedure unless all four conditions hold: low assessed risk with evidence that controls operate; many small, similar items; very low expected exception rate; no known reason for recipients to disregard requests | 15 | open |
 | R-20 | Evaluate whether the results give relevant and reliable evidence or more work is needed | 16 | open |
 
-## C. Design proposals (only P-08 is approved)
+## C. Design proposals (only P-08 and, provisionally, P-18 are approved)
 
 | ID | Proposal | Approver | Stage | Status |
 |---|---|---|---|---|
@@ -98,6 +100,7 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 | P-15 | Screen designs follow the Working Paper Binder's patterns | Owner | 5 | open |
 | P-16 | Loss-allowance calculation is excluded | Link sender | 4 | open |
 | P-17 | Further template columns (split from P-08): due date, transaction date, whether amounts are gross, current or non-current, unbilled, disputed, credit quality, secured; customer classification, related party, director-linked debt, contact and address details | CA | 4 | open |
+| P-18 | Customer share = the customer's positive net total ÷ all positive customer net totals × 100; no share for a zero or negative net total. **Provisional** | Owner (DEC-17); CA to confirm | 4 | tested |
 
 ## D. Open questions
 

@@ -112,19 +112,25 @@ def set_book_balance(
 
 
 def list_bills(
-    session: Session, engagement_id: uuid.UUID, kind: PeriodKind, limit: int, offset: int
+    session: Session,
+    engagement_id: uuid.UUID,
+    kind: PeriodKind,
+    limit: int,
+    offset: int,
+    party_code: str | None = None,
 ) -> BillPage:
     get_engagement(session, engagement_id)
     period = periods_of(session, engagement_id).get(kind)
     if period is None:
         raise NotFound(f"This engagement has no {kind} year.")
-    total = session.scalar(
-        select(func.count()).select_from(Bill).where(Bill.period_id == period.id)
-    )
+    wanted = [Bill.period_id == period.id]
+    if party_code is not None:
+        wanted.append(Bill.party_code == party_code)
+    total = session.scalar(select(func.count()).select_from(Bill).where(*wanted))
     rows = session.execute(
         select(Bill, Party.name)
         .outerjoin(Party, Party.id == Bill.party_id)
-        .where(Bill.period_id == period.id)
+        .where(*wanted)
         .order_by(Bill.party_code, Bill.bill_date.nulls_last(), Bill.bill_number, Bill.id)
         .limit(limit)
         .offset(offset)

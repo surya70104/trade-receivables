@@ -145,3 +145,31 @@ Engagement and API:
 - While there is no sign-in, the app answers only to the names 127.0.0.1 and localhost and
   refuses changes sent by other websites. This must be revisited before any deployment.
 - The uploaded file itself is not kept; only its name and upload time are recorded.
+
+## DEC-17: Stage 4B customer summary (30 Nov 2026)
+
+The owner replied "build it" after being shown this plan. Design choices, not CA approval.
+
+- Group by customer code, including codes not in the customer list (marked as such).
+- Include all uploaded bills, including undated bills and credits.
+- Show positive amounts, credits, net total and bill count, for both years. A customer with
+  bills in one year shows zero for the other. Without a prior year, none is shown.
+- Customers with no bills in either year are not listed.
+- Order: largest current-year net total, then customer code.
+- Share (**provisional until a CA confirms it**, P-18): the customer's positive net total as a
+  percentage of all positive customer net totals, with 2 decimals. A zero or negative net
+  total has no share; with no positive totals there are no shares.
+- The bills behind a total can be listed by customer code and year.
+- No new tables; figures are calculated from the saved bills when asked for.
+
+## DEC-18: Choices made while building 4B, for the owner to review (30 Nov 2026)
+
+These were not spelled out in the approved plan.
+
+- Shares round halves upward.
+- A page holds 100 customers unless asked otherwise, at most 500. Year totals and shares
+  always cover every customer.
+- The answer includes the positive net total that shares are measured against, and says that
+  the share rule is provisional.
+- Customer codes with equal totals are ordered by character code, so capitals come before
+  small letters.

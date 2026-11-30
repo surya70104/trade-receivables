@@ -18,7 +18,9 @@ from oak_receivables.schemas.engagements import (
     PeriodKind,
     UploadOut,
 )
+from oak_receivables.schemas.party_summary import PartySummary
 from oak_receivables.services import engagements as service
+from oak_receivables.services.party_summary import party_summary
 from oak_receivables.services.template import build_template
 from oak_receivables.services.uploads import save_upload
 from oak_receivables.services.workbook import MAX_FILE_BYTES
@@ -80,7 +82,22 @@ def list_bills(
     engagement_id: uuid.UUID,
     session: SessionDep,
     period: PeriodKind = "current",
+    # Exactly as shown in the customer summary. The pattern refuses the one character the
+    # database cannot take.
+    party_code: Annotated[
+        str | None, Query(min_length=1, max_length=200, pattern=r"^[^\x00]+$")
+    ] = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
     offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
 ) -> BillPage:
-    return service.list_bills(session, engagement_id, period, limit, offset)
+    return service.list_bills(session, engagement_id, period, limit, offset, party_code)
+
+
+@router.get("/engagements/{engagement_id}/party-summary")
+def get_party_summary(
+    engagement_id: uuid.UUID,
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+    offset: Annotated[int, Query(ge=0, le=1_000_000)] = 0,
+) -> PartySummary:
+    return party_summary(session, engagement_id, limit, offset)

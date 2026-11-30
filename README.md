@@ -3,9 +3,10 @@
 An audit module for checking and documenting trade receivables: ageing, party summary,
 exceptions, SA 505 confirmations and a signed working paper.
 
-**Status:** Stage 4A (Excel upload) built. Engagement setup, book balances, the Excel template,
-upload with validation and a bill list work through the API. There are no audit screens,
-totals or ageing yet.
+**Status:** Stages 4A (Excel upload) and 4B (customer totals) built. Engagement setup, book
+balances, the Excel template, upload with validation, the bill list and the customer summary
+work through the API. There are no audit screens or ageing yet. The customer share rule is
+provisional until a CA confirms it.
 
 **Use only made-up or fully anonymised data: there is no sign-in yet. Run it on this computer
 only.**
@@ -118,6 +119,9 @@ Start both parts (see Run), then open <http://127.0.0.1:8020/docs>. For each req
 4. `GET /api/engagements/{engagement_id}/bills`: see the saved bills.
 5. `PUT /api/engagements/{engagement_id}/periods/{kind}/book-balance`: enter a book balance
    as text, for example `"174450.85"`.
+
+6. `GET /api/engagements/{engagement_id}/party-summary`: see each customer's totals. To see
+   the bills behind one, use step 4 with that `party_code` and year.
 
 An engagement accepts one successful upload. The app cannot delete data.
 
