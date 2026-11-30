@@ -253,3 +253,11 @@ screens, not any audit rule.
 - The upload summary is shown only right after the upload; the saved data stays.
 - Both screens carry a warning to use only made-up or anonymised data.
 - Added while building: connection status is its own component.
+
+## DEC-23: Connection status removed from the screens (30 Nov 2026)
+
+The owner asked to remove the connection status and its "Check again" button. This replaces
+the part of DEC-22 that put connection status on both screens. The link does not ask for it.
+Screens still show an error when loading or saving fails. The backend health check stays at
+`/api/health`. The test-data warning stays.
+

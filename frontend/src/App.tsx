@@ -1,4 +1,3 @@
-import { ConnectionStatus } from "./components/ConnectionStatus";
 import { EngagementPage } from "./pages/EngagementPage";
 import { EngagementsPage } from "./pages/EngagementsPage";
 import { useRoute } from "./router";
@@ -12,7 +11,6 @@ export function App() {
           <a href="#/" className="text-lg font-semibold hover:underline">
             Trade Receivables <span className="text-sm font-normal text-slate-500">OAK Audit</span>
           </a>
-          <ConnectionStatus />
         </div>
         <p className="bg-amber-100 px-6 py-1.5 text-center text-sm text-amber-900">
           Test version without sign-in. Use only made-up or fully anonymised data.

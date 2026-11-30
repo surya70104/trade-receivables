@@ -3,13 +3,6 @@ import { vi } from "vitest";
 
 export const ID = "11111111-1111-4111-8111-111111111111";
 
-export const HEALTH = {
-  status: "ok",
-  module: "trade-receivables",
-  version: "0.1.0",
-  database: "connected",
-};
-
 export const ENGAGEMENT = {
   id: ID,
   reference: "DEMO-1",
@@ -25,16 +18,15 @@ export const answer = (body: unknown, status = 200) =>
 
 export type Reply = () => Response | Promise<Response>;
 
-/** Routes are "METHOD /path". Health always answers unless a test replaces it. */
+/** Routes are "METHOD /path". Any other request fails the test. */
 export function backend(routes: Record<string, Reply>) {
   const calls: { key: string; init: RequestInit | undefined }[] = [];
-  const all: Record<string, Reply> = { "GET /api/health": () => answer(HEALTH), ...routes };
   vi.stubGlobal(
     "fetch",
     vi.fn(async (path: string, init?: RequestInit) => {
       const key = `${init?.method ?? "GET"} ${path}`;
       calls.push({ key, init });
-      const reply = all[key];
+      const reply = routes[key];
       if (!reply) throw new Error(`unexpected request ${key}`);
       return reply();
     }),

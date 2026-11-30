@@ -1,12 +1,5 @@
 // Every call to the backend goes through this file. Money stays text in both directions.
 
-export interface Health {
-  status: "ok";
-  module: string;
-  version: string;
-  database: "not_configured" | "connected" | "unreachable";
-}
-
 export type PeriodKind = "current" | "prior";
 
 export interface Period {
@@ -118,25 +111,6 @@ const json = (method: string, body: unknown): RequestInit => ({
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 });
-
-function isHealth(value: unknown): value is Health {
-  return (
-    isObject(value) &&
-    value.status === "ok" &&
-    value.module === "trade-receivables" &&
-    typeof value.version === "string" &&
-    (value.database === "not_configured" ||
-      value.database === "connected" ||
-      value.database === "unreachable")
-  );
-}
-
-export async function getHealth(): Promise<Health> {
-  const body = await request("/api/health");
-  // Guards against another app answering on the backend's port.
-  if (!isHealth(body)) throw new Error("The answer did not come from the Trade Receivables backend");
-  return body;
-}
 
 const engagementPath = (id: string) => `/api/engagements/${encodeURIComponent(id)}`;
 
