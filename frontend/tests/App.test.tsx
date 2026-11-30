@@ -1,34 +1,28 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { App } from "../src/App";
+import { parseRoute } from "../src/router";
+import { ENGAGEMENT, HEALTH, ID, answer, backend } from "./backend";
 
-const HEALTH = {
-  status: "ok",
-  module: "trade-receivables",
-  version: "0.1.0",
-  database: "not_configured",
-};
+const LIST = { "GET /api/engagements": () => answer([]) };
 
-const answer = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-
-describe("backend connection", () => {
-  it("shows connected when the health check succeeds", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(answer(HEALTH));
-    vi.stubGlobal("fetch", fetchMock);
+describe("connection status", () => {
+  it("shows backend and database connected, with the data warning", async () => {
+    backend(LIST);
 
     render(<App />);
 
-    expect(await screen.findByText("Connected (version 0.1.0)")).toBeInTheDocument();
-    expect(screen.getByText("Database: not set up yet")).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledWith("/api/health");
+    expect(await screen.findByText("Backend: connected")).toBeInTheDocument();
+    expect(screen.getByText("Database: connected")).toBeInTheDocument();
+    expect(screen.getByText(/only made-up or fully anonymised data/)).toBeInTheDocument();
   });
 
   it.each([
-    ["connected", "Database: connected"],
-    ["unreachable", /Database: cannot be reached/],
+    ["not_configured", "Database: not set up yet"],
+    ["unreachable", "Database: cannot be reached"],
   ])("shows a %s database", async (database, shown) => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer({ ...HEALTH, database })));
+    backend({ ...LIST, "GET /api/health": () => answer({ ...HEALTH, database }) });
 
     render(<App />);
 
@@ -36,34 +30,65 @@ describe("backend connection", () => {
   });
 
   it.each([
-    ["the backend returns an error", () => Promise.resolve(answer({}, 500))],
-    ["the backend cannot be reached", () => Promise.reject(new Error("network down"))],
-    [
-      "the database answer is unknown",
-      () => Promise.resolve(answer({ ...HEALTH, database: "maybe" })),
-    ],
-    [
-      "a different app answers",
-      () => Promise.resolve(answer({ ...HEALTH, module: "working-paper-binder" })),
-    ],
-  ])("shows not connected when %s", async (_name, reply) => {
-    vi.stubGlobal("fetch", vi.fn().mockImplementation(reply));
+    ["an error", () => answer({}, 500)],
+    ["nothing", () => Promise.reject(new Error("network down"))],
+    ["an unknown database state", () => answer({ ...HEALTH, database: "maybe" })],
+    ["another app", () => answer({ ...HEALTH, module: "working-paper-binder" })],
+  ])("shows not connected when the backend gives %s", async (_name, reply) => {
+    backend({ ...LIST, "GET /api/health": reply });
 
     render(<App />);
 
-    expect(await screen.findByText(/Not connected/)).toBeInTheDocument();
+    expect(await screen.findByText(/Backend: not connected/)).toBeInTheDocument();
   });
 
   it("recovers when checked again", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockRejectedValueOnce(new Error("down")).mockResolvedValue(answer(HEALTH)),
-    );
-
+    let down = true;
+    backend({
+      ...LIST,
+      "GET /api/health": () => (down ? answer({}, 500) : answer(HEALTH)),
+    });
     render(<App />);
-    await screen.findByText(/Not connected/);
+    await screen.findByText(/Backend: not connected/);
+
+    down = false;
     fireEvent.click(screen.getByRole("button", { name: "Check again" }));
 
-    expect(await screen.findByText("Connected (version 0.1.0)")).toBeInTheDocument();
+    expect(await screen.findByText("Backend: connected")).toBeInTheDocument();
+  });
+});
+
+describe("navigation", () => {
+  it("reads addresses and refuses odd ids", () => {
+    expect(parseRoute("")).toEqual({ name: "engagements" });
+    expect(parseRoute("#/")).toEqual({ name: "engagements" });
+    expect(parseRoute(`#/engagements/${ID}`)).toEqual({ name: "engagement", id: ID });
+    for (const bad of ["#/engagements/..", "#/engagements/1/x", "#/engagements/%2F", "#/other"]) {
+      expect(parseRoute(bad)).toEqual({ name: "not-found" });
+    }
+  });
+
+  it("moves from the list to an engagement and back", async () => {
+    backend({
+      "GET /api/engagements": () => answer([ENGAGEMENT]),
+      [`GET /api/engagements/${ID}`]: () => answer(ENGAGEMENT),
+    });
+    render(<App />);
+
+    fireEvent.click(await screen.findByRole("link", { name: /DEMO-1/ }));
+
+    expect(await screen.findByRole("heading", { name: "Made-up Client" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /All engagements/ }));
+    expect(await screen.findByRole("heading", { name: "Engagements" })).toBeInTheDocument();
+  });
+
+  it("says when an address has no screen", async () => {
+    backend({});
+    window.location.hash = "#/nowhere";
+
+    render(<App />);
+
+    expect(screen.getByText(/no screen at this address/)).toBeInTheDocument();
+    await screen.findByText("Backend: connected");
   });
 });

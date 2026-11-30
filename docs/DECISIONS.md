@@ -238,3 +238,18 @@ Built under DEC-19. Not CA-approved.
 - Not built: comparison with a separate sub-classification note, loss allowance and related
   disclosures, and any AR Ageing comparison.
 
+
+## DEC-22: Stage 5A screens (30 Nov 2026)
+
+The owner replied "build 5a" after the plan and the description of 5A. This approves these
+screens, not any audit rule.
+
+- Two screens: the engagement list with a create form, and the engagement home with book
+  balances, template download, upload, and the result or the row errors. Connection status is
+  on both.
+- Page addresses and form handling follow the Working Paper Binder. No new libraries.
+- Money is formatted as text with Indian digit grouping and is never converted to a number.
+  Amounts are sent exactly as typed.
+- The upload summary is shown only right after the upload; the saved data stays.
+- Both screens carry a warning to use only made-up or anonymised data.
+- Added while building: connection status is its own component.

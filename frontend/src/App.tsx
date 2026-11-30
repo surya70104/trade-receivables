@@ -1,69 +1,36 @@
-import { useCallback, useEffect, useState } from "react";
-
-import { type Health, getHealth } from "./api";
-
-type State =
-  | { kind: "checking" }
-  | { kind: "connected"; health: Health }
-  | { kind: "failed"; reason: string };
-
-const DATABASE_TEXT: Record<Health["database"], string> = {
-  not_configured: "not set up yet",
-  connected: "connected",
-  unreachable: "cannot be reached. Check that PostgreSQL is running and the settings are right.",
-};
+import { ConnectionStatus } from "./components/ConnectionStatus";
+import { EngagementPage } from "./pages/EngagementPage";
+import { EngagementsPage } from "./pages/EngagementsPage";
+import { useRoute } from "./router";
 
 export function App() {
-  const [state, setState] = useState<State>({ kind: "checking" });
-
-  const check = useCallback(async () => {
-    setState({ kind: "checking" });
-    try {
-      setState({ kind: "connected", health: await getHealth() });
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : "Unknown error";
-      setState({ kind: "failed", reason });
-    }
-  }, []);
-
-  useEffect(() => {
-    void check();
-  }, [check]);
-
+  const route = useRoute();
   return (
-    <main className="mx-auto max-w-2xl p-8 text-slate-800">
-      <p className="text-sm font-medium text-slate-500">OAK Audit</p>
-      <h1 className="text-2xl font-semibold">Trade Receivables</h1>
-      <p className="mt-2 text-slate-600">No audit screens yet.</p>
-
-      <section className="mt-6 rounded-lg border border-slate-200 p-4" aria-live="polite">
-        <h2 className="font-medium">Backend connection</h2>
-        {state.kind === "checking" && <p className="mt-2">Checking…</p>}
-        {state.kind === "connected" && (
-          <>
-            <p className="mt-2 text-green-700">Connected (version {state.health.version})</p>
-            <p
-              className={state.health.database === "unreachable" ? "text-red-700" : "text-slate-600"}
-            >
-              Database: {DATABASE_TEXT[state.health.database]}
-            </p>
-          </>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-6 py-3">
+          <a href="#/" className="text-lg font-semibold hover:underline">
+            Trade Receivables <span className="text-sm font-normal text-slate-500">OAK Audit</span>
+          </a>
+          <ConnectionStatus />
+        </div>
+        <p className="bg-amber-100 px-6 py-1.5 text-center text-sm text-amber-900">
+          Test version without sign-in. Use only made-up or fully anonymised data.
+        </p>
+      </header>
+      <main className="mx-auto max-w-4xl px-6 py-6">
+        {route.name === "engagements" && <EngagementsPage />}
+        {/* The key clears forms and messages when a different engagement is opened. */}
+        {route.name === "engagement" && <EngagementPage key={route.id} id={route.id} />}
+        {route.name === "not-found" && (
+          <p>
+            There is no screen at this address.{" "}
+            <a href="#/" className="underline">
+              Go to engagements
+            </a>
+          </p>
         )}
-        {state.kind === "failed" && (
-          <>
-            <p className="mt-2 text-red-700">Not connected. Check that the backend is running.</p>
-            <p className="text-sm text-slate-500">{state.reason}</p>
-          </>
-        )}
-        <button
-          type="button"
-          className="mt-3 rounded border border-slate-300 px-3 py-1 text-sm disabled:opacity-50"
-          onClick={() => void check()}
-          disabled={state.kind === "checking"}
-        >
-          Check again
-        </button>
-      </section>
-    </main>
+      </main>
+    </div>
   );
 }

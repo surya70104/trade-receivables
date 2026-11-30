@@ -1,0 +1,61 @@
+// Screen 2: one engagement. Years, book balances, template and upload.
+import { useCallback, useEffect, useState } from "react";
+
+import { type Engagement, getEngagement } from "../api";
+import { BookBalanceCard } from "../components/BookBalanceCard";
+import { BUTTON_PLAIN, ErrorMessage, Loading } from "../components/Messages";
+import { UploadCard } from "../components/UploadCard";
+
+export function EngagementPage({ id }: { id: string }) {
+  const [engagement, setEngagement] = useState<Engagement | null>(null);
+  const [error, setError] = useState<unknown>(null);
+
+  const load = useCallback(async () => {
+    setError(null);
+    try {
+      setEngagement(await getEngagement(id));
+    } catch (e) {
+      setError(e);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  return (
+    <div className="space-y-6">
+      <a href="#/" className="text-sm text-slate-600 hover:underline">
+        ← All engagements
+      </a>
+      {error !== null && (
+        <div className="space-y-3">
+          <ErrorMessage error={error} />
+          <button type="button" className={BUTTON_PLAIN} onClick={() => void load()}>
+            Try again
+          </button>
+        </div>
+      )}
+      {error === null && engagement === null && <Loading what="the engagement" />}
+      {engagement && (
+        <>
+          <header>
+            <h1 className="text-2xl font-semibold">{engagement.client_name}</h1>
+            <p className="text-slate-600">Engagement {engagement.reference}</p>
+          </header>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {engagement.periods.map((period) => (
+              <BookBalanceCard
+                key={period.kind}
+                engagementId={engagement.id}
+                period={period}
+                onSaved={setEngagement}
+              />
+            ))}
+          </div>
+          <UploadCard engagementId={engagement.id} />
+        </>
+      )}
+    </div>
+  );
+}

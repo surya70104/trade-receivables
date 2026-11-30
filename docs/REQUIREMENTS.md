@@ -100,7 +100,7 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 | P-12 | Evidence files can be attached to procedure cards | CA and owner | 7 | open |
 | P-13 | Preparer and reviewer sign-off with a record of who and when | CA and owner | 7 | open |
 | P-14 | Operational day limits are editable settings | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
-| P-15 | Screen designs follow the Working Paper Binder's patterns | Owner | 5 | open |
+| P-15 | Screen designs follow the Working Paper Binder's patterns (built so far: stage 5A, two screens) | Owner (DEC-22) | 5 | tested |
 | P-16 | Loss-allowance calculation is excluded | Link sender | 4 | open |
 | P-17 | Template version 2 audit columns: due date, no due date agreed, transaction date, current or non-current, unbilled, disputed, credit quality, secured; customer classification (free text) and director related. Contact and address details are not included | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 | P-18 | Customer share = the customer's positive net total ÷ all positive customer net totals × 100; no share for a zero or negative net total. **Provisional** | Owner (DEC-17); CA to confirm | 4 | tested |
