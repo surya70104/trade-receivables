@@ -173,3 +173,22 @@ These were not spelled out in the approved plan.
   the share rule is provisional.
 - Customer codes with equal totals are ordered by character code, so capitals come before
   small letters.
+
+## DEC-19: Stage 4C to 4E as a provisional test version (30 Nov 2026)
+
+The owner has no CA reviewer. Offered "build the test version" or "wait", after the corrected
+rules and two AI reviews, the owner replied "do what is best". The builder chose to build the
+test version. This replaces, for Stage 4 only, the rule that unapproved audit rules are not
+built (DEC-01, SPECIFICATION section 3).
+
+- It is NOT CA approval. AI reviews (including this builder's) are not CA approval either.
+- Results that use these rules are marked "Provisional: not confirmed by a CA".
+- Use only made-up or anonymised data. Not for a real audit.
+- A CA's answers may require changes and retesting. Standard-based rules stay "open".
+
+Operational ageing (4C): age in days = reporting date minus bill date; day limits 30, 60, 90,
+180, 365 can be changed (1 to 10 increasing values up to 729); then up to 2 calendar years,
+2-3 years and over 3 years, exactly 2 or 3 years staying in the younger band; separate columns
+for undated, dated after year-end and unbilled; credits included as negative amounts. Day
+limits count days, so after a leap day a bill exactly one calendar year old is 366 days old
+and falls in the next band. Where a month is shorter, adding months gives its last day.

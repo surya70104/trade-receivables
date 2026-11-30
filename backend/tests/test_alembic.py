@@ -27,7 +27,16 @@ def test_offline_sql_runs_for_our_database() -> None:
     command.upgrade(alembic_config(url, output), "head", sql=True)
 
     sql = output.getvalue()
-    for table in ("engagement", "period", "party", "upload", "bill", "book_balance"):
+    tables = (
+        "engagement",
+        "period",
+        "party",
+        "upload",
+        "bill",
+        "book_balance",
+        "engagement_setting",
+    )
+    for table in tables:
         assert f"CREATE TABLE {table} " in sql
         assert f"GRANT SELECT, INSERT, UPDATE ON TABLE {table} TO oak_receivables_app" in sql
     assert "DELETE ON TABLE" not in sql

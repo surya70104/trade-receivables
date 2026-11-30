@@ -19,7 +19,15 @@ from oak_receivables.db import Base
 from oak_receivables.models import Bill, BookBalance, Engagement, Party, Period, Upload
 from tests.conftest import ALEMBIC_INI
 
-TABLES = {"engagement", "period", "party", "upload", "bill", "book_balance"}
+TABLES = {
+    "engagement",
+    "period",
+    "party",
+    "upload",
+    "bill",
+    "book_balance",
+    "engagement_setting",
+}
 
 
 def add(connection: Connection, model: type[Base], **values: Any) -> uuid.UUID:
