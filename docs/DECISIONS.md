@@ -219,3 +219,22 @@ Built under DEC-19. Not CA-approved.
   never put in a bucket (L-07); a CA must confirm this treatment.
 - A bill marked unbilled that also has a bill date goes to Unbilled and is reported as
   conflicting.
+
+## DEC-21: Stage 4E exceptions and checks, provisional (30 Nov 2026)
+
+Built under DEC-19. Not CA-approved.
+
+- Flags E01-E08 as in P-07. They are calculated when asked for and never change an amount.
+  Saved responses to exceptions come with Stage 5. One bill can have several flags.
+- E01, E06 and E08 apply unless a bill is explicitly marked unbilled.
+- E06 uses the bill date, not the Schedule III starting date.
+- Duplicate means the same year, customer code and non-blank bill number; each copy is flagged.
+- C1, C2, C4, C5 and C6 allow no difference. The allowed difference applies only to C3, the
+  book balance. A year without bills, or C3 without a book balance, is "not checked".
+- C3 compares positive bills with the book balance, assumed gross. Net figures and both
+  differences are always shown.
+- Agreement between views does not show that the data or rules are correct. C6 compares
+  figures from the same calculation and is a weak check.
+- Not built: comparison with a separate sub-classification note, loss allowance and related
+  disclosures, and any AR Ageing comparison.
+

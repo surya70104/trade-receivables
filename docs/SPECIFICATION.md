@@ -38,6 +38,10 @@ No requirement is built as a rule on an assumption.
 If sources conflict, both are recorded, a CA decides the accounting or audit treatment, and the
 people who sent the link are told. A new question stops only the part that depends on it.
 
+**Exception for Stage 4 (DEC-19):** unconfirmed rules were built as a provisional test
+version. Their results are marked provisional, only made-up or anonymised data may be used,
+and the completion criteria in section 8 still require CA approval.
+
 ## 4. Agreed scope
 
 The decisions and their history are in [DECISIONS.md](DECISIONS.md).

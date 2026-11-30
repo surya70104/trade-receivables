@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from oak_receivables.api import ageing, engagements, health
+from oak_receivables.api import ageing, checks, engagements, health
 
 router = APIRouter(prefix="/api")
 router.include_router(health.router)
 router.include_router(engagements.router)
 router.include_router(ageing.router)
+router.include_router(checks.router)

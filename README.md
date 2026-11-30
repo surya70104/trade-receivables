@@ -3,10 +3,10 @@
 An audit module for checking and documenting trade receivables: ageing, party summary,
 exceptions, SA 505 confirmations and a signed working paper.
 
-**Status:** Stages 4A (Excel upload) and 4B (customer totals) built. Engagement setup, book
-balances, the Excel template, upload with validation, the bill list and the customer summary
-work through the API. There are no audit screens or ageing yet. The customer share rule is
-provisional until a CA confirms it.
+**Status:** Stage 4 built as a **provisional test version**: Excel upload (template version 2),
+customer summary, operational and Schedule III ageing, exceptions and tie-out checks, through
+the API only. There are no audit screens yet. **The ageing, share, exception and check rules
+are not confirmed by a CA and must not be used for a real audit.**
 
 **Use only made-up or fully anonymised data: there is no sign-in yet. Run it on this computer
 only.**
@@ -108,6 +108,12 @@ backend\.venv\Scripts\python.exe -m pytest backend -c backend\pyproject.toml -rs
 backend\.venv\Scripts\python.exe -m alembic -c backend\alembic.ini upgrade head
 ```
 
+After updating the code, bring an existing database up to date (see step 6 above):
+
+```powershell
+backend\.venv\Scripts\python.exe -m alembic -c backend\alembic.ini upgrade head
+```
+
 ## Try the upload (API)
 
 Start both parts (see Run), then open <http://127.0.0.1:8020/docs>. For each request press
@@ -122,6 +128,12 @@ Start both parts (see Run), then open <http://127.0.0.1:8020/docs>. For each req
 
 6. `GET /api/engagements/{engagement_id}/party-summary`: see each customer's totals. To see
    the bills behind one, use step 4 with that `party_code` and year.
+
+7. `GET .../operational-ageing`, `.../statutory-ageing`, `.../exceptions` and `.../checks` under
+   `/api/engagements/{engagement_id}`: the provisional ageing, flags and checks.
+8. `GET` or `PUT .../settings`: operational day limits and the book-balance allowed difference.
+
+Download a fresh template: files made from the earlier template are refused.
 
 An engagement accepts one successful upload. The app cannot delete data.
 

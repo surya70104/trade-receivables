@@ -9,9 +9,10 @@ Version 0.1 (Stage 1), 30 November 2026.
 
 A link requirement marked *approved* means the feature is required and no listed item blocks it.
 It does not mean a CA has approved any accounting or audit rule. No link requirement is
-complete yet. The basic upload (P-08) and the customer summary API (part of L-05 and L-06,
-using provisional P-18) are built and tested, not yet accepted. L-05 and L-06 still need their
-screens, and showing the summary with the ageing totals.
+complete yet. Stage 4 is built and tested as a **provisional test version** (DEC-19): upload,
+customer summary, both ageing views, exceptions and checks, through the API only. Link
+requirements and standard-based rules that are still open stay open until their questions
+are answered and a CA confirms them; screens come in Stage 5.
 
 ## A. Requirements from the link
 
@@ -79,28 +80,32 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 | R-19 | Negative confirmations are not the sole substantive procedure unless all four conditions hold: low assessed risk with evidence that controls operate; many small, similar items; very low expected exception rate; no known reason for recipients to disregard requests | 15 | open |
 | R-20 | Evaluate whether the results give relevant and reliable evidence or more work is needed | 16 | open |
 
-## C. Design proposals (only P-08 and, provisionally, P-18 are approved)
+## C. Design proposals
+
+"tested (provisional)" means built for testing with made-up data. It is not CA approval.
 
 | ID | Proposal | Approver | Stage | Status |
 |---|---|---|---|---|
-| P-01 | Operational bands in days: 0-30, 31-60, 61-90, 91-180, 181-365, 366 days to 2 years, 2-3 years, over 3 years | CA | 4 | open |
-| P-02 | Age = reporting date minus bill date; year limits counted in calendar years | CA | 4 | open |
-| P-03 | A statutory item exactly on a 6, 12 or 24 month limit goes to the older bucket; exactly 36 months stays in 2-3 years | CA | 4 | open |
-| P-04 | A balance due on the reporting date is Not due | CA | 4 | open |
-| P-05 | Items that cannot be aged show in a visible Undated column so totals still tie; they must be resolved before disclosure is final | CA | 4 | open |
-| P-06 | Checks: each view equals the register total; the register equals gross receivables in the trial balance; the party summary equals the register; each row is in exactly one band per view; current plus non-current equals the total; disputed plus undisputed matches the sub-classification; tolerance ₹1 | CA | 4 | open |
-| P-07 | Further exceptions: credit balance; duplicate party, bill number and period; bill date after reporting date or due date before bill date; balance over 3 years; missing classification fields; missing due date to be supported | CA | 4 | open |
+| P-01 | Operational bands in days: 0-30, 31-60, 61-90, 91-180, 181-365, 366 days to 2 years, 2-3 years, over 3 years; exactly 2 or 3 years stays in the younger band | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
+| P-02 | Age = reporting date minus bill date; the 2-year and 3-year limits are calendar years | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
+| P-03 | Statutory limits: exactly 6 months is 6 months to 1 year; exactly 12, 24 or 36 months stays in the younger column | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
+| P-04 | A balance due on or after the reporting date is Not due | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
+| P-05 | Items that cannot be placed show in visible columns (Undated; Unbilled status not given; Dated after year-end in the operational view) so no amount disappears | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
+| P-06 | Checks: each view and the customer summary agree with a separate database total; each bill is counted once in each view; current, non-current and not-given tables add up; positive bills agree with the gross book balance within an adjustable difference starting at 1.00, with the difference always shown. No comparison with a separate sub-classification note | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
+| P-07 | Exception flags E01-E08: undated; customer unlisted or unclassified; credit; duplicate bill number; date problem; over 3 years by bill date; audit field missing or conflicting; no due date | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 | P-08 | Basic upload template and file handling. Bills: period, customer code, ledger, bill number, bill date, amount. Customers: code, name. Upload rules as in DEC-15 (split from the earlier proposal) | Owner (DEC-15) | 4 | tested |
 | P-09 | Confirmation tracker fields, statuses and closing rules; requests are recorded, not emailed, in the first version | CA and owner | 6 | open |
 | P-10 | Nine-section order: header and scope; objective and standards; tie-out; procedure cards; ageing and party analysis; confirmations; exceptions; register; conclusion | CA and link sender | 7 | open |
 | P-11 | The auditor can edit the AI draft; it is labelled as a draft until the auditor signs | CA and owner | 7 | open |
 | P-12 | Evidence files can be attached to procedure cards | CA and owner | 7 | open |
 | P-13 | Preparer and reviewer sign-off with a record of who and when | CA and owner | 7 | open |
-| P-14 | Operational bands are editable settings | CA and owner | 4 | open |
+| P-14 | Operational day limits are editable settings | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 | P-15 | Screen designs follow the Working Paper Binder's patterns | Owner | 5 | open |
 | P-16 | Loss-allowance calculation is excluded | Link sender | 4 | open |
-| P-17 | Further template columns (split from P-08): due date, transaction date, whether amounts are gross, current or non-current, unbilled, disputed, credit quality, secured; customer classification, related party, director-linked debt, contact and address details | CA | 4 | open |
+| P-17 | Template version 2 audit columns: due date, no due date agreed, transaction date, current or non-current, unbilled, disputed, credit quality, secured; customer classification (free text) and director related. Contact and address details are not included | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 | P-18 | Customer share = the customer's positive net total ÷ all positive customer net totals × 100; no share for a zero or negative net total. **Provisional** | Owner (DEC-17); CA to confirm | 4 | tested |
+| P-19 | A "No due date agreed" field; the transaction date is used only when it is Yes, so a blank due date is not treated as proof | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
+| P-20 | Credit balances are kept outside the Schedule III tables and shown for review; they are not automatically treated as advances or liabilities | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 
 ## D. Open questions
 
