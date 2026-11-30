@@ -7,6 +7,12 @@ type State =
   | { kind: "connected"; health: Health }
   | { kind: "failed"; reason: string };
 
+const DATABASE_TEXT: Record<Health["database"], string> = {
+  not_configured: "not set up yet",
+  connected: "connected",
+  unreachable: "cannot be reached. Check that PostgreSQL is running and the settings are right.",
+};
+
 export function App() {
   const [state, setState] = useState<State>({ kind: "checking" });
 
@@ -28,7 +34,7 @@ export function App() {
     <main className="mx-auto max-w-2xl p-8 text-slate-800">
       <p className="text-sm font-medium text-slate-500">OAK Audit</p>
       <h1 className="text-2xl font-semibold">Trade Receivables</h1>
-      <p className="mt-2 text-slate-600">Setup stage. No audit features yet.</p>
+      <p className="mt-2 text-slate-600">Database stage. No audit features yet.</p>
 
       <section className="mt-6 rounded-lg border border-slate-200 p-4" aria-live="polite">
         <h2 className="font-medium">Backend connection</h2>
@@ -36,9 +42,10 @@ export function App() {
         {state.kind === "connected" && (
           <>
             <p className="mt-2 text-green-700">Connected (version {state.health.version})</p>
-            <p className="text-slate-600">
-              Database settings:{" "}
-              {state.health.database_configured ? "set (connection not tested)" : "not set yet"}
+            <p
+              className={state.health.database === "unreachable" ? "text-red-700" : "text-slate-600"}
+            >
+              Database: {DATABASE_TEXT[state.health.database]}
             </p>
           </>
         )}

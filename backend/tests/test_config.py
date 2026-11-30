@@ -56,6 +56,13 @@ def test_repr_never_shows_the_password() -> None:
     assert "s3cretvalue" not in str(settings)
 
 
+@pytest.mark.parametrize("field", ["test_database_url", "test_app_database_url"])
+def test_test_settings_can_only_name_the_test_database(field: str) -> None:
+    Settings.model_validate({field: BASE + TEST_DATABASE})
+    with pytest.raises(ValidationError, match="never connects"):
+        Settings.model_validate({field: BASE + APP_DATABASE})
+
+
 def test_blank_url_means_not_configured() -> None:
     assert Settings(database_url="  ").database_url is None
 

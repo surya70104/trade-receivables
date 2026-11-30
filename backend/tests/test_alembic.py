@@ -26,8 +26,11 @@ def test_offline_sql_runs_for_our_database() -> None:
 
     command.upgrade(alembic_config(url, output), "head", sql=True)
 
-    # No tables yet, so there must be no CREATE TABLE for module data.
-    assert "CREATE TABLE" not in output.getvalue().replace("CREATE TABLE alembic_version", "")
+    sql = output.getvalue()
+    for table in ("engagement", "period", "party", "upload", "bill", "book_balance"):
+        assert f"CREATE TABLE {table} " in sql
+        assert f"GRANT SELECT, INSERT, UPDATE ON TABLE {table} TO oak_receivables_app" in sql
+    assert "DELETE ON TABLE" not in sql
 
 
 def test_another_modules_database_is_refused() -> None:

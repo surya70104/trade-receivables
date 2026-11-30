@@ -3,8 +3,8 @@
 An audit module for checking and documenting trade receivables: ageing, party summary,
 exceptions, SA 505 confirmations and a signed working paper.
 
-**Status:** Stage 2 (project setup). The backend and frontend run and connect. There are no
-audit features and no database yet.
+**Status:** Stage 3 (database) complete. The storage tables exist and the app connects to the
+database. There are no audit features yet.
 
 ## Documents
 
@@ -18,12 +18,12 @@ audit features and no database yet.
 
 | Folder | Contents |
 |---|---|
-| `backend/src/oak_receivables/` | FastAPI app: `api` (routes), `schemas` (request and response shapes), `models` (tables, from Stage 3), `services` (rules and calculations, from Stage 4) |
-| `backend/alembic/` | Database migrations (none yet) |
+| `backend/src/oak_receivables/` | FastAPI app: `api` (routes), `schemas` (request and response shapes), `models` (tables), `services` (rules and calculations, from Stage 4) |
+| `backend/alembic/` | Database migrations |
 | `backend/tests/` | Backend tests |
 | `frontend/src/` | React screens; `api.ts` makes all backend calls |
 | `frontend/tests/` | Frontend tests |
-| `scripts/` | Setup and helper scripts (none yet) |
+| `scripts/db/` | One-time database check and creation scripts |
 | `docs/` | Specification, requirements and decisions |
 
 ## Ports
@@ -50,7 +50,58 @@ backend\.venv\Scripts\python.exe -m pip install -e "backend[dev]"
 fnm exec --using=22 -- cmd /c "npm --prefix frontend ci"
 ```
 
-No `.env` file is needed yet.
+The app starts without a `.env` file and then reports that the database is not set up.
+
+## Database setup (once)
+
+Needs PostgreSQL 13 or later (built with 16). Run from the module folder. Each `psql` command
+asks for the `postgres` administrator password. Never share passwords or put them in a
+committed file.
+
+1. Check that the names are free. This changes nothing. Every `already_exists` must be `f`.
+
+```powershell
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -h localhost -p 5432 -U postgres -d postgres -f scripts\db\01_check_names.sql
+```
+
+2. Create the two roles and two databases. It stops without changes if a name exists.
+
+```powershell
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -h localhost -p 5432 -U postgres -d postgres -f scripts\db\02_create.sql
+```
+
+3. Set a different password for each role, using letters and numbers only. Typing is hidden.
+
+```powershell
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -h localhost -p 5432 -U postgres -d postgres -c "\password oak_receivables_owner"
+```
+
+```powershell
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -h localhost -p 5432 -U postgres -d postgres -c "\password oak_receivables_app"
+```
+
+4. Create your settings file, then replace `CHANGE_ME_OWNER` and `CHANGE_ME_APP` in it with
+   those passwords and save.
+
+```powershell
+if (-not (Test-Path backend\.env)) { Copy-Item backend\.env.example backend\.env }
+```
+
+```powershell
+notepad backend\.env
+```
+
+5. Run the tests. They create the tables in the **test** database. None should be skipped.
+
+```powershell
+backend\.venv\Scripts\python.exe -m pytest backend -c backend\pyproject.toml -rs
+```
+
+6. After the tests pass, create the tables in the main database.
+
+```powershell
+backend\.venv\Scripts\python.exe -m alembic -c backend\alembic.ini upgrade head
+```
 
 ## Run
 
@@ -74,7 +125,7 @@ From `backend\`:
 
 | Task | Command |
 |---|---|
-| Tests | `.venv\Scripts\python.exe -m pytest` |
+| Tests (database tests are skipped without the test addresses in `.env`) | `.venv\Scripts\python.exe -m pytest -rs` |
 | Lint | `.venv\Scripts\python.exe -m ruff check .` |
 | Format check | `.venv\Scripts\python.exe -m ruff format --check .` |
 | Type check | `.venv\Scripts\python.exe -m mypy` |

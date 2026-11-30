@@ -69,3 +69,32 @@ its notes give 8000 and 3000 for the Financial Spine.
 The app starts without a database address. Settings errors and printed settings do not show the
 address, because it contains a password. This differs from the Binder's settings, which require
 the address.
+
+## DEC-12: Storage design for Stage 3 (30 Nov 2026)
+
+The owner replied "start stage 3" after being shown the proposed tables (engagement, period,
+party, upload, bill, book balance), their basic fields, and the database and role names. This
+approves them as a storage design choice only. It is not CA approval of any audit or accounting
+rule, and it does not settle the upload template (P-08) or which balance the checks use (P-06).
+
+- Customer classification waits for Q-06.
+- Due date, transaction date, disputed, credit quality, secured, current or non-current and
+  unbilled fields wait for CA confirmation of the Schedule III rules.
+- Amounts are exact decimals. More than two decimal places is refused, not rounded.
+- Money columns accept debit, credit and zero amounts.
+
+## DEC-13: A bill keeps its customer code even when no customer matches (30 Nov 2026)
+
+The proposal said a bill cannot point to a missing customer. Requiring every bill to match a
+saved customer would stop an unmatched bill being saved, although L-08 requires it to be
+flagged. So each bill keeps the code as uploaded; the link to a saved customer may be empty.
+When set, it must be a customer of the same engagement with the same code. For the same reason
+bill date may be empty (L-07) and bill numbers need not be unique, so problems can be reported
+instead of rejected. Ledger and bill number may also be empty at storage level; upload
+validation rules are decided in Stage 4.
+
+## DEC-14: The running app cannot delete rows (30 Nov 2026)
+
+The app role may read, add and change rows. It may not delete them or change table structure.
+A later stage that needs deletion must add that right in its own migration. What happens when a
+file is uploaded again is decided in Stage 4.

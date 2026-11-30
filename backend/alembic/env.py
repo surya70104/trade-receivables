@@ -4,6 +4,9 @@ The migration URL comes from OAK_MIGRATION_DATABASE_URL, or from
 ``config.attributes["migration_url"]`` when a test drives Alembic. Either way it must name this
 module's own database, and is checked before any connection is attempted. Offline mode
 (``alembic upgrade head --sql``) prints SQL and opens no connection.
+
+A test may also pass an open ``connection`` so that its changes can be rolled back. Only the
+test database is accepted that way.
 """
 
 from __future__ import annotations
@@ -11,7 +14,7 @@ from __future__ import annotations
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import create_engine, pool
+from sqlalchemy import Connection, create_engine, pool
 
 import oak_receivables.models  # noqa: F401  # registers every table on Base.metadata
 from oak_receivables.config import APP_DATABASE, TEST_DATABASE, Settings, check_database_url
@@ -52,12 +55,22 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+def _run_on(connection: Connection) -> None:
+    context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
+    with context.begin_transaction():
+        context.run_migrations()
+
+
 def run_migrations_online() -> None:
-    engine = create_engine(_migration_url(), poolclass=pool.NullPool)
+    supplied: Connection | None = config.attributes.get("connection")
+    if supplied is not None:
+        if supplied.engine.url.database != TEST_DATABASE:
+            raise SystemExit("A supplied connection must be to the test database.")
+        _run_on(supplied)
+        return
+    engine = create_engine(_migration_url(), poolclass=pool.NullPool, hide_parameters=True)
     with engine.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
-        with context.begin_transaction():
-            context.run_migrations()
+        _run_on(connection)
     engine.dispose()
 
 

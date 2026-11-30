@@ -58,9 +58,12 @@ class Settings(BaseSettings):
     )
 
     env: Literal["development", "test", "production"] = "development"
-    # Optional until the database is created in Stage 3.
+    # Optional: without it the app runs and reports "not configured".
     database_url: str | None = Field(default=None, repr=False)
     migration_database_url: str | None = Field(default=None, repr=False)
+    # Used only by the automated tests, and only ever for the test database.
+    test_database_url: str | None = Field(default=None, repr=False)
+    test_app_database_url: str | None = Field(default=None, repr=False)
 
     @field_validator("database_url", "migration_database_url")
     @classmethod
@@ -71,6 +74,17 @@ class Settings(BaseSettings):
             value.strip(),
             allowed=frozenset({APP_DATABASE, TEST_DATABASE}),
             name=f"OAK_{(info.field_name or 'database_url').upper()}",
+        )
+
+    @field_validator("test_database_url", "test_app_database_url")
+    @classmethod
+    def _test_database_only(cls, value: str | None, info: ValidationInfo) -> str | None:
+        if value is None or not value.strip():
+            return None
+        return check_database_url(
+            value.strip(),
+            allowed=frozenset({TEST_DATABASE}),
+            name=f"OAK_{(info.field_name or 'test_database_url').upper()}",
         )
 
     @model_validator(mode="after")

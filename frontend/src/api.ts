@@ -4,7 +4,7 @@ export interface Health {
   status: "ok";
   module: string;
   version: string;
-  database_configured: boolean;
+  database: "not_configured" | "connected" | "unreachable";
 }
 
 function isHealth(value: unknown): value is Health {
@@ -14,7 +14,7 @@ function isHealth(value: unknown): value is Health {
     v.status === "ok" &&
     v.module === "trade-receivables" &&
     typeof v.version === "string" &&
-    typeof v.database_configured === "boolean"
+    (v.database === "not_configured" || v.database === "connected" || v.database === "unreachable")
   );
 }
 

@@ -9,5 +9,5 @@ class Health(BaseModel):
     status: Literal["ok"]
     module: str
     version: str
-    # True means a database URL is set. It does not mean the database can be reached.
-    database_configured: bool
+    # "connected" means the database answered. It does not check that the tables are current.
+    database: Literal["not_configured", "connected", "unreachable"]
