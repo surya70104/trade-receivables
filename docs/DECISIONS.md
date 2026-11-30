@@ -54,3 +54,18 @@ asks. The owner may ask for any file or line to be explained. Decided by: owner.
 
 They are chosen in Stage 2 after checking for clashes. The Binder uses ports 8001 and 3001, and
 its notes give 8000 and 3000 for the Financial Spine.
+
+## DEC-10: Ports and database names (30 Nov 2026, replaces DEC-09)
+
+- Backend on port 8020, frontend on port 3020. Neither was in use when checked, and neither
+  matches the Binder (8001, 3001), its test servers (8010, 8012) or the Spine (8000, 3000).
+  The ports of other Oak Audit modules were not checked.
+- Databases `oak_receivables` and `oak_receivables_test`; roles `oak_receivables_owner`
+  (migrations) and `oak_receivables_app` (running app). The settings refuse any other database
+  name. Nothing is created until Stage 3, where whether the names are free is checked first.
+
+## DEC-11: Database address is optional until Stage 3 and never shown (30 Nov 2026)
+
+The app starts without a database address. Settings errors and printed settings do not show the
+address, because it contains a password. This differs from the Binder's settings, which require
+the address.

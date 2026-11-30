@@ -1,0 +1,42 @@
+"""Alembic is wired up. Offline mode only: no database is contacted."""
+
+from __future__ import annotations
+
+import io
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+
+INI = Path(__file__).resolve().parents[1] / "alembic.ini"
+
+
+def alembic_config(url: str | None, output: io.StringIO) -> Config:
+    config = Config(str(INI), output_buffer=output)
+    config.attributes["skip_logging_config"] = True
+    if url:
+        config.attributes["migration_url"] = url
+    return config
+
+
+def test_offline_sql_runs_for_our_database() -> None:
+    output = io.StringIO()
+    url = "postgresql+psycopg://user:x@localhost:5432/oak_receivables"
+
+    command.upgrade(alembic_config(url, output), "head", sql=True)
+
+    # No tables yet, so there must be no CREATE TABLE for module data.
+    assert "CREATE TABLE" not in output.getvalue().replace("CREATE TABLE alembic_version", "")
+
+
+def test_another_modules_database_is_refused() -> None:
+    url = "postgresql+psycopg://user:x@localhost:5432/oak_binder"
+
+    with pytest.raises(ValueError, match="never connects"):
+        command.upgrade(alembic_config(url, io.StringIO()), "head", sql=True)
+
+
+def test_a_missing_url_stops_with_a_clear_message() -> None:
+    with pytest.raises(SystemExit, match="Nothing was changed"):
+        command.upgrade(alembic_config(None, io.StringIO()), "head", sql=True)

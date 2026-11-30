@@ -1,0 +1,17 @@
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+// Frontend on 3020 (decision DEC-10). Calls under /api are passed on to the backend on 8020,
+// so the browser talks to one address and development needs no CORS settings.
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  server: {
+    host: "127.0.0.1",
+    port: 3020,
+    strictPort: true,
+    proxy: {
+      "/api": "http://127.0.0.1:8020",
+    },
+  },
+});
