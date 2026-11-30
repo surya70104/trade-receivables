@@ -8,8 +8,8 @@ Version 0.1 (Stage 1), 30 November 2026.
 - **approved**: nothing blocks it; it may be built in its stage.
 
 A link requirement marked *approved* means the feature is required and no listed item blocks it.
-It does not mean a CA has approved any accounting or audit rule. Nothing is built, tested or
-accepted yet.
+It does not mean a CA has approved any accounting or audit rule. No link requirement is
+complete yet. The basic upload (P-08) is built and tested, not yet accepted.
 
 ## A. Requirements from the link
 
@@ -77,7 +77,7 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 | R-19 | Negative confirmations are not the sole substantive procedure unless all four conditions hold: low assessed risk with evidence that controls operate; many small, similar items; very low expected exception rate; no known reason for recipients to disregard requests | 15 | open |
 | R-20 | Evaluate whether the results give relevant and reliable evidence or more work is needed | 16 | open |
 
-## C. Design proposals (none approved)
+## C. Design proposals (only P-08 is approved)
 
 | ID | Proposal | Approver | Stage | Status |
 |---|---|---|---|---|
@@ -88,7 +88,7 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 | P-05 | Items that cannot be aged show in a visible Undated column so totals still tie; they must be resolved before disclosure is final | CA | 4 | open |
 | P-06 | Checks: each view equals the register total; the register equals gross receivables in the trial balance; the party summary equals the register; each row is in exactly one band per view; current plus non-current equals the total; disputed plus undisputed matches the sub-classification; tolerance ₹1 | CA | 4 | open |
 | P-07 | Further exceptions: credit balance; duplicate party, bill number and period; bill date after reporting date or due date before bill date; balance over 3 years; missing classification fields; missing due date to be supported | CA | 4 | open |
-| P-08 | Excel template columns: period, party code, ledger, bill number, bill date, due date, transaction date, gross amount, current or non-current, unbilled, disputed, credit quality, secured; party sheet with code, name, classification, related party, director-linked debt, contact and address details | Owner and CA | 4 | open |
+| P-08 | Basic upload template and file handling. Bills: period, customer code, ledger, bill number, bill date, amount. Customers: code, name. Upload rules as in DEC-15 (split from the earlier proposal) | Owner (DEC-15) | 4 | tested |
 | P-09 | Confirmation tracker fields, statuses and closing rules; requests are recorded, not emailed, in the first version | CA and owner | 6 | open |
 | P-10 | Nine-section order: header and scope; objective and standards; tie-out; procedure cards; ageing and party analysis; confirmations; exceptions; register; conclusion | CA and link sender | 7 | open |
 | P-11 | The auditor can edit the AI draft; it is labelled as a draft until the auditor signs | CA and owner | 7 | open |
@@ -97,6 +97,7 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 | P-14 | Operational bands are editable settings | CA and owner | 4 | open |
 | P-15 | Screen designs follow the Working Paper Binder's patterns | Owner | 5 | open |
 | P-16 | Loss-allowance calculation is excluded | Link sender | 4 | open |
+| P-17 | Further template columns (split from P-08): due date, transaction date, whether amounts are gross, current or non-current, unbilled, disputed, credit quality, secured; customer classification, related party, director-linked debt, contact and address details | CA | 4 | open |
 
 ## D. Open questions
 

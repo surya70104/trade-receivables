@@ -1,0 +1,112 @@
+"""Requests and responses for engagements, uploads and bills. Money travels as text, such as
+"1234.50", so no program in between can round it."""
+
+from __future__ import annotations
+
+import uuid
+from datetime import date
+from decimal import Decimal
+from typing import Annotated, Literal
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictStr,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
+
+from oak_receivables.services.values import read_amount
+
+PeriodKind = Literal["current", "prior"]
+Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+class EngagementCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reference: Label
+    client_name: Label
+    current_reporting_date: date = Field(examples=["2026-03-31"])
+    prior_reporting_date: date | None = Field(default=None, examples=["2025-03-31"])
+
+    @field_validator("reference", "client_name")
+    @classmethod
+    def _storable(cls, value: str) -> str:
+        if "\x00" in value:
+            raise ValueError("contains a character that cannot be stored")
+        return value
+
+    @model_validator(mode="after")
+    def _prior_is_earlier(self) -> EngagementCreate:
+        if (
+            self.prior_reporting_date is not None
+            and self.prior_reporting_date >= self.current_reporting_date
+        ):
+            raise ValueError("the prior year must end before the current year")
+        return self
+
+
+class BookBalanceSet(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # Text only: a JSON number could already have lost paise.
+    amount: StrictStr = Field(examples=["150000.00"])
+
+    @field_validator("amount")
+    @classmethod
+    def _exact(cls, value: str) -> str:
+        read_amount(value)
+        return value
+
+    def decimal(self) -> Decimal:
+        return read_amount(self.amount)
+
+
+class PeriodOut(BaseModel):
+    kind: PeriodKind
+    reporting_date: date
+    book_balance: Decimal | None
+
+
+class EngagementOut(BaseModel):
+    id: uuid.UUID
+    reference: str
+    client_name: str
+    periods: list[PeriodOut]
+
+
+class PeriodTotal(BaseModel):
+    kind: PeriodKind
+    bills: int
+    amount: Decimal
+
+
+class UploadOut(BaseModel):
+    id: uuid.UUID
+    file_name: str
+    bills: int
+    customers: int
+    bills_not_in_customer_list: int
+    undated_bills: int
+    totals: list[PeriodTotal]
+
+
+class BillOut(BaseModel):
+    id: uuid.UUID
+    party_code: str
+    party_name: str | None
+    in_customer_list: bool
+    ledger: str | None
+    bill_number: str | None
+    bill_date: date | None
+    amount: Decimal
+
+
+class BillPage(BaseModel):
+    total: int
+    limit: int
+    offset: int
+    bills: list[BillOut]

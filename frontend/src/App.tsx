@@ -34,7 +34,7 @@ export function App() {
     <main className="mx-auto max-w-2xl p-8 text-slate-800">
       <p className="text-sm font-medium text-slate-500">OAK Audit</p>
       <h1 className="text-2xl font-semibold">Trade Receivables</h1>
-      <p className="mt-2 text-slate-600">Database stage. No audit features yet.</p>
+      <p className="mt-2 text-slate-600">No audit screens yet.</p>
 
       <section className="mt-6 rounded-lg border border-slate-200 p-4" aria-live="polite">
         <h2 className="font-medium">Backend connection</h2>

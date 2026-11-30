@@ -3,8 +3,12 @@
 An audit module for checking and documenting trade receivables: ageing, party summary,
 exceptions, SA 505 confirmations and a signed working paper.
 
-**Status:** Stage 3 (database) complete. The storage tables exist and the app connects to the
-database. There are no audit features yet.
+**Status:** Stage 4A (Excel upload) built. Engagement setup, book balances, the Excel template,
+upload with validation and a bill list work through the API. There are no audit screens,
+totals or ageing yet.
+
+**Use only made-up or fully anonymised data: there is no sign-in yet. Run it on this computer
+only.**
 
 ## Documents
 
@@ -102,6 +106,20 @@ backend\.venv\Scripts\python.exe -m pytest backend -c backend\pyproject.toml -rs
 ```powershell
 backend\.venv\Scripts\python.exe -m alembic -c backend\alembic.ini upgrade head
 ```
+
+## Try the upload (API)
+
+Start both parts (see Run), then open <http://127.0.0.1:8020/docs>. For each request press
+**Try it out**, fill it in and press **Execute**.
+
+1. `POST /api/engagements`: create an engagement; copy the `id` from the answer.
+2. `GET /api/upload-template`: download the blank template and fill it in.
+3. `POST /api/engagements/{engagement_id}/uploads`: choose your file.
+4. `GET /api/engagements/{engagement_id}/bills`: see the saved bills.
+5. `PUT /api/engagements/{engagement_id}/periods/{kind}/book-balance`: enter a book balance
+   as text, for example `"174450.85"`.
+
+An engagement accepts one successful upload. The app cannot delete data.
 
 ## Run
 

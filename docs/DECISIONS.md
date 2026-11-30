@@ -98,3 +98,50 @@ validation rules are decided in Stage 4.
 The app role may read, add and change rows. It may not delete them or change table structure.
 A later stage that needs deletion must add that right in its own migration. What happens when a
 file is uploaded again is decided in Stage 4.
+
+## DEC-15: Stage 4A scope and upload rules (30 Nov 2026)
+
+The owner replied "ok.build 4A" after being shown these. Design choices, not CA approval.
+
+- P-08 is split: the owner approves the basic columns and file handling; the audit and
+  accounting columns (now P-17) wait for a CA. This first template may change.
+- Stage 4 is built in parts (4A to 4E), each tested and committed separately.
+- Bill columns: period, customer code, ledger, bill number, bill date, amount. Customer
+  columns: code, name.
+- The whole file is refused, with row errors, for: an unreadable amount or date; more than 2
+  decimals; a missing required column, customer code or amount; a formula in a data cell.
+- Saved for later reporting: blank bill date, blank ledger or bill number, duplicate bill
+  number, a customer code that is not in the customer list.
+- A second upload for an engagement that has data is refused. Replacement is not designed.
+- Only .xlsx; file and unpacked sizes are limited; formulas are not run.
+- Until sign-in exists (Stage 7), use only made-up or fully anonymised data.
+
+## DEC-16: Choices made while building 4A, for the owner to review (30 Nov 2026)
+
+These were NOT in the list the owner approved. They are built so the file can be read
+without guessing. They stand until the owner changes them.
+
+Template and file:
+- A column that is not in the template, or a repeated heading, or data under no heading,
+  refuses the file, so nothing is silently ignored. Columns may be in any order.
+- Both sheets must exist. A file with no bill rows is refused. Blank rows are skipped.
+- Period (current or prior) and customer name are required. A customer code may appear only
+  once in the customer list (the database already requires this).
+- "prior" bills are refused when the engagement has no prior year.
+- Customer codes are matched exactly after removing outer spaces; capitals matter.
+- Dates: Excel date cells, or text as YYYY-MM-DD. No time of day, nothing before 1900.
+- Amounts as text: digits, optional minus, up to 2 decimals; no commas or symbols.
+  Number cells are read to Excel's 15 significant digits; at 10,000,000,000,000 or more
+  they must be typed as text.
+- Limits: 5 MB file, 50 MB unpacked, 500 internal parts, 20,000 bills, 20,000 customers,
+  50,000 rows and 50 columns per sheet, 200 characters per text value, 200 errors listed.
+- Excel error cells and password-protected files are refused.
+
+Engagement and API:
+- The prior year is optional; if given, it must end before the current year.
+- The engagement reference is unique. A book balance can be changed; no history of earlier
+  values is kept yet.
+- Bill lists are ordered by customer code, bill date (undated last), then bill number.
+- While there is no sign-in, the app answers only to the names 127.0.0.1 and localhost and
+  refuses changes sent by other websites. This must be revisited before any deployment.
+- The uploaded file itself is not kept; only its name and upload time are recorded.
