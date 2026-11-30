@@ -57,6 +57,7 @@ const FIELD_NAMES: Record<string, string> = {
   prior_reporting_date: "Previous year-end",
   amount: "Amount",
   file: "File",
+  operational_day_limits: "Day ranges",
 };
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -233,4 +234,105 @@ export async function getPartySummary(id: string, page: number): Promise<PartySu
     throw new ApiError("The backend's answer could not be read.", 200);
   }
   return body as unknown as PartySummary;
+}
+
+export interface Cell {
+  bills: number;
+  amount: string;
+}
+
+export interface AgeColumn {
+  key: string;
+  label: string;
+}
+
+export interface OperationalAgeing {
+  status: string;
+  basis: string;
+  columns: AgeColumn[];
+  years: {
+    kind: PeriodKind;
+    reporting_date: string;
+    totals: Record<string, Cell>;
+    total: Cell;
+    total_customers: number;
+    customers: {
+      party_code: string;
+      party_name: string | null;
+      in_customer_list: boolean;
+      cells: Record<string, Cell>;
+      total: Cell;
+    }[];
+  }[];
+}
+
+export interface StatutoryTable {
+  key: string;
+  label: string;
+  rows: { key: string; label: string; cells: Record<string, Cell>; total: Cell }[];
+  column_totals: Record<string, Cell>;
+  total: Cell;
+}
+
+export interface StatutoryAgeing {
+  status: string;
+  basis: string;
+  columns: AgeColumn[];
+  years: {
+    kind: PeriodKind;
+    reporting_date: string;
+    tables: StatutoryTable[];
+    total_in_tables: Cell;
+    credit_balances_outside_tables: Cell;
+    net_of_all_bills: string;
+    sub_classification: Record<string, Cell>;
+    director_related: Record<string, Cell>;
+    information_complete: boolean;
+    disclosure_status: string;
+    missing_information: string[];
+  }[];
+}
+
+export interface Settings {
+  operational_day_limits: number[];
+  book_tolerance: string;
+}
+
+async function ageing(path: string): Promise<unknown> {
+  const body = await request(path);
+  if (!isObject(body) || !Array.isArray(body.columns) || !Array.isArray(body.years)) {
+    throw new ApiError("The backend's answer could not be read.", 200);
+  }
+  return body;
+}
+
+export async function getOperationalAgeing(id: string, page: number): Promise<OperationalAgeing> {
+  const query = new URLSearchParams(pageQuery(page));
+  return (await ageing(`${engagementPath(id)}/operational-ageing?${query}`)) as OperationalAgeing;
+}
+
+export async function getStatutoryAgeing(id: string): Promise<StatutoryAgeing> {
+  return (await ageing(`${engagementPath(id)}/statutory-ageing`)) as StatutoryAgeing;
+}
+
+export async function getSettings(id: string): Promise<Settings> {
+  const body = await request(`${engagementPath(id)}/settings`);
+  if (!isObject(body) || !Array.isArray(body.operational_day_limits)) {
+    throw new ApiError("The backend's answer could not be read.", 200);
+  }
+  return body as unknown as Settings;
+}
+
+/** The backend replaces both settings, so the allowed book difference is always sent back
+ * unchanged. Leaving the day limits out puts the standard ranges back. */
+export async function saveDayLimits(
+  id: string,
+  dayLimits: number[] | null,
+  bookTolerance: string,
+): Promise<Settings> {
+  const data = {
+    ...(dayLimits ? { operational_day_limits: dayLimits } : {}),
+    book_tolerance: bookTolerance,
+  };
+  return (await request(`${engagementPath(id)}/settings`, json("PUT", data))) as Settings;
 }

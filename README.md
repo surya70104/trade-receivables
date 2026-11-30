@@ -3,10 +3,10 @@
 An audit module for checking and documenting trade receivables: ageing, party summary,
 exceptions, SA 505 confirmations and a signed working paper.
 
-**Status:** Stage 4 built as a **provisional test version**. Stages 5A and 5B add screens for
-engagements, book balances, template and upload, bills, and the customer summary. Ageing,
-exceptions and checks still have no screens (API only). **The ageing, share, exception and check
-rules are not confirmed by a CA and must not be used for a real audit.**
+**Status:** Stage 4 built as a **provisional test version**. Stages 5A to 5C add screens for
+engagements, book balances, template and upload, bills, the customer summary, and both ageing
+views. Exceptions and checks still have no screens (API only). **The ageing, share, exception
+and check rules are not confirmed by a CA and must not be used for a real audit.**
 
 **Use only made-up or fully anonymised data: there is no sign-in yet. Run it on this computer
 only.**
@@ -117,8 +117,8 @@ backend\.venv\Scripts\python.exe -m alembic -c backend\alembic.ini upgrade head
 ## Use the screens
 
 Start both parts (see Run) and open <http://127.0.0.1:3020>. Create or open an engagement, enter
-book balances, download the template, and upload the filled file. Use **View bills** and **Customer summary** on the engagement screen to see
-the saved data.
+book balances, download the template, and upload the filled file. Under **Saved data** on the engagement screen are **View bills**, **Customer
+summary**, **Operational ageing** and **Schedule III ageing**.
 
 ## Try the upload (API)
 

@@ -2,12 +2,15 @@ import { BillsPage } from "./pages/BillsPage";
 import { CustomersPage } from "./pages/CustomersPage";
 import { EngagementPage } from "./pages/EngagementPage";
 import { EngagementsPage } from "./pages/EngagementsPage";
+import { OperationalAgeingPage } from "./pages/OperationalAgeingPage";
+import { StatutoryAgeingPage } from "./pages/StatutoryAgeingPage";
 import { useRoute } from "./router";
 
 export function App() {
   const route = useRoute();
   // The tables need more room than the forms.
-  const width = route.name === "bills" || route.name === "customers" ? "max-w-7xl" : "max-w-4xl";
+  const narrow = ["engagements", "engagement", "not-found"].includes(route.name);
+  const width = narrow ? "max-w-4xl" : "max-w-7xl";
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
@@ -29,6 +32,10 @@ export function App() {
           <BillsPage key={`${route.id} ${route.customer ?? ""}`} view={route} />
         )}
         {route.name === "customers" && <CustomersPage id={route.id} page={route.page} />}
+        {route.name === "operational-ageing" && (
+          <OperationalAgeingPage key={route.id} view={route} />
+        )}
+        {route.name === "schedule-iii" && <StatutoryAgeingPage view={route} />}
         {route.name === "not-found" && (
           <p>
             There is no screen at this address.{" "}

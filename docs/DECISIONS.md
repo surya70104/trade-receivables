@@ -275,3 +275,17 @@ audit rule.
 - Added while building: an optional "Show audit columns" view, where blank is shown as "not
   given"; the year, filter and page are kept in the page address.
 - Showing customer totals above the ageing totals belongs to 5C.
+
+## DEC-25: Stage 5C screens (30 Nov 2026)
+
+The owner said "build 5c and update that file too" after the Stage 5 plan. This approves the
+screens, not any audit rule; both screens are marked provisional.
+
+- Operational ageing: customer totals first, then ageing totals for all customers, then each
+  customer by age; year buttons; 100 customers per page; links to each customer's bills.
+- Day ranges can be changed or put back to standard on that screen. The allowed book
+  difference is sent back unchanged, because saving settings replaces both.
+- Schedule III: disclosure status and missing information, the three tables, how the tables
+  and credit balances relate to all bills, sub-classification and director-related totals.
+- A dash means no bills; bills that add up to nothing show zero. The screens add up nothing.
+- The allowed book difference gets its screen with the checks in 5D.

@@ -76,6 +76,23 @@ export function EngagementPage({ id }: { id: string }) {
               >
                 Customer summary
               </a>
+              <a
+                className={BUTTON_PLAIN}
+                href={href({
+                  name: "operational-ageing",
+                  id: engagement.id,
+                  year: "current",
+                  page: 1,
+                })}
+              >
+                Operational ageing
+              </a>
+              <a
+                className={BUTTON_PLAIN}
+                href={href({ name: "schedule-iii", id: engagement.id, year: "current" })}
+              >
+                Schedule III ageing
+              </a>
             </div>
           </nav>
         </>
