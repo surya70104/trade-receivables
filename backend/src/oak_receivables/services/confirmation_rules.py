@@ -1,0 +1,221 @@
+"""Where one SA 505 confirmation stands, worked out from its entries (stage 6, DEC-27).
+
+Pure rules: no database. Paragraph numbers refer to ICAI SA 505, External Confirmations.
+The standard says what the auditor has to do. It does NOT name statuses or screen steps:
+those are design choices of this module (proposal P-09) and are PROVISIONAL until a CA
+confirms them. Only positive requests are supported, so negative requests (paragraph 15)
+are not offered at all."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import Literal
+
+Action = Literal[
+    "sent",
+    "follow_up",
+    "reply",
+    "reliability",
+    "no_reply",
+    "investigated",
+    "alternative",
+    "refused",
+    "withdrawn",
+]
+
+Status = Literal[
+    "selected",
+    "withdrawn",
+    "waiting",
+    "no_response",
+    "check_reply",
+    "agrees",
+    "difference",
+    "difference_explained",
+    "misstatement",
+    "unreliable",
+    "refused",
+    "alternative_done",
+    "alternative_insufficient",
+]
+
+# The answers each action asks for. Actions that are not listed take none.
+OUTCOMES: dict[str, tuple[str, ...]] = {
+    "reliability": ("reliable", "unreliable"),
+    "investigated": ("not_misstatement", "misstatement"),
+    "alternative": ("sufficient", "not_sufficient"),
+    "refused": ("reasonable", "unreasonable"),
+}
+# Sending a request (paragraph 7(d) includes follow-ups): the auditor confirms control.
+SENDING: tuple[str, ...] = ("sent", "follow_up")
+# Here the auditor says whether a positive reply is necessary (paragraph 13).
+ASKS_NECESSARY: tuple[str, ...] = ("sent", "refused")
+
+ALLOWED: dict[Status, tuple[Action, ...]] = {
+    "selected": ("sent", "refused", "withdrawn"),
+    "withdrawn": ("sent", "refused"),
+    "waiting": ("reply", "follow_up", "no_reply"),
+    "no_response": ("alternative", "reply", "follow_up"),
+    "check_reply": ("reliability", "reply"),
+    "agrees": ("reply", "reliability"),
+    "difference": ("investigated", "reliability", "reply"),
+    "difference_explained": ("investigated", "reliability", "reply"),
+    "misstatement": ("investigated", "reliability", "reply"),
+    "unreliable": ("alternative", "reply", "reliability"),
+    "refused": ("alternative", "sent"),
+    "alternative_done": ("alternative", "reply"),
+    "alternative_insufficient": ("alternative", "reply"),
+}
+# After management refuses, a reply cannot arrive unless a request is then sent.
+AFTER_REFUSAL: tuple[Action, ...] = ("alternative", "sent")
+
+FINISHED: tuple[Status, ...] = ("withdrawn", "agrees", "difference_explained", "alternative_done")
+
+NECESSARY_NOT_OBTAINED = (
+    "You marked a positive reply as necessary and a usable one has not been obtained. Other "
+    "procedures will not give the evidence required: determine the effect on the audit and "
+    "the opinion under SA 705 (SA 505 paragraph 13)."
+)
+REFUSAL = (
+    "Management's refusal is unreasonable, or the other procedures did not give enough "
+    "evidence: communicate with those charged with governance, and determine the effect on "
+    "the audit and the opinion (SA 505 paragraph 9)."
+)
+REFUSAL_RISK = (
+    "Management refused: consider the effect on the assessed risks, including fraud, and on "
+    "other audit procedures (SA 505 paragraph 8)."
+)
+NON_RESPONSE = "No reply: perform other audit procedures to get evidence (SA 505 paragraph 12)."
+DOUBT = "Get more evidence to resolve the doubt about this reply (SA 505 paragraph 10)."
+UNRELIABLE = (
+    "The reply is not reliable: consider the effect on the assessed risks, including fraud, "
+    "and on other audit procedures (SA 505 paragraph 11)."
+)
+DIFFERENCE = (
+    "The reply differs from the books: investigate whether this shows a misstatement "
+    "(SA 505 paragraph 14). Not every difference is one."
+)
+MISSTATEMENT = (
+    "A misstatement was recorded: evaluate it, including whether it indicates fraud "
+    "(SA 505 paragraph A21, SA 240)."
+)
+MORE_EVIDENCE = (
+    "The other procedures did not give enough evidence: more is needed (SA 505 "
+    "paragraphs 12 and 16)."
+)
+
+
+@dataclass(frozen=True)
+class Step:
+    """One recorded entry, as far as the rules need it."""
+
+    action: Action
+    outcome: str | None = None
+    amount: Decimal | None = None
+    direct: bool | None = None
+    reply_necessary: bool | None = None
+
+
+@dataclass(frozen=True)
+class State:
+    status: Status
+    allowed: tuple[Action, ...]
+    reply_necessary: bool | None
+    # The latest amount the customer gave, and it minus the amount in the books.
+    replied_amount: Decimal | None
+    difference: Decimal | None
+    alerts: tuple[str, ...]
+
+    @property
+    def needs_work(self) -> bool:
+        return self.status not in FINISHED or bool(self.alerts)
+
+
+def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
+    """Replay the entries in the order they were recorded."""
+    status: Status = "selected"
+    necessary: bool | None = None
+    replied: Decimal | None = None
+    # Why no usable reply is relied on: what other procedures are standing in for.
+    refused: str | None = None  # "reasonable" or "unreasonable" while a refusal stands
+    usable_reply = False
+    alternative: str | None = None
+
+    def compared() -> Status:
+        return "agrees" if replied == book_amount else "difference"
+
+    for step in steps:
+        if step.reply_necessary is not None:
+            necessary = step.reply_necessary
+        if step.action == "sent":
+            status, refused, alternative = "waiting", None, None
+        elif step.action == "follow_up":
+            status = "waiting"
+        elif step.action == "reply":
+            replied, alternative = step.amount, None
+            usable_reply = bool(step.direct)
+            # A reply that did not come straight to the auditor raises doubt (A11).
+            status = compared() if step.direct else "check_reply"
+        elif step.action == "reliability":
+            usable_reply = step.outcome == "reliable"
+            if not usable_reply:
+                status = "unreliable"
+            elif status in ("check_reply", "unreliable"):
+                status = compared()
+            # Otherwise the reply was already in use, so what was concluded about it stays.
+        elif step.action == "no_reply":
+            status = "no_response"
+        elif step.action == "investigated":
+            status = "misstatement" if step.outcome == "misstatement" else "difference_explained"
+        elif step.action == "alternative":
+            alternative = step.outcome
+            status = (
+                "alternative_done" if step.outcome == "sufficient" else "alternative_insufficient"
+            )
+        elif step.action == "refused":
+            status, refused, alternative = "refused", step.outcome, None
+        elif step.action == "withdrawn":
+            status = "withdrawn"
+
+    allowed = ALLOWED[status]
+    if refused is not None:
+        allowed = AFTER_REFUSAL
+
+    alerts: list[str] = []
+    if refused is not None:
+        if refused == "unreasonable" or alternative == "not_sufficient":
+            alerts.append(REFUSAL)
+        elif status == "refused":
+            alerts.append(REFUSAL_RISK)
+    elif status == "no_response":
+        alerts.append(NON_RESPONSE)
+    elif status == "alternative_insufficient":
+        alerts.append(MORE_EVIDENCE)
+    if status == "check_reply":
+        alerts.append(DOUBT)
+    elif status == "unreliable":
+        alerts.append(UNRELIABLE)
+    elif status == "difference":
+        alerts.append(DIFFERENCE)
+    elif status == "misstatement":
+        alerts.append(MISSTATEMENT)
+    without_reply = status in (
+        "no_response",
+        "unreliable",
+        "refused",
+        "alternative_done",
+        "alternative_insufficient",
+    )
+    if necessary and without_reply and not usable_reply:
+        alerts.append(NECESSARY_NOT_OBTAINED)
+
+    return State(
+        status=status,
+        allowed=allowed,
+        reply_necessary=necessary,
+        replied_amount=replied,
+        difference=None if replied is None else replied - book_amount,
+        alerts=tuple(alerts),
+    )

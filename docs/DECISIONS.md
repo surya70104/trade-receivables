@@ -307,3 +307,39 @@ rules, which are design choices, not audit rules.
   ranges).
 - New table in migration 0004.
 
+## DEC-27: Stage 6 built as a provisional test version (30 Nov 2026)
+
+The owner said "build it" after being told that the fields, statuses and closing rules were
+still proposals (P-09) and that without a CA only a provisional test version was possible.
+The requirements below come from SA 505 (the copy listed in REQUIREMENTS section B, re-read
+for this stage; the web link returned "not found" on 30 Nov 2026, so the text extracted
+earlier the same day was used; whether the copy is current is still open, Q-13). The standard
+does not name app statuses or screens: those are builder choices for the owner and a CA to
+review.
+
+Choices:
+
+- Customers are the current year's customer codes on the saved bills, listed or not.
+- The figure to confirm is the customer's net total (positive and credit bills), saved when
+  the customer is chosen. A reply differs if it is not exactly equal; no tolerance.
+- Positive requests only. Negative requests are not offered (R-19 is therefore not built).
+  Blank-form requests are not recorded separately.
+- Nothing is sent and no address or contact is stored. Recording a request or follow-up as
+  sent needs a tick that the auditor controls it (paragraph 7).
+- The auditor says, when recording a request or a refusal, whether a positive reply is
+  necessary (paragraph 13).
+- A reply not received in writing straight from the customer must be checked for reliability
+  first. Spoken answers are not recorded as replies (A15).
+- "No reply" also covers incomplete and undelivered (definition in paragraph 6).
+- One note holds management's reasons, the evidence about them and the risk effect
+  (paragraph 8). The app does not check what the note covers.
+- Entries are add-only (the app role can only add and read). A wrong reply amount is
+  corrected by recording the reply again. Other wrong entries cannot be undone. A customer
+  chosen by mistake can be removed only before a request is recorded.
+- Dates cannot be in the future; follow-ups, replies and "no reply" cannot be dated before the
+  latest request. Other date orders are not checked.
+- "Still needing work" means any status except Agrees, Difference not a misstatement, Other
+  checks done and Removed, or any status that still has a warning.
+- The overall evaluation of all results (paragraph 16) is left to the working paper (stage 7).
+  This stage shows statuses and how much of the positive balances is chosen.
+- New tables in migration 0005.

@@ -108,6 +108,12 @@ export function EngagementPage({ id }: { id: string }) {
               <a className={BUTTON_PLAIN} href={href({ name: "checks", id: engagement.id })}>
                 Total checks
               </a>
+              <a
+                className={BUTTON_PLAIN}
+                href={href({ name: "confirmations", id: engagement.id, show: "all", page: 1 })}
+              >
+                Confirmations
+              </a>
             </div>
           </nav>
         </>

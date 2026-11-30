@@ -1,5 +1,6 @@
 import { BillsPage } from "./pages/BillsPage";
 import { ChecksPage } from "./pages/ChecksPage";
+import { ConfirmationsPage } from "./pages/ConfirmationsPage";
 import { CustomersPage } from "./pages/CustomersPage";
 import { EngagementPage } from "./pages/EngagementPage";
 import { EngagementsPage } from "./pages/EngagementsPage";
@@ -40,6 +41,7 @@ export function App() {
         {route.name === "schedule-iii" && <StatutoryAgeingPage view={route} />}
         {route.name === "exceptions" && <ExceptionsPage key={route.id} view={route} />}
         {route.name === "checks" && <ChecksPage key={route.id} id={route.id} />}
+        {route.name === "confirmations" && <ConfirmationsPage key={route.id} view={route} />}
         {route.name === "not-found" && (
           <p>
             There is no screen at this address.{" "}

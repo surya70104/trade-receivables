@@ -61,6 +61,8 @@ const FIELD_NAMES: Record<string, string> = {
   book_tolerance: "Allowed difference",
   note: "Note",
   status: "Response",
+  happened_on: "Date",
+  party_code: "Customer code",
 };
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -466,4 +468,128 @@ export async function saveTolerance(
     ...(bookTolerance === null ? {} : { book_tolerance: bookTolerance }),
   };
   return (await request(`${engagementPath(id)}/settings`, json("PUT", data))) as Settings;
+}
+
+export type ConfirmationAction =
+  | "sent"
+  | "follow_up"
+  | "reply"
+  | "reliability"
+  | "no_reply"
+  | "investigated"
+  | "alternative"
+  | "refused"
+  | "withdrawn";
+
+export type ConfirmationStatus =
+  | "selected"
+  | "withdrawn"
+  | "waiting"
+  | "no_response"
+  | "check_reply"
+  | "agrees"
+  | "difference"
+  | "difference_explained"
+  | "misstatement"
+  | "unreliable"
+  | "refused"
+  | "alternative_done"
+  | "alternative_insufficient";
+
+export type ConfirmationShow = "all" | "selected" | "needs_work";
+
+export interface NewEntry {
+  action: ConfirmationAction;
+  happened_on: string;
+  note: string;
+  outcome?: string;
+  amount?: string;
+  direct?: boolean;
+  reply_necessary?: boolean;
+  control_confirmed?: boolean;
+}
+
+export interface SavedEntry {
+  action: ConfirmationAction;
+  happened_on: string;
+  note: string;
+  outcome: string | null;
+  amount: string | null;
+  direct: boolean | null;
+  reply_necessary: boolean | null;
+  recorded_at: string;
+}
+
+export interface Confirmation {
+  id: string;
+  book_amount: string;
+  status: ConfirmationStatus;
+  needs_work: boolean;
+  reply_necessary: boolean | null;
+  replied_amount: string | null;
+  difference: string | null;
+  alerts: string[];
+  allowed_actions: ConfirmationAction[];
+  history: SavedEntry[];
+}
+
+export interface ConfirmationCustomer {
+  party_code: string;
+  party_name: string | null;
+  in_customer_list: boolean;
+  bills: number;
+  positive: string;
+  credit: string;
+  net: string;
+  confirmation: Confirmation | null;
+}
+
+export interface ConfirmationPage {
+  reporting_date: string;
+  summary: {
+    customers: number;
+    chosen: number;
+    needs_work: number;
+    by_status: Record<string, number>;
+    chosen_positive_net: string;
+    positive_net_total: string;
+    chosen_percent: string | null;
+  };
+  total: number;
+  limit: number;
+  offset: number;
+  customers: ConfirmationCustomer[];
+}
+
+export async function listConfirmations(
+  id: string,
+  show: ConfirmationShow,
+  page: number,
+): Promise<ConfirmationPage> {
+  const query = new URLSearchParams(pageQuery(page));
+  if (show !== "all") query.set("show", show);
+  const body = await request(`${engagementPath(id)}/confirmations?${query}`);
+  if (!isObject(body) || !Array.isArray(body.customers) || !isObject(body.summary)) {
+    throw unreadable();
+  }
+  return body as unknown as ConfirmationPage;
+}
+
+function confirmation(body: unknown): Confirmation {
+  if (!isObject(body) || !Array.isArray(body.history)) throw unreadable();
+  return body as unknown as Confirmation;
+}
+
+export async function chooseCustomer(id: string, partyCode: string): Promise<Confirmation> {
+  const path = `${engagementPath(id)}/confirmations`;
+  return confirmation(await request(path, json("POST", { party_code: partyCode })));
+}
+
+export async function recordStep(
+  id: string,
+  confirmationId: string,
+  entry: NewEntry,
+): Promise<Confirmation> {
+  const path = `${engagementPath(id)}/confirmations/${encodeURIComponent(confirmationId)}/entries`;
+  return confirmation(await request(path, json("POST", entry)));
 }

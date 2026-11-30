@@ -54,13 +54,13 @@ def share_of(net: Decimal, positive_total: Decimal) -> Decimal | None:
 
 
 @dataclass
-class _Customer:
+class Customer:
     name: str | None
     in_list: bool
     years: dict[uuid.UUID, Amounts]
 
 
-def _load(session: Session, engagement_id: uuid.UUID) -> dict[str, _Customer]:
+def load_customers(session: Session, engagement_id: uuid.UUID) -> dict[str, Customer]:
     """One query, so all figures come from the same moment."""
     rows = session.execute(
         select(
@@ -78,9 +78,9 @@ def _load(session: Session, engagement_id: uuid.UUID) -> dict[str, _Customer]:
         .where(Bill.engagement_id == engagement_id)
         .group_by(Bill.party_code, Bill.period_id)
     ).all()
-    customers: dict[str, _Customer] = {}
+    customers: dict[str, Customer] = {}
     for code, period_id, name, in_list, bills, positive, credit in rows:
-        customer = customers.setdefault(code, _Customer(None, True, {}))
+        customer = customers.setdefault(code, Customer(None, True, {}))
         customer.name = customer.name or name
         customer.in_list = customer.in_list and bool(in_list)
         customer.years[period_id] = Amounts(
@@ -94,7 +94,7 @@ def party_summary(
 ) -> PartySummary:
     get_engagement(session, engagement_id)
     periods = periods_of(session, engagement_id)
-    customers = _load(session, engagement_id)
+    customers = load_customers(session, engagement_id)
     current_id = periods["current"].id
 
     # Year totals and shares always cover every customer, not only the page returned.
@@ -120,7 +120,7 @@ def party_summary(
             )
         )
 
-    def figures(customer: _Customer, kind: str) -> CustomerAmounts | None:
+    def figures(customer: Customer, kind: str) -> CustomerAmounts | None:
         period = periods.get(kind)
         if period is None:
             return None

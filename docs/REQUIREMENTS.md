@@ -29,7 +29,7 @@ Source: the CORAA product page named in [SPECIFICATION.md](SPECIFICATION.md), in
 | L-07 | A bill with no date is never guessed into a bucket; it is listed as an exception with its ledger and party, for the auditor to follow up or judge | 4, 5 | open | P-05 |
 | L-08 | A party that cannot be classified against the Party Master is flagged separately, never silently netted into a bucket | 4, 5 | open | Q-06 |
 | L-09 | Exceptions are carried into the paper's own Exceptions section, separate from the register | 7 | approved | — |
-| L-10 | SA 505 confirmation status is tracked against the same party list as the ageing | 6 | open | R-12 to R-20, P-09 |
+| L-10 | SA 505 confirmation status is tracked against the same party list as the ageing | 6 | tested (provisional) | R-12 to R-20, P-09 |
 | L-11 | The paper cites SA 505 for external confirmation and the Schedule III ageing requirement | 7 | open | Q-13 |
 | L-12 | Nine-section paper. The page names: header and scope; conclusion; procedure cards for every test run; exceptions; underlying register; AI-drafted conclusion. The stated aim is that a reviewer finds evidence in the same place every time | 7 | open | Q-02 |
 | L-13 | AI-drafted conclusion that the auditor signs | 7 | open | Q-04, Q-07 |
@@ -70,13 +70,13 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 
 | ID | Rule | Paragraph | Status |
 |---|---|---|---|
-| R-12 | The auditor keeps control: what is confirmed, who is asked, request design (replies come directly to the auditor), sending and follow-ups | 7 | open |
-| R-13 | If management refuses a request: ask why and seek evidence, assess the risk implications (including fraud), and perform alternative procedures | 8 | open |
-| R-14 | If the refusal is unreasonable, or alternatives do not give relevant and reliable evidence: communicate with those charged with governance and determine the effect on the audit and opinion | 9 | open |
-| R-15 | Resolve doubts about a reply's reliability; if a reply is unreliable, evaluate the effect on risk assessment and other procedures | 10-11 | open |
-| R-16 | Perform alternative procedures for each non-response. A non-response includes a missing or incomplete reply to a positive request, or a request returned undelivered | 6, 12 | open |
-| R-17 | Where a reply to a positive request is necessary, alternatives are not enough; if it is not obtained, determine the effect on the audit and opinion under SA 705 | 13 | open |
-| R-18 | Investigate exceptions to decide whether they indicate misstatement | 14 | open |
+| R-12 | The auditor keeps control: what is confirmed, who is asked, request design (replies come directly to the auditor), sending and follow-ups | 7 | tested (provisional) |
+| R-13 | If management refuses a request: ask why and seek evidence, assess the risk implications (including fraud), and perform alternative procedures | 8 | tested (provisional) |
+| R-14 | If the refusal is unreasonable, or alternatives do not give relevant and reliable evidence: communicate with those charged with governance and determine the effect on the audit and opinion | 9 | tested (provisional) |
+| R-15 | Resolve doubts about a reply's reliability; if a reply is unreliable, evaluate the effect on risk assessment and other procedures | 10-11 | tested (provisional) |
+| R-16 | Perform alternative procedures for each non-response. A non-response includes a missing or incomplete reply to a positive request, or a request returned undelivered | 6, 12 | tested (provisional) |
+| R-17 | Where a reply to a positive request is necessary, alternatives are not enough; if it is not obtained, determine the effect on the audit and opinion under SA 705 | 13 | tested (provisional) |
+| R-18 | Investigate exceptions to decide whether they indicate misstatement | 14 | tested (provisional) |
 | R-19 | Negative confirmations are not the sole substantive procedure unless all four conditions hold: low assessed risk with evidence that controls operate; many small, similar items; very low expected exception rate; no known reason for recipients to disregard requests | 15 | open |
 | R-20 | Evaluate whether the results give relevant and reliable evidence or more work is needed | 16 | open |
 
@@ -94,7 +94,7 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 | P-06 | Checks: each view and the customer summary agree with a separate database total; each bill is counted once in each view; current, non-current and not-given tables add up; positive bills agree with the gross book balance within an adjustable difference starting at 1.00, with the difference always shown. No comparison with a separate sub-classification note | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 | P-07 | Exception flags E01-E08: undated; customer unlisted or unclassified; credit; duplicate bill number; date problem; over 3 years by bill date; audit field missing or conflicting; no due date | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 | P-08 | Basic upload template and file handling. Bills: period, customer code, ledger, bill number, bill date, amount. Customers: code, name. Upload rules as in DEC-15 (split from the earlier proposal) | Owner (DEC-15) | 4 | tested |
-| P-09 | Confirmation tracker fields, statuses and closing rules; requests are recorded, not emailed, in the first version | CA and owner | 6 | open |
+| P-09 | Confirmation tracker fields, statuses and closing rules; requests are recorded, not emailed, in the first version | Owner for testing (DEC-27); CA to confirm | 6 | tested (provisional) |
 | P-10 | Nine-section order: header and scope; objective and standards; tie-out; procedure cards; ageing and party analysis; confirmations; exceptions; register; conclusion | CA and link sender | 7 | open |
 | P-11 | The auditor can edit the AI draft; it is labelled as a draft until the auditor signs | CA and owner | 7 | open |
 | P-12 | Evidence files can be attached to procedure cards | CA and owner | 7 | open |

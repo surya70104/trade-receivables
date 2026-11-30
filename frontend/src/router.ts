@@ -7,10 +7,11 @@
 //   #/engagements/<id>/schedule-iii         Schedule III tables  (?year=prior)
 //   #/engagements/<id>/exceptions       flags and responses  (?year=prior&code=E03&page=2)
 //   #/engagements/<id>/checks           tie-out checks
+//   #/engagements/<id>/confirmations    SA 505 tracking  (?show=needs_work&page=2)
 // Filters live in the address, so the browser's Back button returns to the same view.
 import { useEffect, useState } from "react";
 
-import type { PeriodKind } from "./api";
+import type { ConfirmationShow, PeriodKind } from "./api";
 
 export type Route =
   | { name: "engagements" }
@@ -22,6 +23,7 @@ export type Route =
   // year null means both years; code null means every type of flag.
   | { name: "exceptions"; id: string; year: PeriodKind | null; code: string | null; page: number }
   | { name: "checks"; id: string }
+  | { name: "confirmations"; id: string; show: ConfirmationShow; page: number }
   | { name: "not-found" };
 
 const MAX_CODE = 200;
@@ -37,7 +39,7 @@ export function parseRoute(hash: string): Route {
   if (path === "" || path === "/") return { name: "engagements" };
   // Only a well-formed id reaches a backend address.
   const found =
-    /^\/engagements\/([0-9a-fA-F-]{36})(\/bills|\/customers|\/operational-ageing|\/schedule-iii|\/exceptions|\/checks)?$/.exec(
+    /^\/engagements\/([0-9a-fA-F-]{36})(\/bills|\/customers|\/operational-ageing|\/schedule-iii|\/exceptions|\/checks|\/confirmations)?$/.exec(
       path,
     );
   const id = found?.[1];
@@ -49,6 +51,11 @@ export function parseRoute(hash: string): Route {
   if (found[2] === "/operational-ageing") return { name: "operational-ageing", id, year, page };
   if (found[2] === "/schedule-iii") return { name: "schedule-iii", id, year };
   if (found[2] === "/checks") return { name: "checks", id };
+  if (found[2] === "/confirmations") {
+    const wanted = values.get("show");
+    const show = wanted === "selected" || wanted === "needs_work" ? wanted : "all";
+    return { name: "confirmations", id, show, page };
+  }
   if (found[2] === "/exceptions") {
     const chosen = values.get("year");
     const code = values.get("code") ?? "";
@@ -78,6 +85,7 @@ export function href(route: Exclude<Route, { name: "not-found" }>): string {
   const base = `#/engagements/${route.id}`;
   if (route.name === "engagement") return base;
   const values = new URLSearchParams();
+  if (route.name === "confirmations" && route.show !== "all") values.set("show", route.show);
   if (route.name === "exceptions") {
     if (route.year) values.set("year", route.year);
     if (route.code) values.set("code", route.code);

@@ -28,6 +28,8 @@ TABLES = {
     "book_balance",
     "engagement_setting",
     "exception_response",
+    "confirmation",
+    "confirmation_entry",
 }
 
 
