@@ -5,6 +5,8 @@
 //   #/engagements/<id>/customers        its customer summary   (?page=2)
 //   #/engagements/<id>/operational-ageing   age from bill date   (?year=prior&page=2)
 //   #/engagements/<id>/schedule-iii         Schedule III tables  (?year=prior)
+//   #/engagements/<id>/exceptions       flags and responses  (?year=prior&code=E03&page=2)
+//   #/engagements/<id>/checks           tie-out checks
 // Filters live in the address, so the browser's Back button returns to the same view.
 import { useEffect, useState } from "react";
 
@@ -17,6 +19,9 @@ export type Route =
   | { name: "customers"; id: string; page: number }
   | { name: "operational-ageing"; id: string; year: PeriodKind; page: number }
   | { name: "schedule-iii"; id: string; year: PeriodKind }
+  // year null means both years; code null means every type of flag.
+  | { name: "exceptions"; id: string; year: PeriodKind | null; code: string | null; page: number }
+  | { name: "checks"; id: string }
   | { name: "not-found" };
 
 const MAX_CODE = 200;
@@ -32,7 +37,7 @@ export function parseRoute(hash: string): Route {
   if (path === "" || path === "/") return { name: "engagements" };
   // Only a well-formed id reaches a backend address.
   const found =
-    /^\/engagements\/([0-9a-fA-F-]{36})(\/bills|\/customers|\/operational-ageing|\/schedule-iii)?$/.exec(
+    /^\/engagements\/([0-9a-fA-F-]{36})(\/bills|\/customers|\/operational-ageing|\/schedule-iii|\/exceptions|\/checks)?$/.exec(
       path,
     );
   const id = found?.[1];
@@ -43,6 +48,18 @@ export function parseRoute(hash: string): Route {
   if (found[2] === "/customers") return { name: "customers", id, page };
   if (found[2] === "/operational-ageing") return { name: "operational-ageing", id, year, page };
   if (found[2] === "/schedule-iii") return { name: "schedule-iii", id, year };
+  if (found[2] === "/checks") return { name: "checks", id };
+  if (found[2] === "/exceptions") {
+    const chosen = values.get("year");
+    const code = values.get("code") ?? "";
+    return {
+      name: "exceptions",
+      id,
+      year: chosen === "current" || chosen === "prior" ? chosen : null,
+      code: /^E0[1-8]$/.test(code) ? code : null,
+      page,
+    };
+  }
   if (found[2] === "/bills") {
     const code = values.get("customer")?.trim() ?? "";
     return {
@@ -61,7 +78,10 @@ export function href(route: Exclude<Route, { name: "not-found" }>): string {
   const base = `#/engagements/${route.id}`;
   if (route.name === "engagement") return base;
   const values = new URLSearchParams();
-  if ("year" in route && route.year === "prior") values.set("year", "prior");
+  if (route.name === "exceptions") {
+    if (route.year) values.set("year", route.year);
+    if (route.code) values.set("code", route.code);
+  } else if ("year" in route && route.year === "prior") values.set("year", "prior");
   if (route.name === "bills" && route.customer) values.set("customer", route.customer);
   if ("page" in route && route.page > 1) values.set("page", String(route.page));
   const query = values.toString();

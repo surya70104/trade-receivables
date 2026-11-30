@@ -289,3 +289,21 @@ screens, not any audit rule; both screens are marked provisional.
   and credit balances relate to all bills, sub-classification and director-related totals.
 - A dash means no bills; bills that add up to nothing show zero. The screens add up nothing.
 - The allowed book difference gets its screen with the checks in 5D.
+
+## DEC-26: Stage 5D screens and exception responses (30 Nov 2026)
+
+The owner said "build 5d" after the Stage 5 plan. This approves the screens and the response
+rules, which are design choices, not audit rules.
+
+- A response is a note (1 to 2000 characters) with "Follow-up needed" or "Reviewed". Both are
+  required; neither is preselected. Before a response, a flag shows "No response".
+- A changed response is added as a new row. The app role can only add and read responses, so
+  earlier ones cannot be changed or deleted by the app. A database administrator still could.
+- A response is accepted only for a flag the bill has, in the same engagement.
+- A response does not remove the flag or change amounts, checks or Schedule III status.
+- The time is saved. No name is recorded because there is no sign-in yet.
+- Exceptions screen: filters by year and type, 100 per page. Checks screen: every check and
+  book comparison for each year, and the allowed book difference (saving it keeps the day
+  ranges).
+- New table in migration 0004.
+

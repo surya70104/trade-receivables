@@ -27,6 +27,7 @@ TABLES = {
     "bill",
     "book_balance",
     "engagement_setting",
+    "exception_response",
 }
 
 

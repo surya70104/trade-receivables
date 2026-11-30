@@ -1,4 +1,4 @@
-"""Exception and tie-out check routes. Every result here is provisional."""
+"""Exception, response and tie-out check routes. The flags and checks are provisional."""
 
 from __future__ import annotations
 
@@ -9,10 +9,11 @@ from fastapi import APIRouter, Query
 
 from oak_receivables.api.ageing import Limit, Offset
 from oak_receivables.api.deps import SessionDep
-from oak_receivables.schemas.checks import Checks, ExceptionPage
+from oak_receivables.schemas.checks import Checks, ExceptionPage, ResponseHistory, ResponseSave
 from oak_receivables.schemas.engagements import PeriodKind
 from oak_receivables.services.checks import tie_out_checks
-from oak_receivables.services.exceptions import exception_page
+from oak_receivables.services.exception_responses import history, save_response
+from oak_receivables.services.exceptions import codes_of_bill, exception_page
 
 router = APIRouter()
 
@@ -27,6 +28,26 @@ def get_exceptions(
     offset: Offset = 0,
 ) -> ExceptionPage:
     return exception_page(session, engagement_id, period, code, limit, offset)
+
+
+@router.post("/engagements/{engagement_id}/exception-responses", status_code=201)
+def add_exception_response(
+    engagement_id: uuid.UUID, data: ResponseSave, session: SessionDep
+) -> ResponseHistory:
+    codes = codes_of_bill(session, engagement_id, data.bill_id)
+    out = save_response(session, engagement_id, data, codes)
+    session.commit()
+    return out
+
+
+@router.get("/engagements/{engagement_id}/exception-responses")
+def get_exception_responses(
+    engagement_id: uuid.UUID,
+    session: SessionDep,
+    bill_id: uuid.UUID,
+    code: Annotated[str, Query(pattern=r"^E0[1-8]$")],
+) -> ResponseHistory:
+    return history(session, engagement_id, bill_id, code)
 
 
 @router.get("/engagements/{engagement_id}/checks")

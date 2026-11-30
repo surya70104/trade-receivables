@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from oak_receivables.schemas.checks import ExceptionItem, ExceptionPage
 from oak_receivables.schemas.engagements import PeriodKind
 from oak_receivables.services.dates import add_months
+from oak_receivables.services.exception_responses import latest_for
 from oak_receivables.services.register import Entry, Year, load_years
 
 TITLES: dict[str, str] = {
@@ -138,10 +139,25 @@ def exception_page(
     counted = Counter(i.code for i in items)
     if code is not None:
         items = [i for i in items if i.code == code]
+    page = items[offset : offset + limit]
+    saved = latest_for(session, (item.bill_id for item in page))
+    for item in page:
+        found = saved.get((item.bill_id, item.code))
+        if found:
+            item.response, item.response_count = found
     return ExceptionPage(
         counts={key: counted.get(key, 0) for key in TITLES},
         total=len(items),
         limit=limit,
         offset=offset,
-        exceptions=items[offset : offset + limit],
+        exceptions=page,
     )
+
+
+def codes_of_bill(session: Session, engagement_id: uuid.UUID, bill_id: uuid.UUID) -> set[str]:
+    """The flags one bill has now."""
+    return {
+        item.code
+        for item in all_items(load_years(session, engagement_id))
+        if item.bill_id == bill_id
+    }

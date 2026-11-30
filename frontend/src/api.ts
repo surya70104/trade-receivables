@@ -58,6 +58,9 @@ const FIELD_NAMES: Record<string, string> = {
   amount: "Amount",
   file: "File",
   operational_day_limits: "Day ranges",
+  book_tolerance: "Allowed difference",
+  note: "Note",
+  status: "Response",
 };
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -333,6 +336,134 @@ export async function saveDayLimits(
   const data = {
     ...(dayLimits ? { operational_day_limits: dayLimits } : {}),
     book_tolerance: bookTolerance,
+  };
+  return (await request(`${engagementPath(id)}/settings`, json("PUT", data))) as Settings;
+}
+
+export type ResponseStatus = "follow_up" | "reviewed";
+
+export interface SavedResponse {
+  status: ResponseStatus;
+  note: string;
+  created_at: string;
+}
+
+export interface ResponseHistory {
+  bill_id: string;
+  code: string;
+  responses: SavedResponse[];
+}
+
+export interface Flag {
+  code: string;
+  title: string;
+  message: string;
+  period: PeriodKind;
+  bill_id: string;
+  party_code: string;
+  party_name: string | null;
+  ledger: string | null;
+  bill_number: string | null;
+  bill_date: string | null;
+  amount: string;
+  response: SavedResponse | null;
+  response_count: number;
+}
+
+export interface FlagPage {
+  counts: Record<string, number>;
+  total: number;
+  limit: number;
+  offset: number;
+  exceptions: Flag[];
+}
+
+export type CheckResult = "passed" | "failed" | "not_checked";
+
+export interface Check {
+  code: string;
+  title: string;
+  result: CheckResult;
+  expected: string | null;
+  found: string | null;
+  difference: string | null;
+  allowed_difference: string | null;
+  note: string | null;
+}
+
+export interface Checks {
+  note: string;
+  years: {
+    kind: PeriodKind;
+    reporting_date: string;
+    bills: number;
+    checks: Check[];
+    book_comparison: {
+      book_balance: string | null;
+      positive_bills: string;
+      credit_bills: string;
+      net_of_all_bills: string;
+      positive_minus_book: string | null;
+      net_minus_book: string | null;
+    };
+  }[];
+}
+
+const unreadable = () => new ApiError("The backend's answer could not be read.", 200);
+
+export async function listFlags(
+  id: string,
+  year: PeriodKind | null,
+  code: string | null,
+  page: number,
+): Promise<FlagPage> {
+  const query = new URLSearchParams(pageQuery(page));
+  if (year) query.set("period", year);
+  if (code) query.set("code", code);
+  const body = await request(`${engagementPath(id)}/exceptions?${query}`);
+  if (!isObject(body) || !Array.isArray(body.exceptions) || !isObject(body.counts)) {
+    throw unreadable();
+  }
+  return body as unknown as FlagPage;
+}
+
+function history(body: unknown): ResponseHistory {
+  if (!isObject(body) || !Array.isArray(body.responses)) throw unreadable();
+  return body as unknown as ResponseHistory;
+}
+
+export async function addResponse(
+  id: string,
+  data: { bill_id: string; code: string; status: ResponseStatus; note: string },
+): Promise<ResponseHistory> {
+  return history(await request(`${engagementPath(id)}/exception-responses`, json("POST", data)));
+}
+
+export async function getResponses(
+  id: string,
+  billId: string,
+  code: string,
+): Promise<ResponseHistory> {
+  const query = new URLSearchParams({ bill_id: billId, code });
+  return history(await request(`${engagementPath(id)}/exception-responses?${query}`));
+}
+
+export async function getChecks(id: string): Promise<Checks> {
+  const body = await request(`${engagementPath(id)}/checks`);
+  if (!isObject(body) || !Array.isArray(body.years)) throw unreadable();
+  return body as unknown as Checks;
+}
+
+/** The backend replaces both settings, so the day ranges are always sent back unchanged.
+ * Leaving the allowed difference out puts the standard 1.00 back. */
+export async function saveTolerance(
+  id: string,
+  dayLimits: number[],
+  bookTolerance: string | null,
+): Promise<Settings> {
+  const data = {
+    operational_day_limits: dayLimits,
+    ...(bookTolerance === null ? {} : { book_tolerance: bookTolerance }),
   };
   return (await request(`${engagementPath(id)}/settings`, json("PUT", data))) as Settings;
 }

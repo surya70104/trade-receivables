@@ -39,6 +39,10 @@ def test_offline_sql_runs_for_our_database() -> None:
     for table in tables:
         assert f"CREATE TABLE {table} " in sql
         assert f"GRANT SELECT, INSERT, UPDATE ON TABLE {table} TO oak_receivables_app" in sql
+    assert "CREATE TABLE exception_response " in sql
+    # Responses can only be added and read, so earlier ones cannot be changed.
+    assert "GRANT SELECT, INSERT ON TABLE exception_response TO oak_receivables_app" in sql
+    assert "UPDATE ON TABLE exception_response" not in sql
     assert "DELETE ON TABLE" not in sql
 
 

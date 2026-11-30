@@ -1,7 +1,9 @@
 import { BillsPage } from "./pages/BillsPage";
+import { ChecksPage } from "./pages/ChecksPage";
 import { CustomersPage } from "./pages/CustomersPage";
 import { EngagementPage } from "./pages/EngagementPage";
 import { EngagementsPage } from "./pages/EngagementsPage";
+import { ExceptionsPage } from "./pages/ExceptionsPage";
 import { OperationalAgeingPage } from "./pages/OperationalAgeingPage";
 import { StatutoryAgeingPage } from "./pages/StatutoryAgeingPage";
 import { useRoute } from "./router";
@@ -36,6 +38,8 @@ export function App() {
           <OperationalAgeingPage key={route.id} view={route} />
         )}
         {route.name === "schedule-iii" && <StatutoryAgeingPage view={route} />}
+        {route.name === "exceptions" && <ExceptionsPage key={route.id} view={route} />}
+        {route.name === "checks" && <ChecksPage key={route.id} id={route.id} />}
         {route.name === "not-found" && (
           <p>
             There is no screen at this address.{" "}

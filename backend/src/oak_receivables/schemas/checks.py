@@ -1,14 +1,46 @@
 from __future__ import annotations
 
 import uuid
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from oak_receivables.schemas.ageing import PROVISIONAL
 from oak_receivables.schemas.engagements import PeriodKind
+
+ResponseStatus = Literal["follow_up", "reviewed"]
+Note = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
+class ResponseSave(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    bill_id: uuid.UUID
+    code: str = Field(pattern=r"^E0[1-8]$")
+    status: ResponseStatus
+    note: Note
+
+    @field_validator("note")
+    @classmethod
+    def _storable(cls, value: str) -> str:
+        if "\x00" in value:
+            raise ValueError("contains a character that cannot be stored")
+        return value
+
+
+class ResponseOut(BaseModel):
+    status: ResponseStatus
+    note: str
+    created_at: datetime
+
+
+class ResponseHistory(BaseModel):
+    bill_id: uuid.UUID
+    code: str
+    # Newest first; the first one is the current response.
+    responses: list[ResponseOut]
 
 
 class ExceptionItem(BaseModel):
@@ -23,6 +55,9 @@ class ExceptionItem(BaseModel):
     bill_number: str | None
     bill_date: date | None
     amount: Decimal
+    # None means no response yet.
+    response: ResponseOut | None = None
+    response_count: int = 0
 
 
 class ExceptionPage(BaseModel):
