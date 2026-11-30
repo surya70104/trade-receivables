@@ -54,7 +54,14 @@ def save_upload(
     session.flush()
 
     parties = [
-        Party(engagement_id=engagement_id, code=c.code, name=c.name) for c in parsed.customers
+        Party(
+            engagement_id=engagement_id,
+            code=c.code,
+            name=c.name,
+            classification=c.classification,
+            director_related=c.director_related,
+        )
+        for c in parsed.customers
     ]
     session.add_all(parties)
     session.flush()
@@ -74,6 +81,14 @@ def save_upload(
                 "bill_number": bill.bill_number,
                 "bill_date": bill.bill_date,
                 "amount": bill.amount,
+                "due_date": bill.due_date,
+                "no_due_date_agreed": bill.no_due_date_agreed,
+                "transaction_date": bill.transaction_date,
+                "current_status": bill.current_status,
+                "unbilled": bill.unbilled,
+                "disputed": bill.disputed,
+                "credit_quality": bill.credit_quality,
+                "secured": bill.secured,
             }
             for bill in parsed.bills
         ],

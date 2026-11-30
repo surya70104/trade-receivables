@@ -102,7 +102,7 @@ def test_a_missing_bill_column_is_refused(missing: str) -> None:
 
 
 def test_extra_and_repeated_columns_are_refused() -> None:
-    extra = workbook(bill_columns=(*BILL_COLUMNS, "Due date"))
+    extra = workbook(bill_columns=(*BILL_COLUMNS, "Colour"))
     twice = workbook(customer_columns=(*CUSTOMER_COLUMNS, "Customer code"))
 
     assert "not a template column" in problems(extra)[0][3]
@@ -117,7 +117,7 @@ def test_columns_may_be_reordered() -> None:
 
 def test_data_without_a_heading_is_refused() -> None:
     book = load_workbook(BytesIO(workbook()))
-    book["Bills"]["H2"] = "stray"
+    book["Bills"]["Z2"] = "stray"
     output = BytesIO()
     book.save(output)
 

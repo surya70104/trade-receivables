@@ -192,3 +192,30 @@ Operational ageing (4C): age in days = reporting date minus bill date; day limit
 for undated, dated after year-end and unbilled; credits included as negative amounts. Day
 limits count days, so after a leap day a bill exactly one calendar year old is 366 days old
 and falls in the next band. Where a month is shorter, adding months gives its last day.
+
+## DEC-20: Stage 4D Schedule III ageing, provisional (30 Nov 2026)
+
+Built under DEC-19. Not CA-approved.
+
+- Template version 2 adds bill columns (due date, no due date agreed, transaction date,
+  current or non-current, unbilled, disputed, credit quality, secured) and customer columns
+  (classification as free text, director related). Every column must be present; audit cells
+  may be blank, meaning "not given". Old template files are refused.
+- Start date: the due date; the transaction date only when "No due date agreed" is Yes. The
+  bill date is never used. Yes together with a due date, a missing date, or a transaction date
+  after the year-end gives Undated.
+- Due on or after the year-end: Not due. Less than 6 months; exactly 6 months to exactly 12
+  months is "6 months to 1 year"; exactly 24 and 36 months stay in the younger column.
+- Columns include Undated and "Unbilled status not given". Rows are the six statutory rows and
+  one for dispute status or credit quality not given. Separate tables for current,
+  non-current and not given.
+- Credit balances are outside the tables; their total and the net of all bills are shown.
+  Zero amounts stay in the tables.
+- Sub-classification and director-related totals cover the amounts in the tables.
+- Missing or conflicting information gives "Not ready for disclosure". With none, the result
+  is still provisional. Loss allowance and related disclosures are not calculated.
+- A billed item with a due date but no bill date is aged from the due date here, while the
+  operational view shows it as Undated and it is flagged. The link says undated bills are
+  never put in a bucket (L-07); a CA must confirm this treatment.
+- A bill marked unbilled that also has a bill date goes to Unbilled and is reported as
+  conflicting.

@@ -1,6 +1,6 @@
-"""The blank Excel upload template, version 1: basic columns only (proposal P-08).
-
-The statutory columns are added after a CA approves them (proposal P-17)."""
+"""The blank Excel upload template, version 2: the basic columns (P-08) and the audit
+columns (P-17, provisional until a CA confirms them). Every column must be present. Audit
+cells may be left blank, which means "not given"."""
 
 from __future__ import annotations
 
@@ -13,8 +13,40 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 BILL_SHEET = "Bills"
 CUSTOMER_SHEET = "Customers"
-BILL_COLUMNS = ("Period", "Customer code", "Ledger", "Bill number", "Bill date", "Amount")
-CUSTOMER_COLUMNS = ("Customer code", "Customer name")
+BILL_COLUMNS = (
+    "Period",
+    "Customer code",
+    "Ledger",
+    "Bill number",
+    "Bill date",
+    "Amount",
+    "Due date",
+    "No due date agreed",
+    "Transaction date",
+    "Current or non-current",
+    "Unbilled",
+    "Disputed",
+    "Credit quality",
+    "Secured",
+)
+CUSTOMER_COLUMNS = ("Customer code", "Customer name", "Classification", "Director related")
+
+CURRENT_STATUS = {"current": "current", "non-current": "non_current"}
+CREDIT_QUALITY = {
+    "good": "good",
+    "significant increase in credit risk": "significant_increase",
+    "credit impaired": "impaired",
+}
+CHOICES = {
+    "Period": ("current", "prior"),
+    "Current or non-current": tuple(CURRENT_STATUS),
+    "Credit quality": tuple(CREDIT_QUALITY),
+    "No due date agreed": ("Yes", "No"),
+    "Unbilled": ("Yes", "No"),
+    "Disputed": ("Yes", "No"),
+    "Secured": ("Yes", "No"),
+    "Director related": ("Yes", "No"),
+}
 
 # Rows that get cell formats in the blank template. Rows below them are still read.
 FORMATTED_ROWS = 2000
@@ -26,6 +58,9 @@ FORMATS = {
     "Bill number": TEXT_FORMAT,
     "Bill date": "DD-MM-YYYY",
     "Amount": "0.00",
+    "Due date": "DD-MM-YYYY",
+    "Transaction date": "DD-MM-YYYY",
+    "Classification": TEXT_FORMAT,
 }
 
 INSTRUCTIONS = (
@@ -37,6 +72,12 @@ INSTRUCTIONS = (
     "Bill date: an Excel date or YYYY-MM-DD. It may be left blank.",
     "Amount: required, at most 2 decimals. Credit balances are negative.",
     "Ledger and Bill number may be left blank. Customer name is required on the Customers sheet.",
+    "The remaining columns may be left blank. Blank means not given: it is never read as No "
+    "or as good.",
+    "Due date: the date payment is due under the agreed terms. If no terms were agreed, in "
+    "writing or orally, leave it blank, choose Yes in No due date agreed and give the "
+    "Transaction date (when the right to payment became unconditional).",
+    "Amounts are before any loss allowance. Classification is your own text.",
     "No formulas: paste values only. If you paste codes with leading zeros, paste them into "
     "the Text-formatted cells as values.",
     "If any row has an error, the whole file is refused and nothing is saved.",
@@ -60,15 +101,16 @@ def build_template() -> bytes:
             letter = get_column_letter(index)
             sheet.cell(row=1, column=index).font = Font(bold=True)
             sheet.column_dimensions[letter].width = 22
+            if name in CHOICES:
+                options = ",".join(CHOICES[name])
+                choice = DataValidation(type="list", formula1=f'"{options}"', allow_blank=True)
+                sheet.add_data_validation(choice)
+                choice.add(f"{letter}2:{letter}{FORMATTED_ROWS + 1}")
             if name in FORMATS:
                 # A column style covers every row without creating thousands of empty cells.
                 sheet.column_dimensions[letter].number_format = FORMATS[name]
                 for row in range(2, FORMATTED_ROWS + 2):
                     sheet.cell(row=row, column=index).number_format = FORMATS[name]
-    choice = DataValidation(type="list", formula1='"current,prior"', allow_blank=True)
-    bills.add_data_validation(choice)
-    choice.add(f"A2:A{FORMATTED_ROWS + 1}")
-
     guide = workbook.create_sheet("Instructions")
     guide.column_dimensions["A"].width = 100
     for line in INSTRUCTIONS:

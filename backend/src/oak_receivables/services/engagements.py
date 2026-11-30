@@ -149,6 +149,14 @@ def list_bills(
                 bill_number=bill.bill_number,
                 bill_date=bill.bill_date,
                 amount=bill.amount.quantize(Decimal("0.01")),
+                due_date=bill.due_date,
+                no_due_date_agreed=bill.no_due_date_agreed,
+                transaction_date=bill.transaction_date,
+                current_status=bill.current_status,
+                unbilled=bill.unbilled,
+                disputed=bill.disputed,
+                credit_quality=bill.credit_quality,
+                secured=bill.secured,
             )
             for bill, name in rows
         ],

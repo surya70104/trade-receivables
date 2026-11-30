@@ -32,12 +32,8 @@ def cell(entries: Iterable[Entry]) -> Cell:
 
 def column_of(entry: Entry, year: Year, limits: tuple[int, ...]) -> str:
     return operational.column_for(
-        entry.bill.bill_date, _unbilled(entry), year.period.reporting_date, limits
+        entry.bill.bill_date, entry.bill.unbilled, year.period.reporting_date, limits
     )
-
-
-def _unbilled(entry: Entry) -> bool | None:
-    return getattr(entry.bill, "unbilled", None)
 
 
 def grouped(

@@ -9,9 +9,11 @@ from fastapi import APIRouter, Query
 
 from oak_receivables.api.deps import SessionDep
 from oak_receivables.schemas.ageing import OperationalAgeing, SettingsIn, SettingsOut
+from oak_receivables.schemas.statutory import StatutoryAgeing
 from oak_receivables.services.engagements import get_engagement
 from oak_receivables.services.operational_report import operational_ageing
 from oak_receivables.services.settings import Settings, read_settings, save_settings
+from oak_receivables.services.statutory_report import statutory_ageing
 
 router = APIRouter()
 
@@ -40,6 +42,11 @@ def put_settings(engagement_id: uuid.UUID, data: SettingsIn, session: SessionDep
     )
     session.commit()
     return _settings_out(saved)
+
+
+@router.get("/engagements/{engagement_id}/statutory-ageing")
+def get_statutory_ageing(engagement_id: uuid.UUID, session: SessionDep) -> StatutoryAgeing:
+    return statutory_ageing(session, engagement_id)
 
 
 @router.get("/engagements/{engagement_id}/operational-ageing")

@@ -4,7 +4,17 @@ import uuid
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import Date, ForeignKey, ForeignKeyConstraint, Numeric, Text, UniqueConstraint, Uuid
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Numeric,
+    Text,
+    UniqueConstraint,
+    Uuid,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from oak_receivables.db import Base
@@ -19,7 +29,8 @@ class Bill(Base):
       When ``party_id`` is set, it must be a customer of the same engagement with that code.
     * ``bill_date`` may be empty: undated bills must be reported (requirement L-07).
     * Bill numbers are not unique, so duplicates can be reported instead of rejected.
-    * The fields the Schedule III rules need are added once a CA confirms those rules.
+    * The Schedule III fields may all be empty, meaning "not given". Empty is never read as
+      "no" or "good".
     """
 
     __tablename__ = "bill"
@@ -40,6 +51,13 @@ class Bill(Base):
             ondelete="RESTRICT",
         ),
         not_blank("party_code"),
+        CheckConstraint(
+            "current_status IN ('current', 'non_current')", name="current_status_valid"
+        ),
+        CheckConstraint(
+            "credit_quality IN ('good', 'significant_increase', 'impaired')",
+            name="credit_quality_valid",
+        ),
         exact_money("amount"),
     )
 
@@ -53,6 +71,14 @@ class Bill(Base):
     bill_number: Mapped[str | None] = mapped_column(Text)
     bill_date: Mapped[date | None] = mapped_column(Date)
     amount: Mapped[Decimal] = mapped_column(Numeric, nullable=False)
+    due_date: Mapped[date | None] = mapped_column(Date)
+    no_due_date_agreed: Mapped[bool | None] = mapped_column(Boolean)
+    transaction_date: Mapped[date | None] = mapped_column(Date)
+    current_status: Mapped[str | None] = mapped_column(Text)
+    unbilled: Mapped[bool | None] = mapped_column(Boolean)
+    disputed: Mapped[bool | None] = mapped_column(Boolean)
+    credit_quality: Mapped[str | None] = mapped_column(Text)
+    secured: Mapped[bool | None] = mapped_column(Boolean)
 
 
 class BookBalance(Base):

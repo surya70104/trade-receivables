@@ -103,6 +103,14 @@ class BillOut(BaseModel):
     bill_number: str | None
     bill_date: date | None
     amount: Decimal
+    due_date: date | None
+    no_due_date_agreed: bool | None
+    transaction_date: date | None
+    current_status: str | None
+    unbilled: bool | None
+    disputed: bool | None
+    credit_quality: str | None
+    secured: bool | None
 
 
 class BillPage(BaseModel):

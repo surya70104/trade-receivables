@@ -4,6 +4,7 @@ exactly is refused (decision DEC-15)."""
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from datetime import date, datetime, time
 from decimal import Decimal
 
@@ -46,6 +47,30 @@ def read_text(value: object) -> str | None:
     if "\x00" in text:
         raise ValueRefused("contains a character that cannot be stored")
     return text
+
+
+def read_yes_no(value: object) -> bool | None:
+    """Yes or No (or an Excel TRUE or FALSE). Blank means not given."""
+    if is_blank(value):
+        return None
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        found = {"yes": True, "no": False}.get(value.strip().casefold())
+        if found is not None:
+            return found
+    raise ValueRefused("must be Yes, No or blank")
+
+
+def read_choice(value: object, choices: Mapping[str, str]) -> str | None:
+    """One of the listed words, ignoring capital letters. Blank means not given."""
+    if is_blank(value):
+        return None
+    if isinstance(value, str):
+        found = choices.get(value.strip().casefold())
+        if found is not None:
+            return found
+    raise ValueRefused(f"must be one of: {', '.join(choices)}; or blank")
 
 
 def read_amount(value: object) -> Decimal:
