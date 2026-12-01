@@ -588,3 +588,19 @@ the transaction date.
 fields; a block for any book difference even with a recorded reason (it conflicts with the
 earlier instruction); further report sections; a block for old or disputed balances with no
 allowance. Several citations in the answers were not checked.
+
+## DEC-34: A request still awaiting a reply blocks sign-off (1 Dec 2026)
+
+**Owner's instruction (in chat):** build it if it is necessary. **The builder's judgment** that
+it is: SA 505 paragraph 12 requires other procedures for each non-response, a positive request
+with no reply has none yet, and without this block, recording nothing after sending allowed
+signing while recording a follow-up did not. **Provisional; no CA has confirmed it.**
+
+A positive request blocks signing and approval while it is waiting, from the moment it is
+recorded as sent. From "waiting", other procedures are recorded after "no reply". This replaces "a request sent and still waiting" in
+DEC-33's list of non-blocks. A negative request that is waiting does not block: it asks for a
+reply only if the customer disagrees. A customer chosen but not yet asked still does not block.
+
+**Remaining gap, not changed:** where only "sent" was recorded, then a reply that did not come
+straight to the auditor was found unreliable, nothing blocks (unless the reply was marked
+necessary). After a follow-up, no reply or a return, the same steps stay blocked.

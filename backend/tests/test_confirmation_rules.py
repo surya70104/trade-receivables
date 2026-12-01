@@ -133,7 +133,7 @@ def test_an_unreasonable_or_unresolved_refusal_goes_to_those_charged_with_govern
         assert state.alerts == (rules.REFUSAL,)
         assert state.needs_work
     # If a request is sent after all, the refusal no longer stands.
-    assert after(unreasonable, SENT).alerts == ()
+    assert after(unreasonable, SENT).alerts == (rules.AWAITING,)
 
 
 def test_a_customer_taken_off_the_list_can_come_back() -> None:
@@ -156,6 +156,7 @@ SUFFICIENT = did("alternative", "sufficient")
 @pytest.mark.parametrize(
     "steps",
     [
+        (SENT,),
         (SENT, FOLLOW_UP),
         (SENT, NO_REPLY, FOLLOW_UP),
         (SENT, NO_REPLY, FOLLOW_UP, NO_REPLY),
@@ -179,8 +180,9 @@ def test_a_non_response_stays_open_until_it_is_dealt_with(steps: tuple[Step, ...
     "steps",
     [
         (),
-        (SENT,),
+        (SENT, reply()),
         (SENT, FOLLOW_UP, reply()),
+        (NEGATIVE,),
         (SENT, NO_REPLY, SUFFICIENT),
         (SENT, FOLLOW_UP, NO_REPLY, SUFFICIENT),
         (SENT, FOLLOW_UP, reply(direct=False), did("reliability", "reliable")),
@@ -195,9 +197,10 @@ def test_nothing_is_left_open_once_it_is_dealt_with(steps: tuple[Step, ...]) -> 
     assert not after(*steps).unanswered
 
 
-def test_a_follow_up_says_that_sign_off_stays_blocked() -> None:
-    assert after(SENT, FOLLOW_UP).alerts == (rules.FOLLOW_UP_ONLY,)
-    assert after(SENT).alerts == ()
+def test_an_awaited_reply_says_that_sign_off_is_blocked() -> None:
+    assert after(SENT).alerts == (rules.AWAITING,)
+    assert after(SENT, FOLLOW_UP).alerts == (rules.AWAITING,)
+    assert after(NEGATIVE).alerts == ()
     assert after(NEGATIVE, FOLLOW_UP).alerts == ()
 
 

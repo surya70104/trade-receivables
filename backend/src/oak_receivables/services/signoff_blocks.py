@@ -4,7 +4,8 @@ Only blocks with a clear basis are here. SA 505 states each confirmation one as 
 auditor "shall" do, and it has not been recorded; the book one follows the owner's instruction
 to record reasons for differences. Everything else the paper shows as unfinished is a pending
 matter: it needs a written evaluation but does not block, because no approved rule says it
-must. DEC-33 adds: a follow-up does not end a non-response, other procedures that were not
+must. DEC-34: a positive request still awaiting a reply blocks. DEC-33 adds: a follow-up
+does not end a non-response, other procedures that were not
 enough block, and a necessary reply that was not obtained blocks. The app has no step for
 deciding the effect on the audit opinion under SA 705. PROVISIONAL."""
 
@@ -34,8 +35,8 @@ CONFIRMATION_BLOCKS: dict[str, str] = {
     ),
 }
 UNANSWERED = (
-    "there is still no usable reply and no other audit procedure that gave enough evidence; a "
-    "follow-up is not evidence (SA 505 paragraph 12)"
+    "there is still no usable reply and no other audit procedure that gave enough evidence; "
+    "waiting or a follow-up is not evidence (SA 505 paragraph 12)"
 )
 NECESSARY_MISSING = (
     "a reply you marked as necessary has not been obtained, and other procedures cannot "

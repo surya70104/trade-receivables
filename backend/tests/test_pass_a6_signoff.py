@@ -118,7 +118,6 @@ def test_each_sa505_block_stops_signing_until_it_is_dealt_with(
     "entries",
     [
         [],
-        [SENT],
         [SENT, {**REPLY, "direct": False}, {"action": "reliability", "outcome": "unreliable"}],
         [SENT, REPLY, {"action": "investigated", "outcome": "misstatement"}],
         [
@@ -131,7 +130,7 @@ def test_each_sa505_block_stops_signing_until_it_is_dealt_with(
             {"action": "no_reply"},
         ],
     ],
-    ids=["chosen", "waiting", "unreliable", "misstatement", "silent-negative"],
+    ids=["chosen", "unreliable", "misstatement", "silent-negative"],
 )
 def test_matters_without_an_approved_rule_do_not_block(
     client: TestClient,  # noqa: F811
@@ -152,13 +151,14 @@ ENOUGH = {"action": "alternative", "outcome": "sufficient"}
 @pytest.mark.parametrize(
     ("entries", "words", "clear"),
     [
-        ([SENT, FOLLOW_UP], "a follow-up is not evidence", REPLY),
-        ([SENT, NO_REPLY, FOLLOW_UP], "a follow-up is not evidence", REPLY),
+        ([SENT], "waiting or a follow-up is not evidence", REPLY),
+        ([SENT, FOLLOW_UP], "follow-up is not evidence", REPLY),
+        ([SENT, NO_REPLY, FOLLOW_UP], "follow-up is not evidence", REPLY),
         ([SENT, NO_REPLY, NOT_ENOUGH], "did not give enough evidence", ENOUGH),
     ],
-    ids=["follow-up", "follow-up-after-no-reply", "not-enough"],
+    ids=["waiting", "follow-up", "follow-up-after-no-reply", "not-enough"],
 )
-def test_a_follow_up_or_weak_other_procedures_keep_signing_blocked(
+def test_an_awaited_reply_or_weak_other_procedures_keep_signing_blocked(
     client: TestClient,  # noqa: F811
     entries: list[dict[str, Any]],
     words: str,

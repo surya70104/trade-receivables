@@ -117,9 +117,9 @@ UNDELIVERED = (
     "Returned undelivered: this counts as a non-response. Perform other audit procedures "
     "(SA 505 paragraphs 6(d) and 12)."
 )
-FOLLOW_UP_ONLY = (
-    "A follow-up is not evidence. Sign-off stays blocked until a usable reply arrives or other "
-    "procedures give enough evidence (SA 505 paragraphs 12 and A7)."
+AWAITING = (
+    "No usable reply yet, so sign-off is blocked. A follow-up is not evidence. If no reply comes, "
+    "record that, then the other procedures (SA 505 paragraph 12)."
 )
 DOUBT = "Get more evidence to resolve the doubt about this reply (SA 505 paragraph 10)."
 UNRELIABLE = (
@@ -164,8 +164,8 @@ class State:
     alerts: tuple[str, ...]
     # The type of the latest request sent.
     request_type: RequestType | None = None
-    # These two stop sign-off (DEC-33). A positive request was followed up, went unanswered
-    # or came back, or a negative one came back, and nothing has since dealt with it.
+    # These two stop sign-off (DEC-33, DEC-34). A positive request has no usable reply, or a
+    # negative one came back, and nothing has since dealt with it.
     unanswered: bool = False
     # A reply the auditor marked as necessary has not been obtained (paragraph 13).
     necessary_reply_missing: bool = False
@@ -185,7 +185,7 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
     usable_reply = False
     alternative: str | None = None
     request: RequestType | None = None
-    # The type of request whose non-response is not yet dealt with, if any.
+    # The type of request still without what it needs, if any.
     open_response: RequestType | None = None
     # What the latest usable reply dealt with; it comes back if that reply proves unreliable.
     answered: RequestType | None = None
@@ -263,8 +263,10 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
         alerts.append(UNDELIVERED)
     elif status == "alternative_insufficient":
         alerts.append(MORE_EVIDENCE)
-    if status == "waiting" and open_response is not None and request != "negative":
-        alerts.append(FOLLOW_UP_ONLY)
+    # A positive request asks for a reply, so one is awaited from the moment it goes.
+    awaiting = status == "waiting" and request != "negative"
+    if awaiting:
+        alerts.append(AWAITING)
     if status == "check_reply":
         alerts.append(DOUBT)
     elif status == "unreliable":
@@ -292,6 +294,6 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
         difference=None if replied is None else replied - book_amount,
         alerts=tuple(alerts),
         request_type=request,
-        unanswered=open_response is not None and status != "withdrawn",
+        unanswered=(awaiting or open_response is not None) and status != "withdrawn",
         necessary_reply_missing=bool(necessary) and not usable_reply and status != "withdrawn",
     )
