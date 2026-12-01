@@ -3,8 +3,11 @@
 Pure rules: no database. Paragraph numbers refer to ICAI SA 505, External Confirmations.
 The standard says what the auditor has to do. It does NOT name statuses or screen steps:
 those are design choices of this module (proposal P-09) and are PROVISIONAL until a CA
-confirms them. Only positive requests are supported, so negative requests (paragraph 15)
-are not offered at all."""
+confirms them.
+
+A positive request asks for a reply in every case; a negative one only if the customer
+disagrees. No answer to a negative request is never agreement: it is shown as no
+disagreement received (paragraph A23)."""
 
 from __future__ import annotations
 
@@ -23,7 +26,10 @@ Action = Literal[
     "alternative",
     "refused",
     "withdrawn",
+    "undelivered",
 ]
+
+RequestType = Literal["positive", "negative"]
 
 Status = Literal[
     "selected",
@@ -39,7 +45,18 @@ Status = Literal[
     "refused",
     "alternative_done",
     "alternative_insufficient",
+    "undelivered",
+    "no_disagreement",
 ]
+
+# The four conditions of paragraph 15, (a) to (d), for a negative request that is the
+# only substantive procedure.
+NEGATIVE_CONDITIONS: tuple[str, ...] = (
+    "low_risk_and_controls",
+    "many_small_similar",
+    "low_exception_rate",
+    "no_reason_to_disregard",
+)
 
 # The answers each action asks for. Actions that are not listed take none.
 OUTCOMES: dict[str, tuple[str, ...]] = {
@@ -56,8 +73,10 @@ ASKS_NECESSARY: tuple[str, ...] = ("sent", "refused")
 ALLOWED: dict[Status, tuple[Action, ...]] = {
     "selected": ("sent", "refused", "withdrawn"),
     "withdrawn": ("sent", "refused"),
-    "waiting": ("reply", "follow_up", "no_reply"),
-    "no_response": ("alternative", "reply", "follow_up"),
+    "waiting": ("reply", "follow_up", "no_reply", "undelivered"),
+    "no_response": ("alternative", "reply", "follow_up", "undelivered"),
+    "undelivered": ("alternative", "sent", "reply"),
+    "no_disagreement": ("reply", "alternative", "undelivered"),
     "check_reply": ("reliability", "reply"),
     "agrees": ("reply", "reliability"),
     "difference": ("investigated", "reliability", "reply"),
@@ -71,7 +90,13 @@ ALLOWED: dict[Status, tuple[Action, ...]] = {
 # After management refuses, a reply cannot arrive unless a request is then sent.
 AFTER_REFUSAL: tuple[Action, ...] = ("alternative", "sent")
 
-FINISHED: tuple[Status, ...] = ("withdrawn", "agrees", "difference_explained", "alternative_done")
+FINISHED: tuple[Status, ...] = (
+    "withdrawn",
+    "agrees",
+    "difference_explained",
+    "alternative_done",
+    "no_disagreement",
+)
 
 NECESSARY_NOT_OBTAINED = (
     "You marked a positive reply as necessary and a usable one has not been obtained. Other "
@@ -88,6 +113,10 @@ REFUSAL_RISK = (
     "other audit procedures (SA 505 paragraph 8)."
 )
 NON_RESPONSE = "No reply: perform other audit procedures to get evidence (SA 505 paragraph 12)."
+UNDELIVERED = (
+    "Returned undelivered: this counts as a non-response. Perform other audit procedures "
+    "(SA 505 paragraphs 6(d) and 12)."
+)
 DOUBT = "Get more evidence to resolve the doubt about this reply (SA 505 paragraph 10)."
 UNRELIABLE = (
     "The reply is not reliable: consider the effect on the assessed risks, including fraud, "
@@ -116,6 +145,8 @@ class Step:
     amount: Decimal | None = None
     direct: bool | None = None
     reply_necessary: bool | None = None
+    # On a sent request; None means positive.
+    request_type: str | None = None
 
 
 @dataclass(frozen=True)
@@ -127,6 +158,8 @@ class State:
     replied_amount: Decimal | None
     difference: Decimal | None
     alerts: tuple[str, ...]
+    # The type of the latest request sent.
+    request_type: RequestType | None = None
 
     @property
     def needs_work(self) -> bool:
@@ -142,6 +175,7 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
     refused: str | None = None  # "reasonable" or "unreasonable" while a refusal stands
     usable_reply = False
     alternative: str | None = None
+    request: RequestType | None = None
 
     def compared() -> Status:
         return "agrees" if replied == book_amount else "difference"
@@ -151,6 +185,7 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
             necessary = step.reply_necessary
         if step.action == "sent":
             status, refused, alternative = "waiting", None, None
+            request = "negative" if step.request_type == "negative" else "positive"
         elif step.action == "follow_up":
             status = "waiting"
         elif step.action == "reply":
@@ -166,7 +201,10 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
                 status = compared()
             # Otherwise the reply was already in use, so what was concluded about it stays.
         elif step.action == "no_reply":
-            status = "no_response"
+            # Silence after a negative request confirms nothing.
+            status = "no_disagreement" if request == "negative" else "no_response"
+        elif step.action == "undelivered":
+            status = "undelivered"
         elif step.action == "investigated":
             status = "misstatement" if step.outcome == "misstatement" else "difference_explained"
         elif step.action == "alternative":
@@ -191,6 +229,8 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
             alerts.append(REFUSAL_RISK)
     elif status == "no_response":
         alerts.append(NON_RESPONSE)
+    elif status == "undelivered":
+        alerts.append(UNDELIVERED)
     elif status == "alternative_insufficient":
         alerts.append(MORE_EVIDENCE)
     if status == "check_reply":
@@ -207,6 +247,7 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
         "refused",
         "alternative_done",
         "alternative_insufficient",
+        "undelivered",
     )
     if necessary and without_reply and not usable_reply:
         alerts.append(NECESSARY_NOT_OBTAINED)
@@ -218,4 +259,5 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
         replied_amount=replied,
         difference=None if replied is None else replied - book_amount,
         alerts=tuple(alerts),
+        request_type=request,
     )

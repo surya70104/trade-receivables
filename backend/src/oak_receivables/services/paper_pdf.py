@@ -66,6 +66,8 @@ STATUS_WORDS = {
     "alternative_done": "Other checks done",
     "alternative_insufficient": "More evidence needed",
     "sent": "Request sent",
+    "undelivered": "Returned undelivered",
+    "no_disagreement": "No disagreement received (not a confirmation)",
     "follow_up_sent": "Follow-up sent",
     "reply": "Reply received",
     "reliability": "Reliability checked",
@@ -515,6 +517,14 @@ def _confirmations(out: _Writer, content: dict[str, Any]) -> None:
             step = entry["action"]
             step = "follow_up_sent" if step == "follow_up" else step
             details = [words(step), day(entry["happened_on"])]
+            if entry.get("request_type"):
+                details.append(f"{entry['request_type']} request")
+            if entry.get("only_substantive") is True:
+                details.append(
+                    "the only substantive procedure, all four conditions of paragraph 15 recorded"
+                )
+            elif entry.get("only_substantive") is False:
+                details.append("not the only substantive procedure")
             if entry["amount"] is not None:
                 details.append(money(entry["amount"]))
             if entry["outcome"] is not None:

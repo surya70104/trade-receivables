@@ -157,6 +157,7 @@ describe("confirmations screen", () => {
     const inside = await startStep("sent");
     expect(inside.getByRole("checkbox")).not.toBeChecked();
     set(inside, "Date it happened", "2026-04-05");
+    set(inside, "Type of request", "positive");
     set(inside, "What you sent, to whom and how", "Letter");
 
     fireEvent.click(inside.getByRole("button", { name: "Save step" }));
@@ -177,6 +178,7 @@ describe("confirmations screen", () => {
     });
     const inside = await startStep("sent");
     set(inside, "Date it happened", "2026-04-05");
+    set(inside, "Type of request", "positive");
     set(inside, /Is a written reply/, "no");
     fireEvent.click(inside.getByRole("checkbox"));
     set(inside, "What you sent, to whom and how", "  Letter  ");
@@ -189,6 +191,7 @@ describe("confirmations screen", () => {
       action: "sent",
       happened_on: "2026-04-05",
       note: "Letter",
+      request_type: "positive",
       reply_necessary: false,
       control_confirmed: true,
     });
@@ -355,5 +358,68 @@ describe("selection reasons", () => {
     expect(server.sent(SELECTION)[0]?.init?.body).toBe(
       '{"selection_reason":"Old choice","selection_method":"Judgment"}',
     );
+  });
+});
+
+describe("negative requests", () => {
+  async function negative() {
+    const server = open({
+      [list()]: () => page(confirmation()),
+      [STEP]: () => answer(waiting(), 201),
+    });
+    const inside = await startStep("sent");
+    set(inside, "Date it happened", "2026-04-05");
+    set(inside, "Type of request", "negative");
+    set(inside, "What you sent, to whom and how", "Letter");
+    fireEvent.click(inside.getByRole("checkbox", { name: /I control this request/ }));
+    return { server, inside };
+  }
+  const save = (inside: ReturnType<typeof within>) =>
+    fireEvent.click(inside.getByRole("button", { name: "Save step" }));
+
+  it("will not be the only procedure without all four conditions", async () => {
+    const { server, inside } = await negative();
+    set(inside, /only substantive audit procedure/, "yes");
+    fireEvent.click(inside.getByRole("checkbox", { name: /risk is assessed as low/ }));
+
+    save(inside);
+
+    expect(await inside.findByRole("alert")).toHaveTextContent("all four conditions");
+    expect(server.sent(STEP)).toHaveLength(0);
+  });
+
+  it("asks no necessary-reply question and sends the four conditions", async () => {
+    const { server, inside } = await negative();
+    expect(inside.queryByLabelText(/Is a written reply/)).not.toBeInTheDocument();
+    set(inside, /only substantive audit procedure/, "yes");
+    for (const label of [/assessed as low/, /many small/, /very low rate/, /would ignore/]) {
+      fireEvent.click(inside.getByRole("checkbox", { name: label }));
+    }
+
+    save(inside);
+
+    expect(await screen.findByText("Step saved for C001.")).toBeInTheDocument();
+    expect(JSON.parse(String(server.sent(STEP)[0]?.init?.body))).toEqual({
+      action: "sent",
+      happened_on: "2026-04-05",
+      note: "Letter",
+      request_type: "negative",
+      only_substantive: true,
+      low_risk_and_controls: true,
+      many_small_similar: true,
+      low_exception_rate: true,
+      no_reason_to_disregard: true,
+      control_confirmed: true,
+    });
+  });
+
+  it("never calls silence a confirmation, and shows an undelivered request", async () => {
+    open({
+      [list()]: () => page(confirmation({ status: "no_disagreement", needs_work: false })),
+    });
+
+    expect(
+      await screen.findByText("No disagreement received (not a confirmation)"),
+    ).toBeInTheDocument();
   });
 });

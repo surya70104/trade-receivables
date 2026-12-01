@@ -64,7 +64,12 @@ def record(client: TestClient, engagement: str, item: str, **body: Any) -> Any: 
 
 
 def send(client: TestClient, engagement: str, item: str, **changes: Any) -> Any:  # noqa: F811
-    body = {"action": "sent", "reply_necessary": False, "control_confirmed": True}
+    body = {
+        "action": "sent",
+        "reply_necessary": False,
+        "control_confirmed": True,
+        "request_type": "positive",
+    }
     return record(client, engagement, item, **{**body, **changes})
 
 

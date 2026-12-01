@@ -133,7 +133,12 @@ def test_texts_responses_and_confirmation_steps_have_ceilings(
     ).json()["id"]
     entries = url(engagement, f"confirmations/{item}/entries")
     step = {"happened_on": date.today().isoformat(), "note": "n"}
-    sent = {"action": "sent", "reply_necessary": False, "control_confirmed": True}
+    sent = {
+        "action": "sent",
+        "reply_necessary": False,
+        "control_confirmed": True,
+        "request_type": "positive",
+    }
     first = client.post(entries, json={**step, **sent})
     second = client.post(entries, json={**step, "action": "no_reply"})
     assert (first.status_code, second.status_code) == (201, 409)

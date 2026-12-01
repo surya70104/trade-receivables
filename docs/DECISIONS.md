@@ -477,3 +477,13 @@ the evidence examined. Choosing a customer needs why it was chosen and the selec
 both in the auditor's own words. A choice made earlier shows "not recorded" and can be
 recorded once. Missing ones are pending matters. **No conclusion box was added** to the card:
 the owner allowed it only if the original specification required it, and it does not.
+
+**A4.** The type is chosen when a request is recorded as sent. A negative request records
+whether it is the only substantive procedure for the risk; if it is, all four conditions of
+SA 505 paragraph 15 must be confirmed (the database also enforces this). The app cannot check
+whether other procedures really exist or whether the conditions are true. No answer to a
+negative request shows as "No disagreement received (not a confirmation)" (A23). It counts as
+finished work, but not as agreement or a confirmed balance. "Returned undelivered" is its own
+step and counts as a non-response needing other procedures (6(d), 12); applying this to a
+negative request too is a reading of 6(d). Paragraph 13 is not asked for negative requests.
+Requests saved earlier read as positive, the only type that existed.

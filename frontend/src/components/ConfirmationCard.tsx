@@ -8,6 +8,7 @@ import {
   type ConfirmationCustomer,
   type ConfirmationStatus,
   type NewEntry,
+  type RequestType,
   type SavedEntry,
   type SelectionInput,
   addSelection,
@@ -40,6 +41,9 @@ export const CONFIRMATION_STATUS: Record<ConfirmationStatus, [string, string]> =
   refused: ["Management refused", RED],
   alternative_done: ["Other checks done", GREEN],
   alternative_insufficient: ["More evidence needed", AMBER],
+  undelivered: ["Returned undelivered", AMBER],
+  // Silence after a negative request confirms nothing.
+  no_disagreement: ["No disagreement received (not a confirmation)", GREY],
 };
 
 interface Step {
@@ -99,6 +103,12 @@ export const STEPS: Record<ConfirmationAction, Step> = {
     done: "Management refused",
     note: "Management's reasons, your evidence about them, and the effect on risk and other work",
   },
+  undelivered: {
+    choose: "The request came back undelivered",
+    done: "Returned undelivered",
+    note: "How you know it was not delivered",
+    hint: "This counts as a non-response: other checks are needed (SA 505 6(d) and 12).",
+  },
   withdrawn: {
     choose: "Remove from the list",
     done: "Removed from the list",
@@ -126,6 +136,20 @@ const OUTCOMES: Partial<Record<ConfirmationAction, [string, string[]]>> = {
 
 const yesNo = (value: string) => (value === "" ? undefined : value === "yes");
 
+/** The four conditions of SA 505 paragraph 15, (a) to (d). */
+export const NEGATIVE_CONDITIONS = [
+  [
+    "low_risk_and_controls",
+    "The risk is assessed as low, with enough evidence that the relevant controls work.",
+  ],
+  ["many_small_similar", "There are many small, similar balances or items."],
+  ["low_exception_rate", "A very low rate of disagreements is expected."],
+  [
+    "no_reason_to_disregard",
+    "I know of no reason why recipients would ignore these requests.",
+  ],
+] as const;
+
 interface Form {
   action: ConfirmationAction | "";
   date: string;
@@ -135,6 +159,9 @@ interface Form {
   direct: string;
   necessary: string;
   control: boolean;
+  requestType: string;
+  only: string;
+  conditions: string[];
 }
 
 const EMPTY: Form = {
@@ -146,6 +173,9 @@ const EMPTY: Form = {
   direct: "",
   necessary: "",
   control: false,
+  requestType: "",
+  only: "",
+  conditions: [],
 };
 
 /** Only the fields this step takes are sent. Nothing is chosen for the auditor. */
@@ -166,7 +196,22 @@ export function toEntry(form: Form): NewEntry {
     entry.amount = form.amount.trim();
     entry.direct = yesNo(form.direct);
   }
-  if (action === "sent" || action === "refused") {
+  const negative = action === "sent" && form.requestType === "negative";
+  if (action === "sent") {
+    if (!form.requestType) missing.push("the type of request");
+    else entry.request_type = form.requestType as RequestType;
+  }
+  if (negative) {
+    if (!form.only) missing.push("whether it is the only substantive procedure");
+    else entry.only_substantive = form.only === "yes";
+    if (form.only === "yes") {
+      if (form.conditions.length < NEGATIVE_CONDITIONS.length) {
+        missing.push("all four conditions (otherwise it cannot be the only procedure)");
+      }
+      for (const [name] of NEGATIVE_CONDITIONS) entry[name] = form.conditions.includes(name);
+    }
+  }
+  if ((action === "sent" && !negative) || action === "refused") {
     if (!form.necessary) missing.push("whether a reply is necessary");
     entry.reply_necessary = yesNo(form.necessary);
   }
@@ -219,6 +264,10 @@ function Entry({ entry }: { entry: SavedEntry }) {
           (entry.direct ? ", in writing straight to the auditor" : ", not straight to the auditor")}
         {entry.outcome !== null && `: ${OUTCOME_TEXT[entry.outcome] ?? entry.outcome}`}
         {entry.reply_necessary === true && " (a positive reply is necessary)"}
+        {entry.request_type && `, ${entry.request_type} request`}
+        {entry.only_substantive === true &&
+          ", the only substantive procedure (four conditions recorded)"}
+        {entry.only_substantive === false && ", not the only substantive procedure"}
       </p>
       <p className="whitespace-pre-wrap break-words">{entry.note}</p>
       <p className="text-xs text-slate-500">Recorded {formatTime(entry.recorded_at)}</p>
@@ -420,7 +469,58 @@ export function ConfirmationCard({
                   />
                 </>
               )}
-              {(form.action === "sent" || form.action === "refused") && (
+              {form.action === "sent" && (
+                <Choice
+                  id={`type-${key}`}
+                  label="Type of request"
+                  value={form.requestType}
+                  options={[
+                    ["positive", "Positive: asked to reply in every case"],
+                    ["negative", "Negative: asked to reply only if they disagree"],
+                  ]}
+                  onChange={(requestType) =>
+                    set({ requestType, only: "", conditions: [], necessary: "" })
+                  }
+                />
+              )}
+              {form.action === "sent" && form.requestType === "negative" && (
+                <div className="space-y-2 rounded border border-slate-200 p-2">
+                  <p className="text-sm text-slate-600">
+                    A negative request gives weaker evidence than a positive one. No answer
+                    does not confirm the balance (SA 505 paragraphs 15 and A23).
+                  </p>
+                  <Choice
+                    id={`only-${key}`}
+                    label="Is this the only substantive audit procedure for this risk?"
+                    value={form.only}
+                    options={[
+                      ["yes", "Yes, the only one"],
+                      ["no", "No, there are other substantive procedures"],
+                    ]}
+                    onChange={(only) => set({ only, conditions: [] })}
+                  />
+                  {form.only === "yes" &&
+                    NEGATIVE_CONDITIONS.map(([name, label]) => (
+                      <label key={name} className="flex items-start gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          className="mt-1"
+                          checked={form.conditions.includes(name)}
+                          onChange={(e) =>
+                            set({
+                              conditions: e.target.checked
+                                ? [...form.conditions, name]
+                                : form.conditions.filter((c) => c !== name),
+                            })
+                          }
+                        />
+                        <span>{label}</span>
+                      </label>
+                    ))}
+                </div>
+              )}
+              {((form.action === "sent" && form.requestType === "positive") ||
+                form.action === "refused") && (
                 <Choice
                   id={`necessary-${key}`}
                   label="Is a written reply from this customer necessary for enough evidence?"

@@ -64,8 +64,8 @@ export function ConfirmationsPage({ view }: { view: View }) {
       <EngagementHeading engagement={engagement.data} title="Confirmations (SA 505)" />
       <ProvisionalBanner what="The statuses and steps are test choices based on SA 505." />
       <p className="text-sm text-slate-600">
-        This screen records what you did. It does not send anything. It supports only requests the
-        customer is asked to answer in every case (positive requests). It changes no amount,
+        This screen records what you did. It does not send anything. It records positive requests (a
+        reply in every case) and negative requests (a reply only if the customer disagrees). It changes no amount,
         ageing, flag or check. Entries cannot be edited or deleted. No name is recorded, because
         there is no sign-in.
       </p>

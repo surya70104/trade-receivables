@@ -518,7 +518,10 @@ export type ConfirmationAction =
   | "investigated"
   | "alternative"
   | "refused"
-  | "withdrawn";
+  | "withdrawn"
+  | "undelivered";
+
+export type RequestType = "positive" | "negative";
 
 export type ConfirmationStatus =
   | "selected"
@@ -533,7 +536,9 @@ export type ConfirmationStatus =
   | "unreliable"
   | "refused"
   | "alternative_done"
-  | "alternative_insufficient";
+  | "alternative_insufficient"
+  | "undelivered"
+  | "no_disagreement";
 
 export type ConfirmationShow = "all" | "selected" | "needs_work";
 
@@ -546,6 +551,12 @@ export interface NewEntry {
   direct?: boolean;
   reply_necessary?: boolean;
   control_confirmed?: boolean;
+  request_type?: RequestType;
+  only_substantive?: boolean;
+  low_risk_and_controls?: boolean;
+  many_small_similar?: boolean;
+  low_exception_rate?: boolean;
+  no_reason_to_disregard?: boolean;
 }
 
 export interface SavedEntry {
@@ -556,6 +567,8 @@ export interface SavedEntry {
   amount: string | null;
   direct: boolean | null;
   reply_necessary: boolean | null;
+  request_type: RequestType | null;
+  only_substantive: boolean | null;
   recorded_at: string;
 }
 
@@ -576,6 +589,7 @@ export interface Confirmation {
   book_amount: string;
   status: ConfirmationStatus;
   needs_work: boolean;
+  request_type: RequestType | null;
   reply_necessary: boolean | null;
   replied_amount: string | null;
   difference: string | null;

@@ -21,9 +21,11 @@ from oak_receivables.schemas.checks import Note
 from oak_receivables.schemas.engagements import Label
 from oak_receivables.services.confirmation_rules import (
     ASKS_NECESSARY,
+    NEGATIVE_CONDITIONS,
     OUTCOMES,
     SENDING,
     Action,
+    RequestType,
     Status,
 )
 from oak_receivables.services.values import read_amount
@@ -78,6 +80,13 @@ class EntrySave(BaseModel):
     direct: StrictBool | None = None
     reply_necessary: StrictBool | None = None
     control_confirmed: StrictBool | None = None
+    request_type: RequestType | None = None
+    # Negative requests: is it the only substantive procedure for the risk?
+    only_substantive: StrictBool | None = None
+    low_risk_and_controls: StrictBool | None = None
+    many_small_similar: StrictBool | None = None
+    low_exception_rate: StrictBool | None = None
+    no_reason_to_disregard: StrictBool | None = None
 
     @field_validator("note")
     @classmethod
@@ -100,6 +109,8 @@ class EntrySave(BaseModel):
             raise ValueError("this step takes no result")
         if outcomes is not None and self.outcome not in outcomes:
             raise ValueError(f"choose a result: {' or '.join(outcomes)}")
+        self._request_fits()
+        negative = self.request_type == "negative"
         wanted = {
             "the balance the customer gave": (self.amount, self.action == "reply"),
             "whether the reply came in writing straight to you": (
@@ -108,7 +119,7 @@ class EntrySave(BaseModel):
             ),
             "whether a positive reply is necessary": (
                 self.reply_necessary,
-                self.action in ASKS_NECESSARY,
+                self.action in ASKS_NECESSARY and not negative,
             ),
             "your confirmation that you control the request": (
                 self.control_confirmed,
@@ -128,6 +139,30 @@ class EntrySave(BaseModel):
             )
         return self
 
+    def _request_fits(self) -> None:
+        """The type of a request and, for a negative one, paragraph 15."""
+        sending = self.action == "sent"
+        if sending and self.request_type is None:
+            raise ValueError("say whether the request is positive or negative")
+        if not sending and self.request_type is not None:
+            raise ValueError("only a sent request has a type")
+        answers = [getattr(self, name) for name in NEGATIVE_CONDITIONS]
+        if self.request_type != "negative":
+            if self.only_substantive is not None or any(a is not None for a in answers):
+                raise ValueError("these questions belong to a negative request only")
+            return
+        if self.only_substantive is None:
+            raise ValueError(
+                "say whether the negative request is the only substantive procedure for this risk"
+            )
+        if self.only_substantive and not all(a is True for a in answers):
+            raise ValueError(
+                "a negative request can be the only substantive procedure only if all four "
+                "conditions apply (SA 505 paragraph 15)"
+            )
+        if not self.only_substantive and any(a is not None for a in answers):
+            raise ValueError("the four conditions are recorded only when it is the only procedure")
+
     def decimal(self) -> Decimal | None:
         return None if self.amount is None else read_amount(self.amount)
 
@@ -140,6 +175,8 @@ class EntryOut(BaseModel):
     amount: Decimal | None
     direct: bool | None
     reply_necessary: bool | None
+    request_type: RequestType | None = None
+    only_substantive: bool | None = None
     recorded_at: datetime
 
 
@@ -151,6 +188,8 @@ class ConfirmationOut(BaseModel):
     book_amount: Decimal
     status: Status
     needs_work: bool
+    # The type of the latest request sent; None before any is sent.
+    request_type: RequestType | None = None
     reply_necessary: bool | None
     replied_amount: Decimal | None
     # The customer's figure minus the books.

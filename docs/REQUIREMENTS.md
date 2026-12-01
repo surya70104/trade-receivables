@@ -77,7 +77,7 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 | R-16 | Perform alternative procedures for each non-response. A non-response includes a missing or incomplete reply to a positive request, or a request returned undelivered | 6, 12 | tested (provisional) |
 | R-17 | Where a reply to a positive request is necessary, alternatives are not enough; if it is not obtained, determine the effect on the audit and opinion under SA 705 | 13 | tested (provisional) |
 | R-18 | Investigate exceptions to decide whether they indicate misstatement | 14 | tested (provisional) |
-| R-19 | Negative confirmations are not the sole substantive procedure unless all four conditions hold: low assessed risk with evidence that controls operate; many small, similar items; very low expected exception rate; no known reason for recipients to disregard requests | 15 | open |
+| R-19 | Negative confirmations are not the sole substantive procedure unless all four conditions hold: low assessed risk with evidence that controls operate; many small, similar items; very low expected exception rate; no known reason for recipients to disregard requests | 15 | tested (provisional) |
 | R-20 | Evaluate whether the results give relevant and reliable evidence or more work is needed | 16 | open |
 
 ## C. Design proposals

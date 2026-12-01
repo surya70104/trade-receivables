@@ -48,7 +48,7 @@ from oak_receivables.services.party_summary import (
 
 PAISA = Decimal("0.01")
 # Steps that happen to a request after it was sent cannot be dated before it.
-AFTER_SENDING = ("follow_up", "reply", "no_reply")
+AFTER_SENDING = ("follow_up", "reply", "no_reply", "undelivered")
 
 
 def _entries(
@@ -93,6 +93,7 @@ def _out(
                 amount=None if e.amount is None else e.amount.quantize(PAISA),
                 direct=e.direct,
                 reply_necessary=e.reply_necessary,
+                request_type=e.request_type,
             )
             for e in entries
         ],
@@ -109,6 +110,7 @@ def _out(
         book_amount=book,
         status=state.status,
         needs_work=state.needs_work,
+        request_type=state.request_type,
         reply_necessary=state.reply_necessary,
         replied_amount=state.replied_amount,
         difference=state.difference,
@@ -124,6 +126,9 @@ def _out(
                     "amount": None if e.amount is None else e.amount.quantize(PAISA),
                     "direct": e.direct,
                     "reply_necessary": e.reply_necessary,
+                    # A request saved without a type was positive: the only kind there was.
+                    "request_type": (e.request_type or "positive") if e.action == "sent" else None,
+                    "only_substantive": e.only_substantive,
                     "recorded_at": e.created_at,
                 }
             )
@@ -324,8 +329,15 @@ def add_entry(
             outcome=data.outcome,
             amount=data.decimal(),
             direct=data.direct,
-            reply_necessary=data.reply_necessary,
+            # Paragraph 13 concerns positive replies, so a negative request needs none.
+            reply_necessary=False if data.request_type == "negative" else data.reply_necessary,
             control_confirmed=data.control_confirmed,
+            request_type=data.request_type,
+            only_substantive=data.only_substantive,
+            low_risk_and_controls=data.low_risk_and_controls,
+            many_small_similar=data.many_small_similar,
+            low_exception_rate=data.low_exception_rate,
+            no_reason_to_disregard=data.no_reason_to_disregard,
         )
     )
     session.flush()

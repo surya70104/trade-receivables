@@ -99,7 +99,12 @@ def test_an_uninvestigated_confirmation_difference_is_listed_then_cleared(
         )
         assert response.status_code == 201, response.text
 
-    record(action="sent", reply_necessary=False, control_confirmed=True)
+    record(
+        action="sent",
+        reply_necessary=False,
+        control_confirmed=True,
+        request_type="positive",
+    )
     assert get(client, engagement, "exceptions")["other_exceptions"] == []
     record(action="reply", amount="90.00", direct=True)
 

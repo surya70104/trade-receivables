@@ -66,7 +66,7 @@ class ConfirmationEntry(Base):
     __table_args__ = (
         CheckConstraint(
             "action IN ('sent', 'follow_up', 'reply', 'reliability', 'no_reply', "
-            "'investigated', 'alternative', 'refused', 'withdrawn')",
+            "'investigated', 'alternative', 'refused', 'withdrawn', 'undelivered')",
             name="action_valid",
         ),
         CheckConstraint("btrim(note) <> '' AND char_length(note) <= 2000", name="note_valid"),
@@ -86,6 +86,14 @@ class ConfirmationEntry(Base):
     direct: Mapped[bool | None] = mapped_column(Boolean)
     reply_necessary: Mapped[bool | None] = mapped_column(Boolean)
     control_confirmed: Mapped[bool | None] = mapped_column(Boolean)
+    # On a sent request. Empty on requests saved before negative ones existed.
+    request_type: Mapped[str | None] = mapped_column(Text)
+    # For a negative request, and its four conditions (SA 505 paragraph 15).
+    only_substantive: Mapped[bool | None] = mapped_column(Boolean)
+    low_risk_and_controls: Mapped[bool | None] = mapped_column(Boolean)
+    many_small_similar: Mapped[bool | None] = mapped_column(Boolean)
+    low_exception_rate: Mapped[bool | None] = mapped_column(Boolean)
+    no_reason_to_disregard: Mapped[bool | None] = mapped_column(Boolean)
     created_at: Mapped[datetime] = _clock()
 
 
