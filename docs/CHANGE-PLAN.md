@@ -1,7 +1,9 @@
 # Plan: changes after the accounting-rule review
 
-Date: 1 December 2026. **Status: waiting for the owner's approval. No code or database change
-has been made for this plan.**
+Date: 1 December 2026. **Status: Pass A (A1 to A6) built and tested the same day, after the
+owner's instruction. Migrations 0008 to 0011 are rehearsed on a copy and are NOT applied to
+the main database until the owner approves.** Where this plan and what was built differ,
+section 6 applies.
 
 The review answers and instructions were given in chat. They name no reviewer or date, so every
 rule stays **provisional**. Following the specification (section 3), a rule that is still open is
@@ -169,3 +171,14 @@ For each migration:
 
 No stored allowed difference is rewritten: the engagement with its own 1.00 keeps it until
 someone chooses the standard.
+
+## 6. What was built differently from this plan
+
+The owner's instruction approved only clearly defined and justified blocks and no conclusion
+box unless the specification required it.
+
+- **A3:** no conclusion field (the specification does not require one). Migration 0009 adds two
+  columns, not three.
+- **A6:** the blocks marked **choice** in the table above were not built: unreliable reply with
+  no further procedure; other procedures recorded as not enough; chosen but not sent or still
+  waiting; failure of checks C1, C2, C4, C5 or C6.

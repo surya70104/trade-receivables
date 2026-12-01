@@ -3,12 +3,11 @@
 An audit module for checking and documenting trade receivables: ageing, party summary,
 exceptions, SA 505 confirmations and a signed working paper.
 
-**Status:** Stages 4 to 8 are built as a **provisional test version**. Stage 8 added a stress
-test with 20,000 made-up bills, fixes from an independent code review, a user guide and a
-review through the four named lenses ([docs/RELEASE-REVIEW.md](docs/RELEASE-REVIEW.md)). **It is
-not released for real use:** no CA has confirmed the rules or wording, two review lenses are
-unnamed, and there is no sign-in. No connection to another module is to be built. Database
-update 0007 tightens the app account's rights.
+**Status:** Stages 1 to 8 plus the Pass A changes of
+[docs/CHANGE-PLAN.md](docs/CHANGE-PLAN.md) are built as a **provisional test version**. This
+version needs database migrations **0008 to 0011**. **It is not released for real use:** the
+accounting and audit rules are not confirmed by a named CA, two review lenses are unnamed, and
+there is no sign-in or role enforcement. No connection to another module is to be built.
 
 **Use only made-up or fully anonymised data: there is no sign-in, and signatures are typed
 names. Run it on this computer

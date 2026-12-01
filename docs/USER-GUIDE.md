@@ -45,6 +45,15 @@ accepts **one successful upload**; replacing it is not supported. One file can h
 | Exceptions | Items to look into. A flag is not by itself an error |
 | Total checks | Whether totals agree: Passed, Failed or Not checked |
 
+**Book difference:** the standard allowed difference is Rs 0.00. You can save your own for
+an engagement. Under the book balance comparison you can record **why** the figures differ.
+The check still shows Failed; the difference is then also shown as explained. If either
+amount changes, the reason no longer applies.
+
+**Two warnings are not about one bill:** E09 (bills differ from the book balance; record a
+reason) and E10 (a customer's different figure is not yet investigated). A missing due date
+(E08) is marked **Information** and does not count as unfinished.
+
 A passed check shows that totals agree. It does not show that the data or the rules are right.
 
 **Exceptions:** press **Add response**, choose "Follow-up needed" or "Reviewed" and write a
@@ -55,21 +64,28 @@ note. The flag stays.
 The auditor asks customers to confirm what they owe. **The app sends nothing.** You send the
 request yourself and record what happens.
 
-1. Press **Choose for confirmation** beside a customer.
+1. Press **Choose for confirmation** beside a customer. Say **why** you chose them and **how**
+   (the selection method). This is recorded once.
 2. Press **Record next step**. Only the steps that fit are offered.
-3. Follow the yellow warnings. A different amount must be investigated. No reply needs other
-   checks. A spoken answer is not a confirmation.
+3. When you record the request as sent, choose **positive** (reply in every case) or
+   **negative** (reply only if they disagree). A negative request can be the only substantive
+   procedure only if you confirm all four conditions of SA 505 paragraph 15. No answer to it
+   shows as **No disagreement received**, which is not a confirmation.
+4. Follow the yellow warnings. A different amount must be investigated. No reply, or a
+   request **returned undelivered**, needs other checks. A spoken answer is not a
+   confirmation.
 
 ### 5. Procedure cards
 
-Make one card for each audit test: its name, objective, work done, result, finding (required
-for an exception) and your name. You can attach proof files (PDF, PNG, JPG, XLSX, DOCX, CSV or
+Make one card for each audit test: its name, objective, work done, **date of the test**,
+**evidence examined**, result, finding (required for an exception) and your name. You can attach proof files (PDF, PNG, JPG, XLSX, DOCX, CSV or
 TXT, up to 5 MB each, 20 per card). Files are **not scanned for viruses** and cannot be
 removed. A card can be marked as removed; it stays in the history and the paper.
 
 ### 6. Working paper
 
-1. Write the **scope** and the **conclusion**. Save each with your name.
+1. In section 1 type the **accounting framework** and **report date**. Write the **scope** and
+   the **conclusion**. Save each with your name.
 2. Read **Unfinished items** in section 9.
 3. Press **Download draft PDF** and read it.
 
@@ -79,6 +95,11 @@ computer. The draft is only a starting point: check every statement.
 
 ### 7. Sign and review
 
+- **Items that block signing** are listed first. They are: no bills or no conclusion; a book
+  difference with no reason; and a chosen customer whose doubtful reply, missing or
+  undelivered reply, different amount or management refusal has not been dealt with.
+- **Pending matters** do not block, but you must tick that you have seen them **and write
+  your evaluation**. The reviewer must then write a note to approve.
 - **Preparer:** tick the boxes, type your name, press **Sign as preparer**. The app saves a
   copy of the paper as signed.
 - **Reviewer:** read the signed PDF, type a **different** name, then **Approve** or **Return
@@ -110,6 +131,7 @@ and 100 signature records. 200 MB of evidence per engagement. With very large fi
 
 - Calculate a loss allowance, or decide a provision, write-off or tax matter.
 - Send confirmation requests, or record "reply only if you disagree" requests.
-- Check who is using it. Anyone using this computer can read and add records.
+- Check who is using it, or enforce preparer, reviewer or signing-authority permissions.
+  Anyone using this computer can do every action. This needs a future security decision.
 - Connect to any other module or application.
 - Print Indian scripts such as Devanagari correctly in the PDF.

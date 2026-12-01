@@ -149,3 +149,18 @@ built did not fully match it (current and prior year side by side; party summary
 ageing totals; ledger on exceptions; procedure cards for the module's own tests; citations).
 They are fixed and have tests; see decision DEC-30. The stress test and the earlier PDF page
 count were measured before these additions.
+
+## 7. After the Pass A changes (same day)
+
+Automated tests: 557 backend and 149 screen tests passed. The four new migrations were
+rehearsed on a restored backup: every earlier table's checksum, row count and both totals were
+unchanged. Points in section 3 now answered: the test date, evidence examined and the reason
+and method for choosing customers are recorded, and some items now block signing (decision
+DEC-31). Still open: the overall evaluation of confirmations has no field of its own;
+materiality and assessed risk are not recorded; page 1 of the PDF lists pending matters twice
+(the summary and section 1). The stress test was not repeated after these changes.
+
+Open after Pass A: loss-allowance and related-party fields (no agreed list); other proposed
+flags (no agreed triggers); blocks without an approved rule (listed in DEC-31); the age
+boundaries and their conflict (DEC-31); currency of the standards; role permissions; AR Ageing
+sharing; two review lenses; a history of earlier book balances and settings.
