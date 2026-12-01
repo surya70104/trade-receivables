@@ -90,7 +90,10 @@ def points(data: dict[str, Any]) -> list[Point]:
             )
         )
     responses = data["exception_flags"]["responses"]
-    if responses.get("none"):
+    unanswered = responses.get("none", 0)
+    if unanswered and unanswered == sum(responses.values()):
+        found.append(Point("No warning about the bills has a response.", r"warnings?", True))
+    elif unanswered:
         found.append(Point("Some warnings about bills have no response.", r"warnings?", True))
     elif responses:
         found.append(Point("All warnings about bills have a response.", r"warnings?", False))
@@ -113,6 +116,10 @@ def points(data: dict[str, Any]) -> list[Point]:
             Point("Some audit tests found an exception or are not completed.", r"tests?", True)
         )
     return found
+
+
+def misstatements(data: dict[str, Any]) -> int:
+    return int(data["confirmations"]["by_status"].get("misstatement", 0))
 
 
 def figure_lines(data: dict[str, Any]) -> list[str]:
@@ -144,15 +151,25 @@ def figure_lines(data: dict[str, Any]) -> list[str]:
         listed = ", ".join(f"{share}%" for share in shares)
         lines.append(f"Largest customers' shares of positive balances: {listed}.")
     responses = data["exception_flags"]["responses"]
+    unanswered = responses.get("none", 0)
+    information = data["exception_flags"].get("information_without_response", 0)
+    split = (
+        f" ({unanswered - information} counted as pending; {information} for information only, "
+        "not counted as pending)"
+        if information
+        else ""
+    )
     lines.append(
-        f"Warnings about bills: {sum(responses.values())}; with no response: "
-        f"{responses.get('none', 0)}."
+        f"Warnings about bills: {sum(responses.values())}; with no response: {unanswered}{split}."
     )
     confirmations = data["confirmations"]
     lines.append(
         f"Confirmations: customers {confirmations['customers']}; chosen "
         f"{confirmations['chosen']}; still needing work {confirmations['needing_work']}."
     )
+    misstated = misstatements(data)
+    if misstated:
+        lines.append(f"Confirmations with a recorded misstatement: {misstated}.")
     cards = data["procedure_cards_by_outcome"]
     listed = "; ".join(f"{OUTCOME.get(k, k)}: {v}" for k, v in sorted(cards.items()))
     lines.append(f"Audit test cards: {listed or 'none recorded'}.")
@@ -187,6 +204,7 @@ PROBLEM = re.compile(
 PARTLY = re.compile(r"\bsome\b|partly|partial|mostly|largely|except", re.IGNORECASE)
 # Words the model adds that stretch a statement. "No audit test is ever recorded" was seen.
 STRETCHED = re.compile(r"\b(ever|never|always)\b", re.IGNORECASE)
+NOT_EVERY = re.compile(r"\bnot (all|every)\b", re.IGNORECASE)
 EVERY = re.compile(r"\ball\b|\bevery\b|\bnone\b|\beach\b", re.IGNORECASE)
 
 
@@ -216,8 +234,11 @@ def refusal(answer: str, told: list[Point]) -> str | None:
             return "a sentence turned something fine into a problem, or the reverse"
         if STRETCHED.search(line):
             return "a sentence added to what the statement says"
-        if point.text.startswith("No ") and re.search(r"\bfurther\b", line, re.IGNORECASE):
-            return "a sentence added to what the statement says"
+        if point.text.startswith("No "):
+            if re.search(r"\bfurther\b", line, re.IGNORECASE):
+                return "a sentence added to what the statement says"
+            if PARTLY.search(line) or NOT_EVERY.search(line):
+                return "a sentence said only part where the statement says all"
         if point.text.startswith("Some ") or ", some " in point.text:
             if EVERY.search(line):
                 return "a sentence said all where the statement says some"
@@ -277,7 +298,15 @@ def ask(statements: str, seed: int) -> str:
 
 def compose(overview: str, data: dict[str, Any]) -> str:
     figures = "\n".join(f"- {line}" for line in figure_lines(data))
+    # Written by the app, so it cannot depend on what the model chose to say.
+    important = (
+        "Important, written by the app: a misstatement is recorded in the customer "
+        "confirmations. The auditor must evaluate it.\n\n"
+        if misstatements(data)
+        else ""
+    )
     return (
+        f"{important}"
         f"Overview written by the AI on this computer. It can be wrong: check it.\n"
         f"{' '.join(sentences(overview))}\n\n"
         f"Figures written by the app from the saved data, not by the AI:\n{figures}\n\n"

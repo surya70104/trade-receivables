@@ -244,3 +244,73 @@ def test_a_failed_answer_is_reported_in_plain_words(
 
     with pytest.raises(AiUnavailable, match=words):
         local_ai.ask("A statement.", 1)
+
+
+# ---- faults found in a real draft -------------------------------------------
+
+
+def made_figures(responses: dict[str, int], information: int, statuses: dict[str, int]) -> Any:
+    """Made-up figures in the shape the module gives the AI service."""
+    return {
+        "years": [],
+        "schedule_iii_totals": [],
+        "largest_customer_shares_percent": [],
+        "exception_flags": {"responses": responses, "information_without_response": information},
+        "confirmations": {"customers": 4, "chosen": 1, "needing_work": 1, "by_status": statuses},
+        "procedure_cards_by_outcome": {},
+        "open_items": [],
+    }
+
+
+def test_the_app_states_a_recorded_misstatement_itself() -> None:
+    data = made_figures({"none": 1}, 0, {"misstatement": 1})
+
+    draft = local_ai.compose("Made-up overview.", data)
+
+    assert draft.startswith("Important, written by the app: a misstatement is recorded")
+    assert "- Confirmations with a recorded misstatement: 1." in draft
+    clean = local_ai.compose("Made-up overview.", made_figures({"none": 1}, 0, {"agrees": 1}))
+    assert "misstatement" not in clean
+
+
+@pytest.mark.parametrize(
+    ("responses", "statement"),
+    [
+        ({"none": 20}, "No warning about the bills has a response."),
+        ({"none": 3, "noted": 2}, "Some warnings about bills have no response."),
+        ({"noted": 2}, "All warnings about bills have a response."),
+    ],
+)
+def test_the_ai_is_told_whether_some_or_no_warnings_are_answered(
+    responses: dict[str, int], statement: str
+) -> None:
+    told = [p.text for p in local_ai.points(made_figures(responses, 0, {}))]
+
+    assert statement in told
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Some warnings about the bills have no response.",
+        "Not all warnings about the bills have a response.",
+        "All warnings about the bills have a response.",
+        "Warnings about the bills are mostly not answered.",
+    ],
+)
+def test_no_warning_answered_may_not_be_weakened(sentence: str) -> None:
+    told = [local_ai.Point("No warning about the bills has a response.", r"warnings?", True)]
+
+    assert local_ai.refusal(sentence, told)
+    assert local_ai.refusal("No warning about the bills has been answered.", told) is None
+
+
+def test_the_two_warning_counts_are_explained() -> None:
+    lines = local_ai.figure_lines(made_figures({"none": 20}, 6, {}))
+
+    assert (
+        "Warnings about bills: 20; with no response: 20 (14 counted as pending; 6 for "
+        "information only, not counted as pending)."
+    ) in lines
+    plain = local_ai.figure_lines(made_figures({"none": 2}, 0, {}))
+    assert "Warnings about bills: 2; with no response: 2." in plain

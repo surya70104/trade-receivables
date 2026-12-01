@@ -663,3 +663,9 @@ and wrong labels. Given short statements and asked for a paragraph, all three at
 **Limits.** The checks compare words, not meaning. A wrong sentence can still pass. The few
 test runs do not show how often. The auditor must check the draft. It stays marked as AI text
 until the auditor saves their own. Not CA-approved.
+
+**Faults found in the owner's first draft, and fixed:** a recorded misstatement was missing
+(the app now states it itself, above the overview and in its list); "some warnings" was said
+when none was answered; and 20 unanswered warnings and 14 pending ones appeared without
+saying that the rest are for information only. All three came from what the app told the
+model or wrote itself.

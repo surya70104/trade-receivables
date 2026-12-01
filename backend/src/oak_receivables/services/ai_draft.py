@@ -106,6 +106,10 @@ def figures(content: dict[str, Any]) -> dict[str, Any]:
             "responses": dict(
                 Counter(f["response"]["status"] if f["response"] else "none" for f in flags)
             ),
+            # These are not counted as pending matters.
+            "information_without_response": sum(
+                1 for f in flags if not f["response"] and f["severity"] == "information"
+            ),
         },
         "confirmations": {
             "customers": summary["customers"],
