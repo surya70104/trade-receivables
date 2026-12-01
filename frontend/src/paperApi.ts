@@ -110,6 +110,8 @@ export interface PaperContent {
 }
 
 export interface AiState {
+  // "local": the AI on this computer.
+  provider?: "local" | "claude";
   available: boolean;
   model: string;
   reason: string | null;

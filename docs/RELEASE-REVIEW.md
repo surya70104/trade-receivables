@@ -170,3 +170,6 @@ There is still no step for recording the effect on the audit opinion under SA 70
 
 **Later:** the history of balances and settings is built (DEC-36, migration 0012), and the PDF
 no longer prints pending matters twice at the start.
+
+**Later:** the AI draft now uses a model on this computer (DEC-37). It has been tried only with
+made-up data; its error rate is unknown and its licence is not reviewed.

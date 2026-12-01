@@ -62,7 +62,9 @@ class Settings(BaseSettings):
     # Optional: without it the app runs and reports "not configured".
     database_url: str | None = Field(default=None, repr=False)
     migration_database_url: str | None = Field(default=None, repr=False)
-    # Optional. Only with this key can the AI draft of the conclusion be asked for.
+    # Who writes the AI draft: the model on this computer (DEC-37), or Claude with a key.
+    ai_provider: Literal["local", "claude"] = "local"
+    # Needed only for Claude.
     anthropic_api_key: SecretStr | None = None
     # Used only by the automated tests, and only ever for the test database.
     test_database_url: str | None = Field(default=None, repr=False)

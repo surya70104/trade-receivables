@@ -281,6 +281,28 @@ describe("working paper screen", () => {
     expect(screen.getByLabelText("Conclusion")).toHaveValue("From AI");
   });
 
+  it("says the local AI can be wrong and asks for a tick before using it", async () => {
+    const ai = { provider: "local", available: true, model: "llama3.2:3b", reason: null };
+    const server = open({
+      [PAPER]: () => answer(paper({ ai })),
+      [DRAFT]: () =>
+        answer(paper({ ai, content: content({ conclusion: text("From local AI", "ai") }) }), 201),
+    });
+    await ready();
+
+    expect(screen.getByText(/can still be wrong. Check the whole draft/)).toBeInTheDocument();
+    expect(screen.queryByText(/Claude API/)).not.toBeInTheDocument();
+    type("Your name, to ask for the draft", "Asha");
+    click("Write AI draft");
+    expect(await screen.findByText("Type your name and tick the box.")).toBeInTheDocument();
+    expect(server.sent(DRAFT)).toHaveLength(0);
+    fireEvent.click(screen.getByLabelText(/Write a draft with the AI on this computer/));
+    click("Write AI draft");
+
+    expect(await screen.findByText("AI draft.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Conclusion")).toHaveValue("From local AI");
+  });
+
   it("shows no paper when loading fails", async () => {
     open({ [PAPER]: () => answer({ detail: "The database cannot be reached." }, 503) });
 

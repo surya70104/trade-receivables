@@ -237,7 +237,8 @@ def test_the_paper_has_nine_sections_from_saved_data(client: TestClient) -> None
     assert content["procedures"][0]["current"]["title"] == CARD["title"]
     assert "section 41(1)" in content["not_decided"]
     assert "No customer is chosen for confirmation" in content["open_items"]
-    assert result["ai"]["available"] is False
+    # The AI on this computer needs no key (DEC-37).
+    assert (result["ai"]["provider"], result["ai"]["available"]) == ("local", True)
 
 
 def test_the_same_data_gives_the_same_fingerprint(client: TestClient) -> None:  # noqa: F811
@@ -486,6 +487,10 @@ def answer(words: str = "Draft from figures.", stop: str = "end_turn") -> Any:
     )
 
 
+def use_claude(client: TestClient) -> None:  # noqa: F811
+    client.app.state.settings.ai_provider = "claude"  # type: ignore[attr-defined]
+
+
 def use_ai(
     client: TestClient,  # noqa: F811
     monkeypatch: pytest.MonkeyPatch,
@@ -493,6 +498,7 @@ def use_ai(
 ) -> FakeClaude:
     fake = FakeClaude(reply)
     monkeypatch.setattr(ai_draft, "make_client", lambda key: fake)
+    use_claude(client)
     client.app.state.settings.anthropic_api_key = SecretStr(FAKE_KEY)  # type: ignore[attr-defined]
     return fake
 
@@ -503,6 +509,7 @@ def ask_ai(client: TestClient, engagement: str, **changes: Any) -> Any:  # noqa:
 
 
 def test_the_ai_is_off_without_a_key(client: TestClient) -> None:  # noqa: F811
+    use_claude(client)
     engagement = engagement_with_bills(client)
 
     response = ask_ai(client, engagement)
@@ -521,6 +528,7 @@ def test_nothing_private_is_in_what_the_ai_would_get(client: TestClient) -> None
     card = get(client, engagement, "procedures")["procedures"][0]["id"]
     attach(client, engagement, card, "SecretFile.txt", b"SecretBytes", "SecretPerson")
 
+    use_claude(client)
     preview = get(client, engagement, "paper/ai-preview")
 
     sent = json.dumps(preview["data"]) + preview["instructions"]

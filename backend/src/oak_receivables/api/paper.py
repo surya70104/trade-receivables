@@ -25,7 +25,7 @@ from oak_receivables.schemas.paper import (
     SignRequest,
     TextSave,
 )
-from oak_receivables.services import ai_draft, paper, procedures
+from oak_receivables.services import ai_draft, local_ai, paper, procedures
 from oak_receivables.services.engagements import get_engagement
 from oak_receivables.services.paper_pdf import build_pdf
 from oak_receivables.services.signoff_blocks import blockers
@@ -37,6 +37,17 @@ BASE = "/engagements/{engagement_id}"
 def _key(request: Request) -> str | None:
     secret = request.app.state.settings.anthropic_api_key
     return None if secret is None else secret.get_secret_value()
+
+
+def _local(request: Request) -> bool:
+    return bool(request.app.state.settings.ai_provider == "local")
+
+
+def _ai(request: Request) -> AiState:
+    if _local(request):
+        # Whether it is running is found out when a draft is asked for.
+        return AiState(provider="local", available=True, model=local_ai.MODEL, reason=None)
+    return ai_draft.ai_state(_key(request))
 
 
 def _paper(session: SessionDep, engagement_id: uuid.UUID, ai: AiState) -> PaperOut:
@@ -113,7 +124,7 @@ def download_evidence(
 
 @router.get(BASE + "/paper")
 def get_paper(engagement_id: uuid.UUID, request: Request, session: SessionDep) -> PaperOut:
-    return _paper(session, engagement_id, ai_draft.ai_state(_key(request)))
+    return _paper(session, engagement_id, _ai(request))
 
 
 @router.post(BASE + "/paper/texts", status_code=201)
@@ -122,28 +133,39 @@ def save_text(
 ) -> PaperOut:
     paper.save_text(session, engagement_id, data)
     session.commit()
-    return _paper(session, engagement_id, ai_draft.ai_state(_key(request)))
+    return _paper(session, engagement_id, _ai(request))
 
 
 @router.get(BASE + "/paper/ai-preview")
 def preview_ai(engagement_id: uuid.UUID, request: Request, session: SessionDep) -> AiPreview:
-    content = paper.build_content(session, engagement_id)
-    return AiPreview(
-        ai=ai_draft.ai_state(_key(request)),
-        instructions=ai_draft.INSTRUCTIONS,
-        data=ai_draft.figures(content),
-    )
+    figures = ai_draft.figures(paper.build_content(session, engagement_id))
+    if _local(request):
+        return AiPreview(
+            ai=_ai(request),
+            instructions=local_ai.INSTRUCTIONS,
+            data={
+                "given_to_the_ai": [p.text for p in local_ai.points(figures)],
+                "added_by_the_app_not_the_ai": local_ai.figure_lines(figures),
+            },
+        )
+    return AiPreview(ai=_ai(request), instructions=ai_draft.INSTRUCTIONS, data=figures)
 
 
 @router.post(BASE + "/paper/ai-draft", status_code=201)
 def make_ai_draft(
     engagement_id: uuid.UUID, data: AiDraftRequest, request: Request, session: SessionDep
 ) -> PaperOut:
-    key = _key(request)
-    if key is None:
+    local = _local(request)
+    # Empty only for the local AI, which needs no key.
+    key = _key(request) or ""
+    if not local and not key:
         raise Conflict(ai_draft.ai_state(None).reason or "The AI draft is off.")
     if not data.confirm_send:
-        raise Conflict("Confirm that the shown figures may be sent to the Claude API.")
+        raise Conflict(
+            "Confirm that the AI draft may replace the saved conclusion."
+            if local
+            else "Confirm that the shown figures may be sent to the Claude API."
+        )
     content = paper.build_content(session, engagement_id)
     if not any(content["register"].values()):
         raise Conflict("No bills have been uploaded.")
@@ -152,7 +174,10 @@ def make_ai_draft(
     paper.check_text_room(session, engagement_id, "conclusion")
     # Do not keep a database transaction open while waiting for the AI.
     session.rollback()
-    draft, model = ai_draft.request_draft(key, figures)
+    if local:
+        draft, model = local_ai.request_draft(figures)
+    else:
+        draft, model = ai_draft.request_draft(key, figures)
     get_engagement(session, engagement_id, lock=True)
     if paper.content_hash(paper.build_content(session, engagement_id)) != asked_about:
         raise Conflict(
@@ -170,7 +195,7 @@ def make_ai_draft(
         )
     )
     session.commit()
-    return _paper(session, engagement_id, ai_draft.ai_state(key))
+    return _paper(session, engagement_id, _ai(request))
 
 
 @router.post(BASE + "/paper/sign", status_code=201)
@@ -179,7 +204,7 @@ def sign_paper(
 ) -> PaperOut:
     paper.sign_as_preparer(session, engagement_id, data)
     session.commit()
-    return _paper(session, engagement_id, ai_draft.ai_state(_key(request)))
+    return _paper(session, engagement_id, _ai(request))
 
 
 @router.post(BASE + "/paper/review", status_code=201)
@@ -188,7 +213,7 @@ def review_paper(
 ) -> PaperOut:
     paper.review(session, engagement_id, data)
     session.commit()
-    return _paper(session, engagement_id, ai_draft.ai_state(_key(request)))
+    return _paper(session, engagement_id, _ai(request))
 
 
 @router.get(BASE + "/paper/pdf", response_class=Response)

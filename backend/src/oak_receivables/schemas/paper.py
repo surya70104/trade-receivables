@@ -172,6 +172,8 @@ PaperState = Literal[
 
 
 class AiState(BaseModel):
+    # "local": the model on this computer. "claude": an outside paid service.
+    provider: Literal["local", "claude"] = "claude"
     available: bool
     model: str
     reason: str | None

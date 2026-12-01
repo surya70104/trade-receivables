@@ -98,9 +98,16 @@ removed. A card can be marked as removed; it stays in the history and the paper.
 2. Read **Unfinished items** in section 9.
 3. Press **Download draft PDF** and read it.
 
-**AI draft (optional):** it is off unless your own paid Claude API key is set (see
-`README.md`). Press **See what would be sent to the AI** to read exactly what would leave this
-computer. The draft is only a starting point: check every statement.
+**AI draft (optional):** it uses an AI **on this computer** (Ollama must be running; see
+`README.md`). Tick the box, type your name and press **Write AI draft**. It can take a few
+minutes. The draft has two parts:
+
+- **Overview:** the AI rewords short statements such as "the bills do not match the book
+  balance". It is given no numbers. **It can be wrong: check it.**
+- **Figures and pending matters:** written by the app from your saved data, not by the AI.
+
+If the AI's overview fails the app's checks five times, nothing is saved: try again or write
+the conclusion yourself. Press **See what would be sent to the AI** to see what it is given.
 
 ### 7. Sign and review
 

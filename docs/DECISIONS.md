@@ -636,3 +636,30 @@ the link's heading "Every trace logged" (found missing in DEC-30).
 - The engagement screen shows the history when asked. It is not part of the working paper.
 - The PDF printed pending matters twice at the start. The summary above section 1 is removed;
   section 1 lists them above the age rules and scope. The list in the conclusion section stays.
+
+## DEC-37: The AI draft is written on this computer (1 Dec 2026)
+
+**Owner's instruction (in chat):** a local AI model has to be used. The link asks for an
+AI-drafted conclusion that the auditor signs and names no AI service. This replaces the AI
+service choice in DEC-28; Claude stays available only if set (`OAK_AI_PROVIDER=claude`).
+
+**Model:** `llama3.2:3b` through Ollama on `127.0.0.1:11434`, on the processor only (the
+owner's choice). The address is fixed; no proxy or redirect is followed. Its licence (Meta's)
+has not been reviewed for client work.
+
+**What testing showed** (made-up figures): given the figures, one draft stated wrong amounts
+and wrong labels. Given short statements and asked for a paragraph, all three attempts for an
+"all clear" paper said work was unfinished.
+
+**Design (the builder's choices, for the owner to accept):**
+
+- The app writes every figure and pending matter from the saved data.
+- The model gets only statements without numbers and rewrites each as one sentence, in order.
+- A draft is refused if a line has a number or a forbidden claim, is not about its statement,
+  turns "fine" into "a problem" or the reverse, turns "some" into "all", or if the number of
+  lines differs. Up to five attempts; then nothing is saved.
+- So the AI's part is small: it rewords. It does not judge, add reasons or conclude.
+
+**Limits.** The checks compare words, not meaning. A wrong sentence can still pass. The few
+test runs do not show how often. The auditor must check the draft. It stays marked as AI text
+until the auditor saves their own. Not CA-approved.

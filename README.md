@@ -125,9 +125,12 @@ book balances, download the template, and upload the filled file. Under **Saved 
 summary**, **Operational ageing**, **Schedule III ageing**, **Exceptions**, **Total
 checks**, **Confirmations**, **Procedure cards** and **Working paper**.
 
-**AI draft (optional, paid):** add your own Claude API key as `OAK_ANTHROPIC_API_KEY` in
-`backend\.env` and restart the backend. Never share the key. Without it the conclusion is
-typed by hand.
+**AI draft (optional):** by default it uses a model on this computer: install
+[Ollama](https://ollama.com) and the model `llama3.2:3b` (`ollama pull llama3.2:3b`). It needs
+no key, runs on the processor only, and Ollama must be running when a draft is asked for.
+Check the model's licence before client use. To use Claude instead (paid), set
+`OAK_AI_PROVIDER=claude` and your own `OAK_ANTHROPIC_API_KEY` in `backend\.env` and restart
+the backend. Never share the key. The conclusion can always be typed by hand.
 
 ## User guide
 

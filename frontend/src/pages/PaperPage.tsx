@@ -213,10 +213,16 @@ function AiPanel({
   const [agreed, setAgreed] = useState(false);
   const reading = useAction();
   const drafting = useAction();
+  const local = paper.ai.provider === "local";
   const draft = () =>
     void drafting.run(async () => {
       if (!name.trim() || !agreed) {
-        throw new ApiError("Type your name and tick the box to send the figures.", null);
+        throw new ApiError(
+          local
+            ? "Type your name and tick the box."
+            : "Type your name and tick the box to send the figures.",
+          null,
+        );
       }
       const result = await requestAiDraft(engagementId, name.trim());
       onText(result.content.conclusion?.body ?? "");
@@ -243,8 +249,9 @@ function AiPanel({
       {preview && (
         <div className="space-y-1 text-xs">
           <p>
-            Only these instructions and figures. No client name, customer names or codes, notes or
-            files.
+            {local
+              ? "The AI on this computer gets only the instructions and the statements under given_to_the_ai. The app adds the other lines itself. Nothing is sent outside this computer."
+              : "Only these instructions and figures. No client name, customer names or codes, notes or files."}
           </p>
           <pre className="max-h-64 overflow-auto rounded bg-slate-100 p-2 whitespace-pre-wrap">
             {preview.instructions}
@@ -255,9 +262,17 @@ function AiPanel({
       )}
       {paper.ai.available && (
         <>
+          {local && (
+            <p className="text-sm text-amber-900">
+              This uses a small AI on this computer. The app writes the figures. The AI only
+              rewords short statements, and can still be wrong. Check the whole draft. It may
+              take a few minutes.
+            </p>
+          )}
           <Tick checked={agreed} onChange={setAgreed}>
-            Send these figures to the Claude API (a paid outside service) and replace the saved
-            conclusion with its draft. Earlier versions are kept.
+            {local
+              ? "Write a draft with the AI on this computer and replace the saved conclusion with it. Earlier versions are kept."
+              : "Send these figures to the Claude API (a paid outside service) and replace the saved conclusion with its draft. Earlier versions are kept."}
           </Tick>
           <TextField
             id="ai-name"

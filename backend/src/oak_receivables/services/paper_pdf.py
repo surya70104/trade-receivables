@@ -644,7 +644,7 @@ def _conclusion(out: _Writer, content: dict[str, Any], signed: bool) -> None:
         out.add("No conclusion has been saved.")
     else:
         if text["source"] == "ai":
-            origin = f"Written by AI ({text['model']}), asked for by {text['saved_by']}. " + (
+            origin = f"Drafted with AI ({text['model']}), asked for by {text['saved_by']}. " + (
                 "The preparer signed it without editing it."
                 if signed
                 else "AI DRAFT: not yet checked or signed by the auditor."
