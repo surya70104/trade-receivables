@@ -29,6 +29,7 @@ from oak_receivables.schemas.paper import (
     SignRequest,
     TextSave,
 )
+from oak_receivables.services.automatic_procedures import automatic_procedures
 from oak_receivables.services.checks import tie_out_checks
 from oak_receivables.services.confirmations import confirmation_page
 from oak_receivables.services.engagements import (
@@ -46,7 +47,7 @@ from oak_receivables.services.statutory_report import statutory_ageing
 # More rows than the upload limit allows, so every row is included.
 EVERY_ROW = 1_000_000
 TOP_CUSTOMERS = 10
-FORMAT = 1
+FORMAT = 2
 
 PROVISIONAL_NOTE = (
     "PROVISIONAL TEST VERSION. The rules and wording are not confirmed by a CA. Not for a real "
@@ -68,14 +69,18 @@ STANDARDS_NOTE = (
     "A CA has not confirmed that these copies are current or that the module applies them "
     "correctly. This paper does not claim that either standard has been met."
 )
+AGEING_CITATION = (
+    "Trade receivables ageing: Schedule III to the Companies Act, 2013, Division II, read "
+    "with the ICAI Guidance Note on Division II (revised January 2022)."
+)
 NOT_DECIDED = (
     "This module does not calculate a loss allowance, and does not decide any provision, "
     "write-off or section 41(1) matter. The auditor's judgment on these belongs in the "
     "conclusion."
 )
 CONFIRMATION_NOTE = (
-    "A record of confirmation work. The module does not send requests, and being chosen does "
-    "not mean a balance is confirmed."
+    "External confirmations, ICAI SA 505. A record of confirmation work. The module does not "
+    "send requests, and being chosen does not mean a balance is confirmed."
 )
 
 SECTIONS = (
@@ -179,6 +184,12 @@ def build_content(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
         "tie_out": checks,
         "procedures": cards,
         "ageing": {
+            "citation": AGEING_CITATION,
+            # Every customer, both years: shown above the ageing totals (L-06).
+            "customer_summary": {
+                "years": parties["years"],
+                "customers": parties["customers"],
+            },
             "operational": operational,
             "statutory": statutory,
             # Concentration: the customers with the largest current-year balances.
@@ -197,6 +208,7 @@ def build_content(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
         "conclusion": conclusion,
         "not_decided": NOT_DECIDED,
     }
+    content["automatic_procedures"] = automatic_procedures(content)
     content["open_items"] = _open_items(content)
     return content
 

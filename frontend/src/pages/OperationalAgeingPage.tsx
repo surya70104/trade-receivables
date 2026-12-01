@@ -1,6 +1,6 @@
 // Operational ageing from the bill date: customer totals, then ageing totals, then each
 // customer by age. Every figure comes from the backend.
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import {
   type OperationalAgeing,
@@ -85,19 +85,25 @@ function CustomerTotals({ view, year }: { view: View; year: Year }) {
   );
 }
 
-function AgeTotals({ ageing, year }: { ageing: OperationalAgeing; year: Year }) {
+function AgeTotals({ ageing }: { ageing: OperationalAgeing }) {
+  // Both years side by side, whichever year the rest of the page shows.
+  const { years } = ageing;
   return (
     <section aria-labelledby="age-totals" className="space-y-2">
       <h2 id="age-totals" className="text-lg font-medium">
         Ageing totals, all customers
       </h2>
-      <div className={`${CARD} max-w-2xl overflow-x-auto p-0`}>
+      <div className={`${CARD} max-w-4xl overflow-x-auto p-0`}>
         <table aria-labelledby="age-totals" className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-slate-300">
               <th className={TH}>Age from bill date</th>
-              <th className={`${TH} text-right`}>Bills</th>
-              <th className={`${TH} text-right`}>Amount</th>
+              {years.map((y) => (
+                <Fragment key={y.kind}>
+                  <th className={`${TH} text-right`}>{YEAR_NAME[y.kind]}: bills</th>
+                  <th className={`${TH} text-right`}>{YEAR_NAME[y.kind]}: amount</th>
+                </Fragment>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -106,8 +112,12 @@ function AgeTotals({ ageing, year }: { ageing: OperationalAgeing; year: Year }) 
                 <th scope="row" className={`${TD} font-normal`}>
                   {column.label}
                 </th>
-                <td className={NUMBER}>{year.totals[column.key]?.bills ?? 0}</td>
-                <td className={NUMBER}>{amountText(year.totals[column.key])}</td>
+                {years.map((y) => (
+                  <Fragment key={y.kind}>
+                    <td className={NUMBER}>{y.totals[column.key]?.bills ?? 0}</td>
+                    <td className={NUMBER}>{amountText(y.totals[column.key])}</td>
+                  </Fragment>
+                ))}
               </tr>
             ))}
           </tbody>
@@ -116,8 +126,12 @@ function AgeTotals({ ageing, year }: { ageing: OperationalAgeing; year: Year }) 
               <th scope="row" className={TD}>
                 Total
               </th>
-              <td className={NUMBER}>{year.total.bills}</td>
-              <td className={NUMBER}>{formatMoney(year.total.amount)}</td>
+              {years.map((y) => (
+                <Fragment key={y.kind}>
+                  <td className={NUMBER}>{y.total.bills}</td>
+                  <td className={NUMBER}>{formatMoney(y.total.amount)}</td>
+                </Fragment>
+              ))}
             </tr>
           </tfoot>
         </table>
@@ -211,7 +225,7 @@ export function OperationalAgeingPage({ view }: { view: View }) {
           ) : (
             <>
               <CustomerTotals view={view} year={year} />
-              <AgeTotals ageing={ageing.data} year={year} />
+              <AgeTotals ageing={ageing.data} />
               <ByCustomer ageing={ageing.data} year={year} />
             </>
           )}

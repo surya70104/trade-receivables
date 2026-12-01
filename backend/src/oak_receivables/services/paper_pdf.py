@@ -279,6 +279,16 @@ def _tie_out(out: _Writer, content: dict[str, Any]) -> None:
 
 
 def _procedures(out: _Writer, content: dict[str, Any]) -> None:
+    # A copy signed before these existed has none.
+    automatic = content.get("automatic_procedures", [])
+    if automatic:
+        out.add("Tests run by the module", "sub")
+    for card in automatic:
+        out.add(card["title"], "sub")
+        out.add(f"Performed: {card['performed']}")
+        for line in card["results"]:
+            out.add(f"Result: {line}")
+    out.add("Tests recorded by the auditor", "sub")
     if not content["procedures"]:
         out.add("No procedure card is recorded.")
     for card in content["procedures"]:
@@ -301,32 +311,82 @@ def _procedures(out: _Writer, content: dict[str, Any]) -> None:
     out.add("Evidence files are not inside this PDF and were not scanned for viruses.", "small")
 
 
+def _customer_summary(out: _Writer, summary: dict[str, Any]) -> None:
+    years = summary["years"]
+    out.add("Customer-wise summary, both years side by side", "sub")
+    headings = ["Customer", "Name"]
+    for year in years:
+        label = words(year["kind"])
+        headings += [f"{label}: bills", f"{label}: net", f"{label}: share %"]
+    rows = []
+    for customer in summary["customers"]:
+        row = [customer["party_code"], customer["party_name"] or "not in customer list"]
+        for year in years:
+            figures = customer[year["kind"]]
+            row += [figures["bills"], money(figures["net"]), figures["share_percent"] or "-"]
+        rows.append(row)
+    total: list[object] = ["Total", "All customers"]
+    for year in years:
+        total += [year["totals"]["bills"], money(year["totals"]["net"]), "-"]
+    rows.append(total)
+    numbers = range(2, 2 + 3 * len(years))
+    out.table(headings, rows, [2, 5, *[1.4, 2.6, 1.4] * len(years)], numbers)
+
+
+def _operational_side_by_side(out: _Writer, operational: dict[str, Any]) -> None:
+    years = operational["years"]
+    out.add("Age from bill date (for follow-up; not the Schedule III ageing)", "sub")
+    headings = ["Age from bill date"]
+    for year in years:
+        headings += [f"{words(year['kind'])}: bills", f"{words(year['kind'])}: amount"]
+    rows = []
+    for column in operational["columns"]:
+        row: list[object] = [column["label"]]
+        for year in years:
+            cell = year["totals"][column["key"]]
+            row += [cell["bills"], money(cell["amount"])]
+        rows.append(row)
+    total: list[object] = ["Total"]
+    for year in years:
+        total += [year["total"]["bills"], money(year["total"]["amount"])]
+    rows.append(total)
+    out.table(headings, rows, [4, *[1.5, 3] * len(years)], range(1, 1 + 2 * len(years)))
+
+
+def _statutory_side_by_side(out: _Writer, statutory: dict[str, Any]) -> None:
+    years = statutory["years"]
+    for index, first in enumerate(years[0]["tables"]):
+        out.add(f"{first['label']}: both years side by side", "sub")
+        rows = [
+            [
+                column["label"],
+                *[
+                    money(y["tables"][index]["column_totals"][column["key"]]["amount"])
+                    for y in years
+                ],
+            ]
+            for column in statutory["columns"]
+        ]
+        rows.append(["Total", *[money(y["tables"][index]["total"]["amount"]) for y in years]])
+        out.table(
+            ["Age", *[words(y["kind"]) for y in years]],
+            rows,
+            [4, *[3] * len(years)],
+            range(1, 1 + len(years)),
+        )
+
+
 def _ageing(out: _Writer, content: dict[str, Any]) -> None:
     part = content["ageing"]
-    operational = part["operational"]
-    out.add("Age from bill date (for follow-up; not the Schedule III ageing)", "sub")
-    for year in operational["years"]:
-        columns = operational["columns"]
-        out.table(
-            [words(year["kind"]), *[c["label"] for c in columns], "Total"],
-            [
-                [
-                    "Amount",
-                    *[money(year["totals"][c["key"]]["amount"]) for c in columns],
-                    money(year["total"]["amount"]),
-                ],
-                [
-                    "Bills",
-                    *[year["totals"][c["key"]]["bills"] for c in columns],
-                    year["total"]["bills"],
-                ],
-            ],
-            [2, *[2] * len(columns), 2],
-            range(1, len(columns) + 2),
-        )
+    if "citation" in part:
+        out.add(part["citation"])
+    if "customer_summary" in part:
+        _customer_summary(out, part["customer_summary"])
+    _operational_side_by_side(out, part["operational"])
     statutory = part["statutory"]
     out.add("Schedule III Division II ageing (provisional)", "sub")
     out.add(statutory["basis"])
+    _statutory_side_by_side(out, statutory)
     columns = statutory["columns"]
     for year in statutory["years"]:
         out.add(f"{words(year['kind'])}: {year['disclosure_status']}", "sub")
@@ -449,21 +509,22 @@ def _exceptions(out: _Writer, content: dict[str, Any]) -> None:
     items = content["exceptions"]["items"]
     out.add("A flag does not by itself mean there is an error.")
     out.table(
-        ["No.", "Flag", "Year", "Customer", "Bill", "Amount", "Response"],
+        ["No.", "Flag", "Year", "Customer", "Ledger", "Bill", "Amount", "Response"],
         [
             [
                 number,
                 f"{f['code']} {f['title']}",
                 words(f["period"]),
-                f["party_code"],
+                f"{f['party_code']} {f['party_name'] or '(not in customer list)'}",
+                f["ledger"] or "ledger not given",
                 f["bill_number"] or "-",
                 money(f["amount"]),
                 words(f["response"]["status"]) if f["response"] else "No response",
             ]
             for number, f in enumerate(items, 1)
         ],
-        [1, 6, 2, 3, 3, 3, 3],
-        [5],
+        [1, 5, 2, 4, 3, 2.5, 2.5, 2.5],
+        [6],
     )
     noted = [(number, f) for number, f in enumerate(items, 1) if f["response"]]
     if noted:

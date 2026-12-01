@@ -107,3 +107,8 @@ Reading Excel files will need one more library, chosen in Stage 4.
 If the Pass 2 connections are required, they must be done too. A required item that is blocked
 stays on the list; it is removed only with approval from whoever sets the requirements.
 Completion does not guarantee that the software has no errors.
+
+## Update, 1 December 2026
+
+The owner decided that no connection to another module is to be built (DEC-30). Any stage in
+this document for connecting to the Working Paper Binder or the Financial Spine is withdrawn.

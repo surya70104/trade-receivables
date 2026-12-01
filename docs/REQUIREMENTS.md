@@ -20,14 +20,14 @@ Source: the CORAA product page named in [SPECIFICATION.md](SPECIFICATION.md), in
 
 | ID | Requirement | Stage | Status | Blocked by |
 |---|---|---|---|---|
-| L-01 | Age one bill register two ways, operational and statutory, from the same data; neither view is derived from the other | 4 | open | Q-01 |
-| L-02 | Operational view for follow-up, with bands from 0-30 days out to over 3 years, based on bill date | 4 | open | P-01, P-02 |
-| L-03 | Statutory Schedule III Division II view, five ageing buckets, for the Notes to Accounts | 4 | open | Q-01, R-01 to R-11 |
-| L-04 | Both views tie to the same trade receivables closing balance | 4 | open | R-07, P-05, P-06 |
-| L-05 | Current year and prior year shown side by side | 4, 5 | approved | — |
-| L-06 | Party-wise summary by debtor, drilling down to bills, above and alongside the bucket totals | 4, 5 | approved | — |
-| L-07 | A bill with no date is never guessed into a bucket; it is listed as an exception with its ledger and party, for the auditor to follow up or judge | 4, 5 | open | P-05 |
-| L-08 | A party that cannot be classified against the Party Master is flagged separately, never silently netted into a bucket | 4, 5 | open | Q-06 |
+| L-01 | Age one bill register two ways, operational and statutory, from the same data; neither view is derived from the other | 4 | tested (provisional) | Q-01 |
+| L-02 | Operational view for follow-up, with bands from 0-30 days out to over 3 years, based on bill date | 4 | tested (provisional) | P-01, P-02 |
+| L-03 | Statutory Schedule III Division II view, five ageing buckets, for the Notes to Accounts | 4 | tested (provisional) | Q-01, R-01 to R-11 |
+| L-04 | Both views tie to the same trade receivables closing balance | 4 | tested (provisional) | R-07, P-05, P-06 |
+| L-05 | Current year and prior year shown side by side | 4, 5 | tested (provisional) | — |
+| L-06 | Party-wise summary by debtor, drilling down to bills, above and alongside the bucket totals | 4, 5 | tested (provisional) | — |
+| L-07 | A bill with no date is never guessed into a bucket; it is listed as an exception with its ledger and party, for the auditor to follow up or judge | 4, 5 | tested (provisional) | P-05 |
+| L-08 | A party that cannot be classified against the Party Master is flagged separately, never silently netted into a bucket | 4, 5 | tested (provisional) | Q-06 |
 | L-09 | Exceptions are carried into the paper's own Exceptions section, separate from the register | 7 | tested (provisional) | — |
 | L-10 | SA 505 confirmation status is tracked against the same party list as the ageing | 6 | tested (provisional) | R-12 to R-20, P-09 |
 | L-11 | The paper cites SA 505 for external confirmation and the Schedule III ageing requirement | 7 | tested (provisional) | Q-13 |

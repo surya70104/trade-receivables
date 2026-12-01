@@ -67,7 +67,7 @@ describe("exceptions screen", () => {
     expect(screen.getByText("Provisional: not confirmed by a CA.")).toBeInTheDocument();
     expect(inside.getByRole("heading")).toHaveTextContent("E03 Credit balance: 007, bill CR-001");
     expect(inside.getByText("No response")).toBeInTheDocument();
-    expect(inside.getByText(/-₹1,500.00/)).toBeInTheDocument();
+    expect(inside.getByText(/-₹1,500.00/)).toHaveTextContent("ledger not given");
     expect(inside.getByRole("link", { name: /see this customer's bills/ })).toHaveAttribute(
       "href",
       `#/engagements/${ID}/bills?customer=007`,

@@ -407,3 +407,34 @@ account's right to change engagements, years, customers, uploads and bills (it k
 right on the engagement's creation time, which row locking needs); unfinished items also
 printed on page 1 of the PDF. Review points that need professional judgment were listed, not
 changed.
+
+## DEC-30: Pass 1 checked against the link again; connections dropped (1 Dec 2026)
+
+**Owner:** change only this module's folder and work from the link. "We shouldn't create any
+connection between them." So the stages 9 and 10 in the earlier plan (Working Paper Binder
+and Financial Spine) are not to be built. Then: "1st complete pass1".
+
+The link's page text was read again and compared with the code. Gaps found in work already
+reported as built, and fixed:
+
+| Requirement | Gap | Fix |
+|---|---|---|
+| L-05 | The ageing screens and PDF showed one year at a time | Both years side by side |
+| L-06 | The paper had only the ten largest customers, after the ageing | Every customer, both years, above the ageing totals (the largest ten are still listed for concentration) |
+| L-07 | Exceptions did not show the ledger | Ledger and customer on the screen and in the PDF |
+| L-11 | Standards were cited mainly in section 2 | Also cited in sections 5 and 6 |
+| L-12 | Tests the module runs had no procedure card | One automatic card for each, stating what ran and its result, with no conclusion |
+
+Builder choices: how "side by side" is laid out (for Schedule III, a comparison of each
+table's age totals; the detailed rows stay one year at a time), and the six automatic cards.
+Paper layout number 2; copies signed earlier still print. A signed paper shows as changed
+after this update, because the paper now holds more.
+
+**Found and not changed:**
+
+- The link calls both ageing views "bill-date ageing". The Schedule III view here ages from
+  the due date, following the ICAI guidance note (question Q-01). The link sender or a CA
+  must confirm.
+- The link's "How it works" heading says "Every trace logged". Earlier book balances and
+  settings are overwritten without a history.
+- The AR Ageing sharing (L-17) and two review lenses (L-16) remain open.

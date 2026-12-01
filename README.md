@@ -7,7 +7,7 @@ exceptions, SA 505 confirmations and a signed working paper.
 test with 20,000 made-up bills, fixes from an independent code review, a user guide and a
 review through the four named lenses ([docs/RELEASE-REVIEW.md](docs/RELEASE-REVIEW.md)). **It is
 not released for real use:** no CA has confirmed the rules or wording, two review lenses are
-unnamed, and there is no sign-in. The connections (stages 9 and 10) are not built. Database
+unnamed, and there is no sign-in. No connection to another module is to be built. Database
 update 0007 tightens the app account's rights.
 
 **Use only made-up or fully anonymised data: there is no sign-in, and signatures are typed

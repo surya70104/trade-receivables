@@ -89,7 +89,29 @@ describe("operational ageing screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Previous year" }));
 
     expect(await screen.findByText(/to 31 Mar 2025/)).toBeInTheDocument();
-    expect(screen.queryByText("₹1,74,450.85")).not.toBeInTheDocument();
+    const byCustomer = screen.getByRole("table", { name: "Each customer by age" });
+    expect(byCustomer).not.toHaveTextContent("₹1,74,450.85");
+    expect(byCustomer).toHaveTextContent("₹99,000.00");
+  });
+
+  it("shows both years side by side in the ageing totals", async () => {
+    open();
+    await screen.findByRole("heading", { name: "Customer totals" });
+
+    const totals = within(screen.getByRole("table", { name: "Ageing totals, all customers" }));
+
+    expect(
+      totals.getAllByRole("columnheader").map((h) => h.textContent),
+    ).toEqual([
+      "Age from bill date",
+      "Current year: bills",
+      "Current year: amount",
+      "Previous year: bills",
+      "Previous year: amount",
+    ]);
+    const row = totals.getByRole("row", { name: /0-30 days/ });
+    expect(row).toHaveTextContent("₹1,74,450.85");
+    expect(row).toHaveTextContent("₹99,000.00");
   });
 
   it("saves new ranges, keeps the book difference and reloads the figures", async () => {

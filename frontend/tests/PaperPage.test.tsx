@@ -43,7 +43,11 @@ const content = (changes: Record<string, unknown> = {}) => ({
   objective: { objective: "To record the work.", standards: ["SA 505"], note: "Not confirmed." },
   tie_out: { years: [{ kind: "current", checks: [{ result: "passed" }, { result: "failed" }] }] },
   procedures: [],
+  automatic_procedures: [
+    { title: "Exception checks", performed: "Each bill was tested.", results: ["1 flag."] },
+  ],
   ageing: {
+    citation: "Schedule III Division II.",
     statutory: {
       years: [
         {
@@ -118,6 +122,10 @@ describe("working paper screen", () => {
     );
     expect(screen.getByText(/does not prove who signed/)).toBeInTheDocument();
     expect(screen.getByText("Checks passed: 1 · failed: 1 · not checked: 0")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Tests run by the module" })).toHaveTextContent(
+      "Exception checks. Each bill was tested. 1 flag.",
+    );
+    expect(screen.getByText("Schedule III Division II.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Download draft PDF/ })).toHaveAttribute(
       "href",
       `/api/engagements/${ID}/paper/pdf?version=current`,

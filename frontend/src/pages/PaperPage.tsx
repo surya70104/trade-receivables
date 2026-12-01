@@ -444,12 +444,22 @@ function Document({ id, first }: { id: string; first: Paper }) {
         <Link to={{ name: "checks", id }}>Open total checks</Link>
       </Section>
       <Section number={4} title={title(3)}>
+        <h3 className="text-sm font-medium">Tests run by the module</h3>
+        <ul aria-label="Tests run by the module" className="space-y-1 text-sm">
+          {content.automatic_procedures.map((card) => (
+            <li key={card.title}>
+              <span className="font-medium">{card.title}.</span> {card.performed}{" "}
+              {card.results.join(" ")}
+            </li>
+          ))}
+        </ul>
         <p className="text-sm">
-          Procedure cards: {content.procedures.filter((c) => !c.current.withdrawn).length}
+          Procedure cards recorded by the auditor: {content.procedures.filter((c) => !c.current.withdrawn).length}
         </p>
         <Link to={{ name: "procedures", id }}>Open procedure cards</Link>
       </Section>
       <Section number={5} title={title(4)}>
+        <p className="text-sm text-slate-600">{content.ageing.citation}</p>
         <ul className="text-sm">
           {content.ageing.statutory.years.map((y) => (
             <li key={y.kind}>

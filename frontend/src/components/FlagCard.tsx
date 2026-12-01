@@ -107,7 +107,8 @@ export function FlagCard({ engagementId, flag }: { engagementId: string; flag: F
       </div>
       <p>{flag.message}</p>
       <p className="text-sm text-slate-600">
-        {YEAR_NAME[flag.period]} · {flag.party_name ?? "name not in customer list"} · bill date{" "}
+        {YEAR_NAME[flag.period]} · {flag.party_name ?? "name not in customer list"} · ledger{" "}
+        {flag.ledger ?? "not given"} · bill date{" "}
         {flag.bill_date ? formatDate(flag.bill_date) : "blank"} · {formatMoney(flag.amount)} ·{" "}
         <a
           className="underline"

@@ -74,7 +74,9 @@ export interface PaperContent {
   objective: { objective: string; standards: string[]; note: string };
   tie_out: { years: { kind: Year; checks: { result: string }[] }[] };
   procedures: Procedure[];
+  automatic_procedures: { title: string; performed: string; results: string[] }[];
   ageing: {
+    citation: string;
     statutory: {
       years: {
         kind: Year;

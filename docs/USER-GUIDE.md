@@ -40,7 +40,7 @@ accepts **one successful upload**; replacing it is not supported. One file can h
 |---|---|
 | View bills | Every saved bill |
 | Customer summary | Totals and share for each customer |
-| Operational ageing | Age counted from the bill date, for follow-up |
+| Operational ageing | Age counted from the bill date, for follow-up; the totals show both years side by side |
 | Schedule III ageing | Age for the year-end disclosure, from the due date, or the transaction date if you said no due date was agreed |
 | Exceptions | Items to look into. A flag is not by itself an error |
 | Total checks | Whether totals agree: Passed, Failed or Not checked |
@@ -111,5 +111,5 @@ and 100 signature records. 200 MB of evidence per engagement. With very large fi
 - Calculate a loss allowance, or decide a provision, write-off or tax matter.
 - Send confirmation requests, or record "reply only if you disagree" requests.
 - Check who is using it. Anyone using this computer can read and add records.
-- Connect to Workbench, the Working Paper Binder or the Financial Spine.
+- Connect to any other module or application.
 - Print Indian scripts such as Devanagari correctly in the PDF.

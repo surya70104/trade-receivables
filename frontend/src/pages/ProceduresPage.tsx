@@ -371,8 +371,8 @@ export function ProceduresPage({ id }: { id: string }) {
       <ProvisionalBanner what="The card layout is a test choice." />
       <p className="text-sm text-slate-600">
         One card for each audit test you ran. Saved versions cannot be edited or deleted; a change
-        adds a new version. Names are typed and not checked. The module's own total checks appear in
-        the working paper without a card.
+        adds a new version. Names are typed and not checked. The tests the module runs itself get their
+        own cards in section 4 of the working paper.
       </p>
       {message && <Success>{message}</Success>}
       {loaded.error !== null && <LoadFailed error={loaded.error} onRetry={loaded.retry} />}

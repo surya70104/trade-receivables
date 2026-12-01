@@ -119,6 +119,25 @@ describe("Schedule III screen", () => {
     expect(server.sent(AGEING)).toHaveLength(1);
   });
 
+  it("shows each table's ages for both years side by side", async () => {
+    open();
+
+    const both = await screen.findByRole("table", {
+      name: "Current trade receivables, both years",
+    });
+
+    expect(within(both).getAllByRole("columnheader").map((h) => h.textContent)).toEqual([
+      "Age",
+      "Current year",
+      "Previous year",
+    ]);
+    const row = within(both).getByRole("row", { name: /Not due/ });
+    expect(within(row).getAllByRole("cell").map((c) => c.textContent)).toEqual([
+      "₹1,75,950.85",
+      "₹1,75,950.85",
+    ]);
+  });
+
   it("says when there is no previous year", async () => {
     open(
       { [AGEING]: () => answer({ ...ageing(), years: [year("current", true)] }) },

@@ -1,6 +1,12 @@
 // The provisional Schedule III Division II ageing tables. Every figure comes from the backend.
-import { type AgeColumn, type Cell, type StatutoryTable, getEngagement } from "../api";
-import { getStatutoryAgeing } from "../api";
+import {
+  type AgeColumn,
+  type Cell,
+  type StatutoryAgeing,
+  type StatutoryTable,
+  getEngagement,
+  getStatutoryAgeing,
+} from "../api";
 import { LoadFailed, NUMBER, TD, TH, YearButtons, amountText } from "../components/AgeingParts";
 import { EngagementHeading } from "../components/EngagementHeading";
 import { CARD, Loading } from "../components/Messages";
@@ -120,6 +126,56 @@ function Breakdown({
   );
 }
 
+/** Each table's age totals for both years. The figures are the backend's, unchanged. */
+function SideBySide({ ageing }: { ageing: StatutoryAgeing }) {
+  const { years, columns } = ageing;
+  const tables = years[0]?.tables ?? [];
+  return (
+    <section aria-labelledby="side-by-side" className="space-y-2">
+      <h2 id="side-by-side" className="text-lg font-medium">
+        Both years side by side
+      </h2>
+      <div className="grid gap-4 lg:grid-cols-3">
+        {tables.map((table, index) => (
+          <div key={table.key} className={`${CARD} overflow-x-auto`}>
+            <table aria-label={`${table.label}, both years`} className="w-full text-left text-sm">
+              <caption className="pb-1 text-left font-medium">{table.label}</caption>
+              <thead>
+                <tr className="border-b border-slate-300">
+                  <th className="py-1 pr-2">Age</th>
+                  {years.map((y) => (
+                    <th key={y.kind} className="py-1 pl-2 text-right">
+                      {YEAR_NAME[y.kind]}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {[...columns, { key: "total", label: "Total" }].map((column) => (
+                  <tr key={column.key} className="border-b border-slate-200">
+                    <th scope="row" className="py-1 pr-2 font-normal">
+                      {column.label}
+                    </th>
+                    {years.map((y) => (
+                      <td key={y.kind} className="py-1 pl-2 text-right whitespace-nowrap tabular-nums">
+                        {amountText(
+                          column.key === "total"
+                            ? y.tables[index]?.total
+                            : y.tables[index]?.column_totals[column.key],
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function StatutoryAgeingPage({ view }: { view: View }) {
   const engagement = useLoad(view.id, () => getEngagement(view.id));
   const ageing = useLoad(view.id, () => getStatutoryAgeing(view.id));
@@ -149,6 +205,11 @@ export function StatutoryAgeingPage({ view }: { view: View }) {
       {!hasYear && <p>This engagement has no previous year.</p>}
       {ageing.error !== null && <LoadFailed error={ageing.error} onRetry={ageing.retry} />}
       {!ageing.data && ageing.error === null && <Loading what="the ageing" />}
+      {ageing.data &&
+        ageing.data.years.length > 1 &&
+        ageing.data.years.some(
+          (y) => y.total_in_tables.bills + y.credit_balances_outside_tables.bills > 0,
+        ) && <SideBySide ageing={ageing.data} />}
       {ageing.data && year && !hasBills && <p>No bills are saved for this year.</p>}
       {ageing.data && year && hasBills && (
         <>

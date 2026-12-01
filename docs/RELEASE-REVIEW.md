@@ -11,8 +11,8 @@ an engagement partner, a reviewer or NFRA, and no outside security specialist ha
 
 | Test | Result |
 |---|---|
-| Backend automated tests | 448 passed |
-| Screen automated tests | 128 passed |
+| Backend automated tests | 453 passed (448 before the checks in section 6) |
+| Screen automated tests | 130 passed (128 before the checks in section 6) |
 | Code style, types and screen build | Passed |
 | Known-vulnerability check, screen libraries (`npm audit`) | None reported |
 | Known-vulnerability check, Python libraries (`pip-audit`) | None reported |
@@ -129,11 +129,23 @@ Questions an inspector might ask that the paper cannot fully answer:
    client's totals to it is undecided.
 5. No test with real-world files, including one saved by Microsoft Excel.
 6. No backup, retention, encryption or deployment design.
+7. The link says "bill-date ageing" for both views; the Schedule III view ages from the due
+   date. Unconfirmed (question Q-01).
 
 ## 5. Not built
 
 - Loss allowance (recorded as excluded).
 - The shared-data link with an AR Ageing paper (requirement L-17, question Q-10).
 - Replacing an upload; sending confirmation requests; negative confirmations.
-- Connections to the Working Paper Binder and the Financial Spine (stages 9 and 10; whether
-  they are needed for completion is question Q-14).
+- A history of earlier book balances and settings (the link's heading "Every trace
+  logged").
+- Connections to other modules: the owner decided none are to be built (DEC-30). They were
+  stages of the earlier plan; the link's text names no Binder or Financial Spine.
+
+## 6. Second check against the link (same day)
+
+The link's page text was compared with the code again. Five requirements already reported as
+built did not fully match it (current and prior year side by side; party summary with the
+ageing totals; ledger on exceptions; procedure cards for the module's own tests; citations).
+They are fixed and have tests; see decision DEC-30. The stress test and the earlier PDF page
+count were measured before these additions.
