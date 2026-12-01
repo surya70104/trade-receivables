@@ -76,6 +76,8 @@ export interface PaperContent {
     reference: string;
     periods: { kind: Year; reporting_date: string; book_balance: string | null }[];
   };
+  accounting_framework: PaperText | null;
+  report_date: PaperText | null;
   scope: PaperText | null;
   objective: { objective: string; standards: string[]; note: string };
   tie_out: { years: { kind: Year; checks: { result: string }[] }[] };
@@ -192,7 +194,7 @@ async function post(id: string, path: string, data: unknown): Promise<Paper> {
 
 export const savePaperText = (
   id: string,
-  kind: "scope" | "conclusion",
+  kind: "scope" | "conclusion" | "accounting_framework" | "report_date",
   body: string,
   savedBy: string,
 ) => post(id, "texts", { kind, body, saved_by: savedBy });

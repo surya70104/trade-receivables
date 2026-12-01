@@ -39,6 +39,8 @@ const content = (changes: Record<string, unknown> = {}) => ({
     reference: "DEMO-1",
     periods: [{ kind: "current", reporting_date: "2026-03-31", book_balance: "1000.00" }],
   },
+  accounting_framework: null,
+  report_date: null,
   scope: null,
   objective: { objective: "To record the work.", standards: ["SA 505"], note: "Not confirmed." },
   tie_out: { years: [{ kind: "current", checks: [{ result: "passed" }, { result: "failed" }] }] },
@@ -293,5 +295,55 @@ describe("working paper screen", () => {
     fireEvent.click(screen.getByRole("link", { name: "Working paper" }));
 
     expect(await ready()).toBeInTheDocument();
+  });
+});
+
+describe("section 1 details", () => {
+  it("saves the framework and report date as typed, with a name", async () => {
+    const server = open({
+      [TEXTS]: () =>
+        answer(paper({ content: content({ report_date: text("2026-06-30") }) }), 201),
+    });
+    await ready();
+    expect(screen.getByLabelText("Accounting framework")).toHaveValue("");
+    type("Report date", "2026-06-30");
+    type("Your name, to save the report date", "Asha");
+
+    click("Save report date");
+
+    expect(await screen.findByText("Report date saved.")).toBeInTheDocument();
+    expect(JSON.parse(String(server.sent(TEXTS)[0]?.init?.body))).toEqual({
+      kind: "report_date",
+      body: "2026-06-30",
+      saved_by: "Asha",
+    });
+  });
+
+  it("shows preparer, reviewer and pending matters", async () => {
+    open({
+      [PAPER]: () =>
+        answer(
+          paper({
+            state: "approved",
+            signatures: [signature("approved", 2, "Ravi"), signature("prepared", 1, "Asha")],
+          }),
+        ),
+    });
+
+    expect(await screen.findByText(/Preparer: Asha \(identity not checked\)/)).toHaveTextContent(
+      "Reviewer: Ravi (identity not checked): approved",
+    );
+    expect(screen.getByRole("list", { name: "Pending matters" })).toHaveTextContent(
+      "Total checks that failed: 1",
+    );
+  });
+
+  it("will not sign while a typed detail is unsaved", async () => {
+    open();
+    await ready();
+
+    type("Accounting framework", "Typed only");
+
+    expect(signForm().getByRole("button", { name: "Sign as preparer" })).toBeDisabled();
   });
 });

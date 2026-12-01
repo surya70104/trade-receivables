@@ -7,7 +7,15 @@ import { LoadFailed } from "../components/AgeingParts";
 import { EngagementHeading } from "../components/EngagementHeading";
 import { TextField, Tick } from "../components/Fields";
 import { formatTime } from "../components/FlagCard";
-import { BUTTON, BUTTON_PLAIN, CARD, ErrorMessage, Loading, Success } from "../components/Messages";
+import {
+  BUTTON,
+  BUTTON_PLAIN,
+  CARD,
+  ErrorMessage,
+  INPUT,
+  Loading,
+  Success,
+} from "../components/Messages";
 import { ProvisionalBanner } from "../components/ProvisionalBanner";
 import { YEAR_NAME, formatDate, formatMoney } from "../format";
 import {
@@ -122,6 +130,68 @@ function TextEditor({
       <button type="submit" className={BUTTON_PLAIN} disabled={action.busy}>
         {action.busy ? "Saving…" : `Save ${label.toLowerCase()}`}
       </button>
+      <ErrorMessage error={action.error} />
+    </form>
+  );
+}
+
+/** One typed detail of section 1: the accounting framework or the report date. */
+function DetailEditor({
+  engagementId,
+  kind,
+  label,
+  saved,
+  text,
+  onText,
+  onUpdate,
+}: {
+  engagementId: string;
+  kind: "accounting_framework" | "report_date";
+  label: string;
+  saved: PaperText | null;
+  text: string;
+  onText: (text: string) => void;
+  onUpdate: Update;
+}) {
+  const [name, setName] = useState("");
+  const action = useAction();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void action.run(async () => {
+      if (!text.trim() || !name.trim()) {
+        throw new ApiError(`Give the ${label.toLowerCase()} and type your name.`, null);
+      }
+      const paper = await savePaperText(engagementId, kind, text.trim(), name.trim());
+      onText(paper.content[kind]?.body ?? "");
+      onUpdate(paper, `${label} saved.`);
+    });
+  };
+  return (
+    <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+      <div>
+        <label htmlFor={`${kind}-text`} className="block text-sm">
+          {label}
+        </label>
+        <input
+          id={`${kind}-text`}
+          type={kind === "report_date" ? "date" : "text"}
+          maxLength={200}
+          className={INPUT}
+          value={text}
+          onChange={(e) => onText(e.target.value)}
+        />
+      </div>
+      <TextField
+        id={`${kind}-name`}
+        label={`Your name, to save the ${label.toLowerCase()}`}
+        max={100}
+        value={name}
+        onChange={setName}
+      />
+      <button type="submit" className={BUTTON_PLAIN} disabled={action.busy}>
+        {action.busy ? "Saving…" : `Save ${label.toLowerCase()}`}
+      </button>
+      {saved && <p className="text-xs text-slate-500">Saved by {saved.saved_by} (identity not checked)</p>}
       <ErrorMessage error={action.error} />
     </form>
   );
@@ -369,6 +439,8 @@ function Link({ to, children }: { to: Exclude<Route, { name: "not-found" }>; chi
 
 function Document({ id, first }: { id: string; first: Paper }) {
   const [paper, setPaper] = useState(first);
+  const [framework, setFramework] = useState(first.content.accounting_framework?.body ?? "");
+  const [reportDate, setReportDate] = useState(first.content.report_date?.body ?? "");
   const [scope, setScope] = useState(first.content.scope?.body ?? "");
   const [conclusion, setConclusion] = useState(first.content.conclusion?.body ?? "");
   const [message, setMessage] = useState("");
@@ -379,7 +451,13 @@ function Document({ id, first }: { id: string; first: Paper }) {
 
   const { content, signatures } = paper;
   const unsaved =
-    scope !== (content.scope?.body ?? "") || conclusion !== (content.conclusion?.body ?? "");
+    framework !== (content.accounting_framework?.body ?? "") ||
+    reportDate !== (content.report_date?.body ?? "") ||
+    scope !== (content.scope?.body ?? "") ||
+    conclusion !== (content.conclusion?.body ?? "");
+  // Signatures come newest first. The latest signed copy and any review of it.
+  const prepared = signatures.find((s) => s.action === "prepared") ?? null;
+  const reviewed = signatures.find((s) => prepared && s.prepared_id === prepared.id) ?? null;
   const results = content.tie_out.years.flatMap((y) => y.checks.map((c) => c.result));
   const count = (result: string) => results.filter((r) => r === result).length;
   const answered = content.exceptions.items.filter((f) => f.response).length;
@@ -417,6 +495,45 @@ function Document({ id, first }: { id: string; first: Paper }) {
             .join(". ")}
           .
         </p>
+        <DetailEditor
+          engagementId={id}
+          kind="accounting_framework"
+          label="Accounting framework"
+          saved={content.accounting_framework}
+          text={framework}
+          onText={setFramework}
+          onUpdate={update}
+        />
+        <DetailEditor
+          engagementId={id}
+          kind="report_date"
+          label="Report date"
+          saved={content.report_date}
+          text={reportDate}
+          onText={setReportDate}
+          onUpdate={update}
+        />
+        <p className="text-sm">
+          Preparer: {prepared ? `${prepared.name} (identity not checked)` : "not signed"} ·
+          Reviewer:{" "}
+          {reviewed
+            ? `${reviewed.name} (identity not checked): ${
+                reviewed.action === "approved" ? "approved" : "returned, not approved"
+              }`
+            : "not reviewed"}
+        </p>
+        <div>
+          <h3 className="text-sm font-medium">Pending matters</h3>
+          {content.open_items.length === 0 ? (
+            <p className="text-sm">None found by the module.</p>
+          ) : (
+            <ul aria-label="Pending matters" className="list-disc pl-5 text-sm">
+              {content.open_items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
+        </div>
         <TextEditor
           engagementId={id}
           kind="scope"

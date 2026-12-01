@@ -227,7 +227,20 @@ class _Writer:
         self.gap()
 
 
-def _header(out: _Writer, content: dict[str, Any]) -> None:
+def _who(signatures: Sequence[SignatureOut]) -> tuple[str, str]:
+    """(preparer, reviewer) from the signature records, oldest first. They are printed beside
+    the saved copy: the reviewer signs after it is saved."""
+    preparer, reviewer = "Not signed", "Not reviewed"
+    for signature in signatures:
+        if signature.action == "prepared":
+            preparer = f"{signature.name} ({NAME_NOTE})"
+        else:
+            result = "approved" if signature.action == "approved" else "returned, not approved"
+            reviewer = f"{signature.name} ({NAME_NOTE}): {result}"
+    return preparer, reviewer
+
+
+def _header(out: _Writer, content: dict[str, Any], signatures: Sequence[SignatureOut]) -> None:
     header = content["header"]
     out.add(f"Client: {header['client_name']}")
     out.add(f"Engagement reference: {header['reference']}")
@@ -240,9 +253,22 @@ def _header(out: _Writer, content: dict[str, Any]) -> None:
         [2, 2, 3],
         [2],
     )
+    # .get: a copy signed before these existed has neither.
+    framework = content.get("accounting_framework")
+    reported = content.get("report_date")
+    out.add(f"Accounting framework: {framework['body'] if framework else 'not recorded'}")
+    out.add(f"Report date: {day(reported['body']) if reported else 'not recorded'}")
+    preparer, reviewer = _who(signatures)
+    out.add(f"Preparer: {preparer}")
+    out.add(f"Reviewer: {reviewer}")
     out.add("Scope", "sub")
     scope = content["scope"]
     out.add(scope["body"] if scope else "No scope has been written.")
+    out.add("Pending matters", "sub")
+    for item in content["open_items"]:
+        out.add(f"- {item}")
+    if not content["open_items"]:
+        out.add("None found by the module. This does not show that the work is complete.")
 
 
 def _objective(out: _Writer, content: dict[str, Any]) -> None:
@@ -666,7 +692,7 @@ def build_pdf(
         out.add("None found by the module. This does not show that the work is complete.")
 
     writers: tuple[Callable[[], None], ...] = (
-        lambda: _header(out, content),
+        lambda: _header(out, content, signatures),
         lambda: _objective(out, content),
         lambda: _tie_out(out, content),
         lambda: _procedures(out, content),

@@ -48,7 +48,7 @@ from oak_receivables.services.statutory_report import statutory_ageing
 # More rows than the upload limit allows, so every row is included.
 EVERY_ROW = 1_000_000
 TOP_CUSTOMERS = 10
-FORMAT = 2
+FORMAT = 3
 
 PROVISIONAL_NOTE = (
     "PROVISIONAL TEST VERSION. The rules and wording are not confirmed by a CA. Not for a real "
@@ -166,6 +166,10 @@ def _open_items(content: dict[str, Any]) -> list[str]:
         items.append("Schedule III information is missing or conflicting")
     if content["scope"] is None:
         items.append("No scope has been written")
+    if content["accounting_framework"] is None:
+        items.append("No accounting framework is recorded")
+    if content["report_date"] is None:
+        items.append("No report date is recorded")
     return items
 
 
@@ -199,6 +203,11 @@ def build_content(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
         "provisional": PROVISIONAL_NOTE,
         "sections": list(SECTIONS),
         "header": header,
+        # Typed for section 1. Neither is assumed or worked out by the module.
+        "accounting_framework": _text_out(
+            latest_text(session, engagement_id, "accounting_framework")
+        ),
+        "report_date": _text_out(latest_text(session, engagement_id, "report_date")),
         "scope": _text_out(latest_text(session, engagement_id, "scope")),
         "objective": {"objective": OBJECTIVE, "standards": STANDARDS, "note": STANDARDS_NOTE},
         "tie_out": checks,

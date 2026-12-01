@@ -15,6 +15,8 @@ from pydantic import (
     model_validator,
 )
 
+from oak_receivables.services.values import FIRST_YEAR, LAST_YEAR
+
 NAME_NOTE = "Name typed, identity not checked"
 
 
@@ -42,7 +44,8 @@ OptionalShort = _words(2000, 0)
 Body = _words(20000)
 
 Outcome = Literal["no_exception", "exception", "not_completed"]
-TextKind = Literal["scope", "conclusion"]
+TextKind = Literal["scope", "conclusion", "accounting_framework", "report_date"]
+MAX_FRAMEWORK_CHARACTERS = 200
 
 
 class _Input(BaseModel):
@@ -107,6 +110,19 @@ class TextSave(_Input):
     kind: TextKind
     body: Body  # type: ignore[valid-type]
     saved_by: PersonName  # type: ignore[valid-type]
+
+    @model_validator(mode="after")
+    def _fits_its_kind(self) -> TextSave:
+        if self.kind == "accounting_framework" and len(self.body) > MAX_FRAMEWORK_CHARACTERS:
+            raise ValueError(f"use up to {MAX_FRAMEWORK_CHARACTERS} characters")
+        if self.kind == "report_date":
+            try:
+                given = date.fromisoformat(self.body)
+            except ValueError:
+                raise ValueError("give the report date as YYYY-MM-DD") from None
+            if not FIRST_YEAR <= given.year <= LAST_YEAR or self.body != given.isoformat():
+                raise ValueError("give the report date as YYYY-MM-DD, from 1900 to 2100")
+        return self
 
 
 class AiDraftRequest(_Input):

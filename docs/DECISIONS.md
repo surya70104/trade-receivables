@@ -487,3 +487,10 @@ finished work, but not as agreement or a confirmed balance. "Returned undelivere
 step and counts as a non-response needing other procedures (6(d), 12); applying this to a
 negative request too is a reading of 6(d). Paragraph 13 is not asked for negative requests.
 Requests saved earlier read as positive, the only type that existed.
+
+**A5.** The accounting framework (up to 200 characters) and the report date are typed, with a
+name, and saved as versions. Neither is preset or worked out; the report date is not assumed
+to be a signing date. Section 1 also shows the preparer, the reviewer and the pending
+matters. Preparer and reviewer are printed from the signature records beside the saved copy,
+because the reviewer signs after the copy is saved. A missing framework or report date is a
+pending matter.
