@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from oak_receivables.models import EngagementSetting
 from oak_receivables.services.engagements import get_engagement
+from oak_receivables.services.history import STANDARD, record_settings
 from oak_receivables.services.operational import DEFAULT_DAY_LIMITS
 
 DEFAULT_TOLERANCE = Decimal("0.00")
@@ -43,10 +44,13 @@ def save_settings(
     """Replaces both settings. None puts a setting back to its default."""
     get_engagement(session, engagement_id, lock=True)
     row = session.get(EngagementSetting, engagement_id)
+    previous = STANDARD if row is None else (row.operational_day_limits, row.book_tolerance)
+    new_limits = list(day_limits) if day_limits else None
+    record_settings(session, engagement_id, previous, (new_limits, tolerance))
     if row is None:
         row = EngagementSetting(engagement_id=engagement_id)
         session.add(row)
-    row.operational_day_limits = list(day_limits) if day_limits else None
+    row.operational_day_limits = new_limits
     row.book_tolerance = tolerance
     session.flush()
     return read_settings(session, engagement_id)

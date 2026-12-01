@@ -262,6 +262,12 @@ def _header(out: _Writer, content: dict[str, Any], signatures: Sequence[Signatur
     preparer, reviewer = _who(signatures)
     out.add(f"Preparer: {preparer}")
     out.add(f"Reviewer: {reviewer}")
+    # Before the longer text, so a reader learns on page 1 what is unfinished.
+    out.add("Pending matters", "sub")
+    for item in content["open_items"]:
+        out.add(f"- {item}")
+    if not content["open_items"]:
+        out.add("None found by the module. This does not show that the work is complete.")
     if content.get("ageing_method"):
         out.add("How Schedule III ages are counted", "sub")
         for line in content["ageing_method"]:
@@ -269,11 +275,6 @@ def _header(out: _Writer, content: dict[str, Any], signatures: Sequence[Signatur
     out.add("Scope", "sub")
     scope = content["scope"]
     out.add(scope["body"] if scope else "No scope has been written.")
-    out.add("Pending matters", "sub")
-    for item in content["open_items"]:
-        out.add(f"- {item}")
-    if not content["open_items"]:
-        out.add("None found by the module. This does not show that the work is complete.")
 
 
 def _objective(out: _Writer, content: dict[str, Any]) -> None:
@@ -695,12 +696,6 @@ def build_pdf(
         out.add("Items that block signing", "sub")
         for item in stopped:
             out.add(f"- {item}")
-    # A reader should not have to reach the last page to learn what is unfinished.
-    out.add("Unfinished items", "sub")
-    for item in content["open_items"]:
-        out.add(f"- {item}")
-    if not content["open_items"]:
-        out.add("None found by the module. This does not show that the work is complete.")
 
     writers: tuple[Callable[[], None], ...] = (
         lambda: _header(out, content, signatures),

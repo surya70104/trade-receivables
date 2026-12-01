@@ -19,6 +19,7 @@ from oak_receivables.schemas.engagements import (
     PeriodKind,
     PeriodOut,
 )
+from oak_receivables.services.history import record_balance
 
 
 def get_engagement(
@@ -110,6 +111,7 @@ def set_book_balance(
     balance = session.scalars(
         select(BookBalance).where(BookBalance.period_id == period.id)
     ).one_or_none()
+    record_balance(session, period.id, None if balance is None else balance.amount, amount)
     if balance is None:
         session.add(BookBalance(period_id=period.id, amount=amount))
     else:

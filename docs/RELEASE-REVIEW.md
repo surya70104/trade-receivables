@@ -167,3 +167,6 @@ sharing; two review lenses; a history of earlier book balances and settings.
 
 **Later:** the two sign-off gaps are closed and section 1 states the ageing rules (DEC-33).
 There is still no step for recording the effect on the audit opinion under SA 705.
+
+**Later:** the history of balances and settings is built (DEC-36, migration 0012), and the PDF
+no longer prints pending matters twice at the start.

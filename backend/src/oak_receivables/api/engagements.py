@@ -18,8 +18,10 @@ from oak_receivables.schemas.engagements import (
     PeriodKind,
     UploadOut,
 )
+from oak_receivables.schemas.history import HistoryOut
 from oak_receivables.schemas.party_summary import PartySummary
 from oak_receivables.services import engagements as service
+from oak_receivables.services.history import read_history
 from oak_receivables.services.party_summary import party_summary
 from oak_receivables.services.template import build_template
 from oak_receivables.services.uploads import save_upload
@@ -54,6 +56,12 @@ def list_engagements(session: SessionDep) -> list[EngagementOut]:
 @router.get("/engagements/{engagement_id}")
 def get_engagement(engagement_id: uuid.UUID, session: SessionDep) -> EngagementOut:
     return service.describe(session, service.get_engagement(session, engagement_id))
+
+
+@router.get("/engagements/{engagement_id}/history")
+def get_history(engagement_id: uuid.UUID, session: SessionDep) -> HistoryOut:
+    service.get_engagement(session, engagement_id)
+    return read_history(session, engagement_id)
 
 
 @router.put("/engagements/{engagement_id}/periods/{kind}/book-balance")

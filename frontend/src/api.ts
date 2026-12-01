@@ -143,6 +143,20 @@ export async function setBookBalance(
   return (await request(path, json("PUT", { amount }))) as Engagement;
 }
 
+export interface ChangeHistory {
+  // Newest first. A missing time means the value was saved before history began.
+  book_balances: { period: PeriodKind; amount: string; recorded_at: string | null }[];
+  settings: {
+    operational_day_limits: number[] | null;
+    book_tolerance: string | null;
+    recorded_at: string | null;
+  }[];
+}
+
+export async function getChangeHistory(id: string): Promise<ChangeHistory> {
+  return (await request(`${engagementPath(id)}/history`)) as ChangeHistory;
+}
+
 export const TEMPLATE_URL = "/api/upload-template";
 
 export async function uploadFile(id: string, file: File): Promise<UploadResult> {

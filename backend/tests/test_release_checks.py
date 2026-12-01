@@ -179,15 +179,17 @@ def test_the_app_account_cannot_change_saved_source_records(
     assert getattr(caught.value.orig, "sqlstate", None) == "42501"
 
 
-def test_unfinished_items_are_on_the_first_page_of_the_pdf(client: TestClient) -> None:  # noqa: F811
+def test_pending_matters_are_listed_once_on_the_first_page_of_the_pdf(client: TestClient) -> None:  # noqa: F811
     engagement = engagement_with_bills(client)
 
     data = client.get(url(engagement, "paper/pdf")).content
 
     with open_pdf(io.BytesIO(data)) as document:
         first = document.pages[0].extract_text() or ""
-    assert "Unfinished items" in first
-    assert "No scope has been written" in first
+    assert "Pending matters" in first
+    assert "- No scope has been written" in first
+    # The same list is not printed a second time above section 1.
+    assert first.count("- No report date is recorded") == 1
 
 
 def test_reading_the_paper_holds_the_engagement_still(client: TestClient) -> None:  # noqa: F811

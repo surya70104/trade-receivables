@@ -37,6 +37,8 @@ TABLES = {
     "paper_signature",
     "reconciliation_reason",
     "confirmation_selection",
+    "book_balance_change",
+    "setting_change",
 }
 
 

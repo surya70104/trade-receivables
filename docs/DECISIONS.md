@@ -618,3 +618,21 @@ procedures recorded as enough ends it. A necessary reply still blocks without a 
 This replaces "an unreliable first reply" in the non-blocks of DEC-31 and DEC-33, and the gap
 noted under DEC-34. Still not blocks: a customer chosen but not asked; a waiting negative
 request; a recorded misstatement.
+
+## DEC-36: History of balances and settings; one pending list in the PDF (1 Dec 2026)
+
+**Owner's instruction (in chat):** "do it", for the work that needs no decision. Requirement:
+the link's heading "Every trace logged" (found missing in DEC-30).
+
+- Migration 0012 adds `book_balance_change` and `setting_change`. The app can add and read
+  them only. No saved row is changed.
+- Each change of a book balance or a setting is recorded with its time. Saving the same value
+  again records nothing. A value saved before this update is copied into the history the first
+  time it is changed, shown as "time not recorded". Values replaced before this update are
+  gone.
+- No name is recorded: the forms ask for none and there is no sign-in.
+- At most 500 recorded changes for each year's balance and for each engagement's settings;
+  after that, saving a new value is refused.
+- The engagement screen shows the history when asked. It is not part of the working paper.
+- The PDF printed pending matters twice at the start. The summary above section 1 is removed;
+  section 1 lists them above the age rules and scope. The list in the conclusion section stays.

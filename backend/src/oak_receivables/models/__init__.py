@@ -8,6 +8,7 @@ from oak_receivables.models.confirmation import (
 )
 from oak_receivables.models.engagement import Engagement, Period
 from oak_receivables.models.exception_response import ExceptionResponse
+from oak_receivables.models.history import BookBalanceChange, SettingChange
 from oak_receivables.models.party import Party
 from oak_receivables.models.reconciliation import ReconciliationReason
 from oak_receivables.models.setting import EngagementSetting
@@ -23,6 +24,7 @@ from oak_receivables.models.working_paper import (
 __all__ = [
     "Bill",
     "BookBalance",
+    "BookBalanceChange",
     "Confirmation",
     "ConfirmationEntry",
     "ConfirmationSelection",
@@ -35,6 +37,7 @@ __all__ = [
     "ProcedureCard",
     "ProcedureVersion",
     "ReconciliationReason",
+    "SettingChange",
     "Party",
     "Period",
     "Upload",

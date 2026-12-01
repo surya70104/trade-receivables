@@ -53,6 +53,8 @@ def test_offline_sql_runs_for_our_database() -> None:
         "paper_signature",
         "reconciliation_reason",
         "confirmation_selection",
+        "book_balance_change",
+        "setting_change",
     ):
         assert f"CREATE TABLE {table} " in sql
         assert f"GRANT SELECT, INSERT ON TABLE {table} TO oak_receivables_app" in sql

@@ -45,6 +45,9 @@ accepts **one successful upload**; replacing it is not supported. One file can h
 | Exceptions | Items to look into. A flag is not by itself an error |
 | Total checks | Whether totals agree: Passed, Failed or Not checked |
 
+**Change history** (on the engagement screen, press **Show change history**) lists earlier
+book balances and settings with the time each was saved. No name is recorded.
+
 **Schedule III age groups** go by calendar dates, not by counting days. A bill that is exactly
 6 months old is in "6 months to 1 year"; exactly 1 year, in "1-2 years"; exactly 2 years, in
 "2-3 years". Exactly 3 years stays in "2-3 years"; one day later it is "More than 3 years".

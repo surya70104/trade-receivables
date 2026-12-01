@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { type Engagement, getEngagement } from "../api";
 import { BookBalanceCard } from "../components/BookBalanceCard";
+import { ChangeHistoryCard } from "../components/ChangeHistoryCard";
 import { BUTTON_PLAIN, CARD, ErrorMessage, Loading } from "../components/Messages";
 import { UploadCard } from "../components/UploadCard";
 import { href } from "../router";
@@ -122,6 +123,10 @@ export function EngagementPage({ id }: { id: string }) {
               </a>
             </div>
           </nav>
+          <ChangeHistoryCard
+            engagementId={engagement.id}
+            version={engagement.periods.map((p) => p.book_balance ?? "").join("|")}
+          />
         </>
       )}
     </div>

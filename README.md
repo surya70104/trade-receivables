@@ -5,7 +5,7 @@ exceptions, SA 505 confirmations and a signed working paper.
 
 **Status:** Stages 1 to 8 plus the Pass A changes of
 [docs/CHANGE-PLAN.md](docs/CHANGE-PLAN.md) are built as a **provisional test version**. This
-version needs database migrations **0008 to 0011**. **It is not released for real use:** the
+version needs database migrations **0008 to 0012**. **It is not released for real use:** the
 accounting and audit rules are not confirmed by a named CA, two review lenses are unnamed, and
 there is no sign-in or role enforcement. No connection to another module is to be built.
 
