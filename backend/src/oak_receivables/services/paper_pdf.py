@@ -521,7 +521,8 @@ def _exceptions(out: _Writer, content: dict[str, Any]) -> None:
         [
             [
                 number,
-                f"{f['code']} {f['title']}",
+                f"{f['code']} {f['title']}"
+                + (" (information)" if f.get("severity") == "information" else ""),
                 words(f["period"]),
                 f"{f['party_code']} {f['party_name'] or '(not in customer list)'}",
                 f["ledger"] or "ledger not given",
@@ -534,6 +535,26 @@ def _exceptions(out: _Writer, content: dict[str, Any]) -> None:
         [1, 5, 2, 4, 3, 2.5, 2.5, 2.5],
         [6],
     )
+    others = content["exceptions"].get("other", [])
+    if others:
+        out.add("Other exceptions (not about one bill)", "sub")
+        out.table(
+            ["Flag", "Year", "Customer", "Difference", "Position"],
+            [
+                [
+                    f"{o['code']} {o['title']}",
+                    words(o["period"]),
+                    "-"
+                    if o["party_code"] is None
+                    else f"{o['party_code']} {o['party_name'] or '(not in customer list)'}",
+                    money(o["difference"]),
+                    o["message"],
+                ]
+                for o in others
+            ],
+            [5, 2, 4, 3, 7],
+            [3],
+        )
     noted = [(number, f) for number, f in enumerate(items, 1) if f["response"]]
     if noted:
         out.add("Response notes", "sub")

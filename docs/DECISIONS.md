@@ -464,3 +464,10 @@ the column headings, including "More than 3 years".
 reviewer and signing-authority permissions. They are **not enforced**: names are typed and
 unchecked, and anyone using this computer can do every action. This needs a future security
 decision.
+
+**A2.** E08 (no due date) is information: it stays listed and can be answered, but an
+unanswered one is not an unfinished item. E09 (book-to-bill mismatch, each year where C3
+fails) and E10 (current-year confirmation whose different amount is not investigated) are
+shown apart from bill flags. They take no response of their own: a reason (A1) explains E09,
+and the investigation clears E10. No other flag from the review was added, because none has an
+agreed trigger.

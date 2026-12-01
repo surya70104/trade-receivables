@@ -491,7 +491,8 @@ function Document({ id, first }: { id: string; first: Paper }) {
       </Section>
       <Section number={7} title={title(6)}>
         <p className="text-sm">
-          Exception flags: {content.exceptions.items.length} · with a response: {answered}
+          Exception flags: {content.exceptions.items.length} · with a response: {answered} ·
+          other exceptions: {content.exceptions.other.length}
         </p>
         <Link to={{ name: "exceptions", id, year: null, code: null, page: 1 }}>
           Open exceptions

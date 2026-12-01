@@ -69,7 +69,7 @@ export function parseRoute(hash: string): Route {
       name: "exceptions",
       id,
       year: chosen === "current" || chosen === "prior" ? chosen : null,
-      code: /^E0[1-8]$/.test(code) ? code : null,
+      code: /^E(0[1-9]|10)$/.test(code) ? code : null,
       page,
     };
   }

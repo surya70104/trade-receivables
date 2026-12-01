@@ -20,6 +20,7 @@ from oak_receivables.schemas.engagements import PeriodKind
 from oak_receivables.services.checks import tie_out_checks
 from oak_receivables.services.exception_responses import history, save_response
 from oak_receivables.services.exceptions import codes_of_bill, exception_page
+from oak_receivables.services.other_exceptions import OTHER_TITLES, other_exceptions
 from oak_receivables.services.reconciliation import save_reason
 
 router = APIRouter()
@@ -30,11 +31,20 @@ def get_exceptions(
     engagement_id: uuid.UUID,
     session: SessionDep,
     period: PeriodKind | None = None,
-    code: Annotated[str | None, Query(pattern=r"^E0[1-8]$")] = None,
+    code: Annotated[str | None, Query(pattern=r"^E(0[1-9]|10)$")] = None,
     limit: Limit = 100,
     offset: Offset = 0,
 ) -> ExceptionPage:
-    return exception_page(session, engagement_id, period, code, limit, offset)
+    page = exception_page(session, engagement_id, period, code, limit, offset)
+    others = [
+        item
+        for item in other_exceptions(session, engagement_id)
+        if period is None or item.period == period
+    ]
+    for other in OTHER_TITLES:
+        page.counts[other] = sum(1 for item in others if item.code == other)
+    page.other_exceptions = [i for i in others if code is None or i.code == code]
+    return page
 
 
 @router.post("/engagements/{engagement_id}/exception-responses", status_code=201)

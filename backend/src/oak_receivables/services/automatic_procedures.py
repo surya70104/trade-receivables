@@ -48,6 +48,13 @@ def automatic_procedures(content: dict[str, Any]) -> list[dict[str, Any]]:
             "By type: " + ", ".join(f"{code} {by_code[code]}" for code in sorted(by_code)) + "."
         )
 
+    others = content["exceptions"]["other"]
+    flag_results.append(
+        f"E09 book-to-bill mismatches: {sum(1 for o in others if o['code'] == 'E09')}. "
+        f"E10 unexplained confirmation differences: "
+        f"{sum(1 for o in others if o['code'] == 'E10')}."
+    )
+
     return [
         _card(
             "Operational ageing from the bill date",
@@ -74,7 +81,8 @@ def automatic_procedures(content: dict[str, Any]) -> list[dict[str, Any]]:
         ),
         _card(
             "Exception checks",
-            "Each bill was tested for exception flags E01 to E08.",
+            "Each bill was tested for exception flags E01 to E08. The book comparison and "
+            "confirmation replies were tested for E09 and E10.",
             flag_results,
         ),
         _card(

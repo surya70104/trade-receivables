@@ -92,7 +92,7 @@ export interface PaperContent {
     over_three_years: unknown[];
   };
   confirmations: { note: string; summary: { customers: number; chosen: number; needs_work: number } };
-  exceptions: { items: { response: unknown }[] };
+  exceptions: { items: { response: unknown }[]; other: unknown[] };
   register: Partial<Record<Year, unknown[]>>;
   conclusion: PaperText | null;
   not_decided: string;

@@ -369,8 +369,20 @@ export interface Flag {
   bill_number: string | null;
   bill_date: string | null;
   amount: string;
+  severity: "attention" | "information";
   response: SavedResponse | null;
   response_count: number;
+}
+
+export interface OtherFlag {
+  code: string;
+  title: string;
+  message: string;
+  period: PeriodKind;
+  party_code: string | null;
+  party_name: string | null;
+  difference: string;
+  explained: boolean;
 }
 
 export interface FlagPage {
@@ -379,6 +391,7 @@ export interface FlagPage {
   limit: number;
   offset: number;
   exceptions: Flag[];
+  other_exceptions: OtherFlag[];
 }
 
 export type CheckResult = "passed" | "failed" | "not_checked";

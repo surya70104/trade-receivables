@@ -40,6 +40,7 @@ from oak_receivables.services.engagements import (
 )
 from oak_receivables.services.exceptions import exception_page
 from oak_receivables.services.operational_report import operational_ageing
+from oak_receivables.services.other_exceptions import other_exceptions
 from oak_receivables.services.party_summary import party_summary
 from oak_receivables.services.procedures import list_procedures
 from oak_receivables.services.statutory_report import statutory_ageing
@@ -122,12 +123,17 @@ def _open_items(content: dict[str, Any]) -> list[str]:
     if results["not_checked"]:
         items.append(f"Total checks not run: {results['not_checked']}")
     flags = content["exceptions"]["items"]
-    unanswered = sum(1 for f in flags if f["response"] is None)
+    # An unanswered information flag is not unfinished work.
+    unanswered = sum(1 for f in flags if f["response"] is None and f["severity"] != "information")
     follow_up = sum(1 for f in flags if f["response"] and f["response"]["status"] == "follow_up")
     if unanswered:
         items.append(f"Exception flags with no response: {unanswered}")
     if follow_up:
         items.append(f"Exception flags marked follow-up needed: {follow_up}")
+    others = content["exceptions"]["other"]
+    mismatches = sum(1 for o in others if o["code"] == "E09" and not o["explained"])
+    if mismatches:
+        items.append(f"Book-to-bill mismatches with no reason: {mismatches}")
     summary = content["confirmations"]["summary"]
     if summary["chosen"] == 0:
         items.append("No customer is chosen for confirmation")
@@ -203,7 +209,13 @@ def build_content(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
             "summary": confirmations["summary"],
             "customers": [c for c in confirmations["customers"] if c["confirmation"]],
         },
-        "exceptions": {"counts": flags["counts"], "items": flags["exceptions"]},
+        "exceptions": {
+            "counts": flags["counts"],
+            "items": flags["exceptions"],
+            "other": [
+                item.model_dump(mode="json") for item in other_exceptions(session, engagement_id)
+            ],
+        },
         "register": register,
         "conclusion": conclusion,
         "not_decided": NOT_DECIDED,

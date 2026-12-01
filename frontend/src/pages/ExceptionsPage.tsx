@@ -1,12 +1,12 @@
 // The flags raised on the bills, and the auditor's responses to them.
-import { type PeriodKind, getEngagement, listFlags } from "../api";
+import { type OtherFlag, type PeriodKind, getEngagement, listFlags } from "../api";
 import { LoadFailed } from "../components/AgeingParts";
 import { EngagementHeading } from "../components/EngagementHeading";
 import { FlagCard } from "../components/FlagCard";
-import { INPUT, Loading } from "../components/Messages";
+import { CARD, INPUT, Loading } from "../components/Messages";
 import { Pager } from "../components/Pager";
 import { ProvisionalBanner } from "../components/ProvisionalBanner";
-import { YEAR_NAME } from "../format";
+import { YEAR_NAME, formatMoney } from "../format";
 import { type Route, href } from "../router";
 import { useLoad } from "../useLoad";
 
@@ -21,7 +21,45 @@ export const FLAG_TYPES: [string, string][] = [
   ["E06", "Over 3 years old by bill date"],
   ["E07", "Audit field missing or conflicting"],
   ["E08", "No due date"],
+  ["E09", "Book-to-bill mismatch"],
+  ["E10", "Unexplained confirmation difference"],
 ];
+
+/** Exceptions that are not about one bill. They are cleared where they arise. */
+function OtherFlags({ id, flags }: { id: string; flags: OtherFlag[] }) {
+  if (flags.length === 0) return null;
+  return (
+    <section aria-labelledby="other-flags" className="space-y-3">
+      <h2 id="other-flags" className="text-lg font-medium">
+        Other exceptions (not about one bill)
+      </h2>
+      <ul className="space-y-3">
+        {flags.map((flag) => (
+          <li key={`${flag.code} ${flag.period} ${flag.party_code}`} className={CARD}>
+            <p className="font-medium">
+              {flag.code} {flag.title}
+              {flag.party_code ? `: ${flag.party_code}` : ""}
+            </p>
+            <p>{flag.message}</p>
+            <p className="text-sm text-slate-600">
+              {YEAR_NAME[flag.period]} · difference {formatMoney(flag.difference)} ·{" "}
+              <a
+                className="underline"
+                href={href(
+                  flag.code === "E09"
+                    ? { name: "checks", id }
+                    : { name: "confirmations", id, show: "needs_work", page: 1 },
+                )}
+              >
+                {flag.code === "E09" ? "open total checks" : "open confirmations"}
+              </a>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function ExceptionsPage({ view }: { view: View }) {
   const engagement = useLoad(view.id, () => getEngagement(view.id));
@@ -89,7 +127,8 @@ export function ExceptionsPage({ view }: { view: View }) {
       {!flags.data && flags.error === null && <Loading what="exceptions" />}
       {flags.data && (
         <>
-          {flags.data.total === 0 && (
+          <OtherFlags id={view.id} flags={flags.data.other_exceptions ?? []} />
+          {flags.data.total === 0 && (flags.data.other_exceptions ?? []).length === 0 && (
             <p>
               No flags for this choice. This does not show that the data is correct or complete.
             </p>

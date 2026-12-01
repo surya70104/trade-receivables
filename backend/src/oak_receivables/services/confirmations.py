@@ -108,6 +108,22 @@ def _current_period(session: Session, engagement_id: uuid.UUID) -> Period:
     return periods_of(session, engagement_id)["current"]
 
 
+def current_confirmations(
+    session: Session, engagement_id: uuid.UUID
+) -> list[tuple[str, ConfirmationOut]]:
+    """(customer code, where it stands) for the current year, by customer code."""
+    period = _current_period(session, engagement_id)
+    rows = list(
+        session.scalars(
+            select(Confirmation)
+            .where(Confirmation.period_id == period.id)
+            .order_by(Confirmation.party_code)
+        )
+    )
+    entries = _entries(session, [row.id for row in rows])
+    return [(row.party_code, _out(row, entries[row.id])) for row in rows]
+
+
 def confirmation_page(
     session: Session, engagement_id: uuid.UUID, show: Show, limit: int, offset: int
 ) -> ConfirmationPage:

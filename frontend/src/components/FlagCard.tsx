@@ -103,7 +103,14 @@ export function FlagCard({ engagementId, flag }: { engagementId: string; flag: F
           {flag.code} {flag.title}: {flag.party_code}
           {flag.bill_number ? `, bill ${flag.bill_number}` : ""}
         </h2>
-        <Badge response={current} />
+        <span className="flex gap-2">
+          {flag.severity === "information" && (
+            <span className="rounded border border-sky-300 bg-sky-50 px-2 py-0.5 text-sm text-sky-900">
+              Information
+            </span>
+          )}
+          <Badge response={current} />
+        </span>
       </div>
       <p>{flag.message}</p>
       <p className="text-sm text-slate-600">

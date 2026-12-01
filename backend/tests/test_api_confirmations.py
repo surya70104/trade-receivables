@@ -166,7 +166,13 @@ def test_confirmations_change_no_figure_flag_or_check(client: TestClient) -> Non
     send(client, engagement, item)
     record(client, engagement, item, action="reply", amount="1.00", direct=True)
 
-    assert {v: get(client, engagement, v) for v in views} == before
+    after = {v: get(client, engagement, v) for v in views}
+    # The only change: the uninvestigated different reply is now listed as E10 (stage A2).
+    flags = after["exceptions"]
+    assert [o["code"] for o in flags.pop("other_exceptions")] == ["E10"]
+    assert before["exceptions"].pop("other_exceptions") == []
+    assert (flags["counts"].pop("E10"), before["exceptions"]["counts"].pop("E10")) == (1, 0)
+    assert after == before
 
 
 def test_a_step_that_does_not_fit_is_refused(client: TestClient) -> None:  # noqa: F811

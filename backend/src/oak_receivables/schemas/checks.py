@@ -63,9 +63,25 @@ class ExceptionItem(BaseModel):
     bill_number: str | None
     bill_date: date | None
     amount: Decimal
+    # "information": worth knowing, and not an unfinished item when unanswered.
+    severity: Literal["attention", "information"] = "attention"
     # None means no response yet.
     response: ResponseOut | None = None
     response_count: int = 0
+
+
+class OtherException(BaseModel):
+    """An exception that is not about one bill (E09, E10)."""
+
+    code: str
+    title: str
+    message: str
+    period: PeriodKind
+    party_code: str | None
+    party_name: str | None
+    # The customer's figure or the positive bills, minus the books.
+    difference: Decimal
+    explained: bool
 
 
 class ExceptionPage(BaseModel):
@@ -76,6 +92,8 @@ class ExceptionPage(BaseModel):
     limit: int
     offset: int
     exceptions: list[ExceptionItem]
+    # All of them for the chosen years and type; not paged, not counted in total.
+    other_exceptions: list[OtherException] = []
 
 
 CheckResult = Literal["passed", "failed", "not_checked"]

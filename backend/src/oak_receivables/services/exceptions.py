@@ -27,6 +27,9 @@ TITLES: dict[str, str] = {
     "E08": "No due date",
 }
 
+# A missing due date is information, not by itself an error (stage A2, DEC-31).
+INFORMATION_ONLY = frozenset({"E08"})
+
 AUDIT_FIELDS: tuple[tuple[str, str], ...] = (
     ("current_status", "current or non-current"),
     ("unbilled", "unbilled"),
@@ -119,6 +122,7 @@ def all_items(years: list[Year]) -> list[ExceptionItem]:
                     bill_number=bill.bill_number,
                     bill_date=bill.bill_date,
                     amount=bill.amount.quantize(Decimal("0.01")),
+                    severity="information" if code in INFORMATION_ONLY else "attention",
                 )
                 for code, message in flags(entry, year, duplicates)
             ]

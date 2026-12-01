@@ -172,6 +172,7 @@ describe("exceptions screen", () => {
   it("keeps filters in the address and refuses odd ones", () => {
     const route = { name: "exceptions", id: ID, year: "current", code: "E08", page: 2 } as const;
     expect(parseRoute(href(route))).toEqual(route);
+    expect(parseRoute(`#/engagements/${ID}/exceptions?code=E10`)).toMatchObject({ code: "E10" });
     expect(parseRoute(`#/engagements/${ID}/exceptions?year=x&code=E99`)).toEqual({
       name: "exceptions",
       id: ID,
@@ -187,6 +188,48 @@ describe("exceptions screen", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("status 502");
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    expect(screen.queryByText(/No flags for this choice/)).not.toBeInTheDocument();
+  });
+});
+
+describe("stage A2 exceptions", () => {
+  it("marks a missing due date as information", async () => {
+    open({
+      [list()]: () => page([flag({ code: "E08", title: "No due date", severity: "information" })]),
+    });
+
+    expect((await card()).getByText("Information")).toBeInTheDocument();
+  });
+
+  it("lists exceptions that are not about one bill, with where to clear them", async () => {
+    const other = (code: string, party_code: string | null) => ({
+      code,
+      title: `Title ${code}`,
+      message: "Made-up message.",
+      period: "current",
+      party_code,
+      party_name: null,
+      difference: "-0.01",
+      explained: false,
+    });
+    open({
+      [list()]: () =>
+        answer({
+          counts: { E09: 1, E10: 1 },
+          total: 0,
+          limit: 100,
+          offset: 0,
+          exceptions: [],
+          other_exceptions: [other("E09", null), other("E10", "C001")],
+        }),
+    });
+
+    expect(await screen.findByRole("link", { name: "open total checks" })).toHaveAttribute(
+      "href",
+      `#/engagements/${ID}/checks`,
+    );
+    expect(screen.getByRole("link", { name: "open confirmations" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "E09 Book-to-bill mismatch (1)" })).toBeInTheDocument();
     expect(screen.queryByText(/No flags for this choice/)).not.toBeInTheDocument();
   });
 });

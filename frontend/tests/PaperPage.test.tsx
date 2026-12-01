@@ -61,7 +61,7 @@ const content = (changes: Record<string, unknown> = {}) => ({
     over_three_years: [],
   },
   confirmations: { note: "Nothing is sent.", summary: { customers: 1, chosen: 0, needs_work: 0 } },
-  exceptions: { items: [{ response: null }] },
+  exceptions: { items: [{ response: null }], other: [] },
   register: { current: [{}] },
   conclusion: text("Made-up conclusion"),
   not_decided: "No provision is decided.",
