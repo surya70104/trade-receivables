@@ -21,12 +21,9 @@ export function App() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-6 py-3">
           <a href="#/" className="text-lg font-semibold hover:underline">
-            Trade Receivables <span className="text-sm font-normal text-slate-500">OAK Audit</span>
+            Trade Receivables
           </a>
         </div>
-        <p className="bg-amber-100 px-6 py-1.5 text-center text-sm text-amber-900">
-          Test version without sign-in. Use only made-up or fully anonymised data.
-        </p>
       </header>
       <main className={`mx-auto ${width} px-6 py-6`}>
         {route.name === "engagements" && <EngagementsPage />}

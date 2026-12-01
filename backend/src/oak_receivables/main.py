@@ -24,7 +24,7 @@ from oak_receivables.security import LOCAL_HOSTS, is_foreign_change
 def create_app(settings: Settings | None = None) -> FastAPI:
     # The built-in API pages load scripts from an outside website, so they are off.
     app = FastAPI(
-        title="OAK Audit - Trade Receivables",
+        title="Trade Receivables",
         version=__version__,
         docs_url=None,
         redoc_url=None,

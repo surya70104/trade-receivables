@@ -739,7 +739,7 @@ def build_pdf(
         topMargin=MARGIN,
         bottomMargin=MARGIN,
         title="Trade receivables working paper",
-        author="OAK Audit - Trade Receivables",
+        author="Trade Receivables",
     )
     document.build(out.story, onFirstPage=frame, onLaterPages=frame)
     return buffer.getvalue()
