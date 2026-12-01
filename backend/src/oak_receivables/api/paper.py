@@ -28,6 +28,7 @@ from oak_receivables.schemas.paper import (
 from oak_receivables.services import ai_draft, paper, procedures
 from oak_receivables.services.engagements import get_engagement
 from oak_receivables.services.paper_pdf import build_pdf
+from oak_receivables.services.signoff_blocks import blockers
 
 router = APIRouter()
 BASE = "/engagements/{engagement_id}"
@@ -46,7 +47,7 @@ def _paper(session: SessionDep, engagement_id: uuid.UUID, ai: AiState) -> PaperO
         state=paper.state_of(signatures, current),
         content=content,
         content_hash=current,
-        blockers=paper.blockers(content),
+        blockers=blockers(content),
         signatures=[paper.signature_out(s) for s in signatures],
         ai=ai,
     )

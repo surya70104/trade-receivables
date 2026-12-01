@@ -94,6 +94,7 @@ def sign(client: TestClient, engagement: str, **changes: Any) -> Any:  # noqa: F
         "content_hash": paper(client, engagement)["content_hash"],
         "confirm": True,
         "acknowledge_open_items": True,
+        "evaluation": "Pending matters considered (made-up)",
     }
     return client.post(url(engagement, "paper/sign"), json={**body, **changes})
 
@@ -104,6 +105,7 @@ def do_review(client: TestClient, engagement: str, **changes: Any) -> Any:  # no
         "name": "Ravi Made-up",
         "decision": "approved",
         "confirm": True,
+        "note": "Pending matters reviewed (made-up)",
     }
     return client.post(url(engagement, "paper/review"), json={**body, **changes})
 
@@ -317,7 +319,7 @@ def test_returning_needs_a_reason_then_the_preparer_signs_again(
 ) -> None:
     engagement = signed(client)
 
-    assert do_review(client, engagement, decision="returned").status_code == 422
+    assert do_review(client, engagement, decision="returned", note="").status_code == 422
     returned = do_review(client, engagement, decision="returned", note="Add the scope")
 
     assert returned.json()["state"] == "returned"

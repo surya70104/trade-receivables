@@ -26,6 +26,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Flowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from oak_receivables.schemas.paper import NAME_NOTE, SignatureOut
+from oak_receivables.services.signoff_blocks import blockers
 from oak_receivables.services.statutory_report import SUB_CLASSES
 
 FONT_FILES = (Path("C:/Windows/Fonts/arial.ttf"), Path("C:/Windows/Fonts/arialbd.ttf"))
@@ -678,12 +679,18 @@ def build_pdf(
     out.add(content["provisional"], "sub")
     out.add(status, "sub")
     for signature in signatures:
-        note = f" Note: {signature.note}" if signature.note else ""
+        label = "Evaluation of pending matters" if signature.action == "prepared" else "Note"
+        note = f" {label}: {signature.note}" if signature.note else ""
         out.add(
             f"{words(signature.action)}: {signature.name} ({NAME_NOTE}) on "
             f"{signature.signed_at.astimezone().strftime('%d %b %Y %H:%M %z')}.{note}"
         )
     out.add(f"Content fingerprint (SHA-256): {fingerprint}", "small")
+    stopped = [] if signatures else blockers(content)
+    if stopped:
+        out.add("Items that block signing", "sub")
+        for item in stopped:
+            out.add(f"- {item}")
     # A reader should not have to reach the last page to learn what is unfinished.
     out.add("Unfinished items", "sub")
     for item in content["open_items"]:

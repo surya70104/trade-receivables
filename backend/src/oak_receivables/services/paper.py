@@ -43,6 +43,7 @@ from oak_receivables.services.operational_report import operational_ageing
 from oak_receivables.services.other_exceptions import other_exceptions
 from oak_receivables.services.party_summary import party_summary
 from oak_receivables.services.procedures import list_procedures
+from oak_receivables.services.signoff_blocks import blockers
 from oak_receivables.services.statutory_report import statutory_ageing
 
 # More rows than the upload limit allows, so every row is included.
@@ -253,15 +254,6 @@ def content_hash(content: dict[str, Any]) -> str:
     return hashlib.sha256(packed.encode("utf-8")).hexdigest()
 
 
-def blockers(content: dict[str, Any]) -> list[str]:
-    found: list[str] = []
-    if not any(content["register"].values()):
-        found.append("No bills have been uploaded.")
-    if content["conclusion"] is None:
-        found.append("No conclusion has been saved.")
-    return found
-
-
 def signature_rows(session: Session, engagement_id: uuid.UUID) -> list[PaperSignature]:
     """Newest first."""
     return list(
@@ -339,6 +331,9 @@ def sign_as_preparer(session: Session, engagement_id: uuid.UUID, data: SignReque
         raise Conflict(" ".join(stopped))
     if content["open_items"] and not data.acknowledge_open_items:
         raise Conflict("Tick the box to show that you have seen the unfinished items.")
+    # A tick is not enough for pending matters: say what you concluded about them.
+    if content["open_items"] and not data.evaluation:
+        raise Conflict("Write your evaluation of the pending matters before signing.")
     signatures = signature_rows(session, engagement_id)
     if len(signatures) >= MAX_SIGNATURES:
         raise Conflict(f"This paper has reached {MAX_SIGNATURES} signature records.")
@@ -349,7 +344,7 @@ def sign_as_preparer(session: Session, engagement_id: uuid.UUID, data: SignReque
             engagement_id=engagement_id,
             action="prepared",
             name=data.name,
-            note="",
+            note=data.evaluation,
             content_hash=current,
             snapshot=content,
         )
@@ -376,13 +371,21 @@ def review(session: Session, engagement_id: uuid.UUID, data: ReviewRequest) -> N
     prepared = signatures[0]
     if same_person(prepared.name, data.name):
         raise Conflict("The reviewer's name must differ from the preparer's name.")
-    # A changed paper can be returned, but not approved.
+    # A changed or blocked paper can be returned, but not approved.
     if data.decision == "approved":
-        current = content_hash(build_content(session, engagement_id))
-        if current != prepared.content_hash:
+        content = build_content(session, engagement_id)
+        stopped = blockers(content)
+        if stopped:
+            raise Conflict("This paper cannot be approved. " + " ".join(stopped))
+        if content_hash(content) != prepared.content_hash:
             raise Conflict(
                 "The paper has changed since it was signed. The preparer must sign it again."
             )
+    pending = (prepared.snapshot or {}).get("open_items")
+    if data.decision == "approved" and pending and not data.note:
+        raise Conflict(
+            "Matters are pending: write a review note saying why the paper can be approved."
+        )
     session.add(
         PaperSignature(
             engagement_id=engagement_id,

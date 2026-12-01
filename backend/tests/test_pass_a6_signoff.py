@@ -1,0 +1,209 @@
+"""Stage A6: the sign-off blocks with a clear basis, and the evaluation of everything else
+that is pending (DEC-31)."""
+
+from __future__ import annotations
+
+from datetime import date
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from tests.test_api_paper import (
+    CHOICE,
+    do_review,
+    engagement_with_bills,
+    paper,
+    pdf_text,
+    sign,
+    url,
+    write,
+)
+from tests.test_api_upload import client  # noqa: F401  (client is a fixture)
+from tests.test_pass_a1_reconciliation import balance, engagement_with, explain
+
+TODAY = date.today().isoformat()
+SENT = {
+    "action": "sent",
+    "reply_necessary": False,
+    "control_confirmed": True,
+    "request_type": "positive",
+}
+
+
+def confirmation(client: TestClient, engagement: str) -> str:  # noqa: F811
+    response = client.post(url(engagement, "confirmations"), json={"party_code": "C001", **CHOICE})
+    assert response.status_code == 201, response.text
+    item: str = response.json()["id"]
+    return item
+
+
+def steps(client: TestClient, engagement: str, item: str, *entries: dict[str, Any]) -> None:  # noqa: F811
+    for entry in entries:
+        response = client.post(
+            url(engagement, f"confirmations/{item}/entries"),
+            json={"happened_on": TODAY, "note": "n", **entry},
+        )
+        assert response.status_code == 201, response.text
+
+
+def ready(client: TestClient) -> tuple[str, str]:  # noqa: F811
+    """An engagement with a conclusion and one chosen customer."""
+    engagement = engagement_with_bills(client)
+    write(client, engagement)
+    return engagement, confirmation(client, engagement)
+
+
+def blocking(client: TestClient, engagement: str) -> list[str]:  # noqa: F811
+    result: list[str] = paper(client, engagement)["blockers"]
+    return result
+
+
+REPLY = {"action": "reply", "amount": "1.00", "direct": True}
+
+
+@pytest.mark.parametrize(
+    ("entries", "paragraph", "clear"),
+    [
+        (
+            [SENT, {**REPLY, "direct": False}],
+            "paragraph 10",
+            {"action": "reliability", "outcome": "unreliable"},
+        ),
+        (
+            [SENT, {"action": "no_reply"}],
+            "paragraph 12",
+            {"action": "alternative", "outcome": "sufficient"},
+        ),
+        (
+            [SENT, {"action": "undelivered"}],
+            "paragraphs 6(d) and 12",
+            {"action": "alternative", "outcome": "sufficient"},
+        ),
+        (
+            [SENT, REPLY],
+            "paragraph 14",
+            {"action": "investigated", "outcome": "not_misstatement"},
+        ),
+        (
+            [{"action": "refused", "outcome": "reasonable", "reply_necessary": False}],
+            "paragraph 8(c)",
+            {"action": "alternative", "outcome": "sufficient"},
+        ),
+    ],
+)
+def test_each_sa505_block_stops_signing_until_it_is_dealt_with(
+    client: TestClient,  # noqa: F811
+    entries: list[dict[str, Any]],
+    paragraph: str,
+    clear: dict[str, Any],
+) -> None:
+    engagement, item = ready(client)
+    steps(client, engagement, item, *entries)
+
+    [block] = blocking(client, engagement)
+    assert block.startswith("Confirmation C001:") and paragraph in block
+    refused = sign(client, engagement)
+    assert refused.status_code == 409 and paragraph in refused.json()["detail"]
+    assert paper(client, engagement)["signatures"] == []
+    printed = " ".join(pdf_text(client.get(url(engagement, "paper/pdf")).content).split())
+    assert "Items that block signing" in printed
+
+    steps(client, engagement, item, clear)
+    assert blocking(client, engagement) == []
+    assert sign(client, engagement).status_code == 201
+
+
+@pytest.mark.parametrize(
+    "entries",
+    [
+        [],
+        [SENT],
+        [SENT, {**REPLY, "direct": False}, {"action": "reliability", "outcome": "unreliable"}],
+        [SENT, {"action": "no_reply"}, {"action": "alternative", "outcome": "not_sufficient"}],
+        [SENT, REPLY, {"action": "investigated", "outcome": "misstatement"}],
+        [
+            {
+                "action": "sent",
+                "control_confirmed": True,
+                "request_type": "negative",
+                "only_substantive": False,
+            },
+            {"action": "no_reply"},
+        ],
+    ],
+    ids=["chosen", "waiting", "unreliable", "not-enough", "misstatement", "silent-negative"],
+)
+def test_matters_without_an_approved_rule_do_not_block(
+    client: TestClient,  # noqa: F811
+    entries: list[dict[str, Any]],
+) -> None:
+    engagement, item = ready(client)
+    steps(client, engagement, item, *entries)
+
+    assert blocking(client, engagement) == []
+
+
+def test_a_book_difference_blocks_until_a_reason_is_recorded(client: TestClient) -> None:  # noqa: F811
+    engagement = engagement_with(client)
+    write(client, engagement)
+
+    [block] = blocking(client, engagement)
+    assert "differ from the book balance for the current year" in block
+    assert sign(client, engagement).status_code == 409
+
+    explain(client, engagement)
+    assert blocking(client, engagement) == []
+    assert sign(client, engagement).status_code == 201
+
+
+def test_a_withdrawn_choice_does_not_block(client: TestClient) -> None:  # noqa: F811
+    engagement, item = ready(client)
+    steps(client, engagement, item, {"action": "withdrawn"})
+
+    assert blocking(client, engagement) == []
+
+
+def test_pending_matters_need_words_as_well_as_a_tick(client: TestClient) -> None:  # noqa: F811
+    engagement = engagement_with_bills(client)
+    write(client, engagement)
+    assert paper(client, engagement)["content"]["open_items"]
+
+    only_tick = sign(client, engagement, evaluation="  ")
+    only_words = sign(client, engagement, acknowledge_open_items=False)
+
+    assert only_tick.status_code == 409 and "evaluation" in only_tick.json()["detail"]
+    assert only_words.status_code == 409
+    signed = sign(client, engagement, evaluation="None changes the conclusion (made-up)")
+    assert signed.status_code == 201
+    assert signed.json()["signatures"][0]["note"] == "None changes the conclusion (made-up)"
+    printed = " ".join(
+        pdf_text(client.get(url(engagement, "paper/pdf?version=signed")).content).split()
+    )
+    assert "Evaluation of pending matters: None changes the conclusion" in printed
+
+
+def test_approval_with_pending_matters_needs_a_note(client: TestClient) -> None:  # noqa: F811
+    engagement = engagement_with_bills(client)
+    write(client, engagement)
+    sign(client, engagement)
+
+    refused = do_review(client, engagement, note="")
+
+    assert refused.status_code == 409 and "review note" in refused.json()["detail"]
+    assert do_review(client, engagement, note="Accepted").status_code == 201
+
+
+def test_a_block_that_appears_after_signing_stops_approval_but_not_return(
+    client: TestClient,  # noqa: F811
+) -> None:
+    engagement = engagement_with(client, None)
+    write(client, engagement)
+    assert sign(client, engagement).status_code == 201
+
+    balance(client, engagement, "100.00")
+
+    refused = do_review(client, engagement)
+    assert refused.status_code == 409
+    assert "cannot be approved" in refused.json()["detail"]
+    assert do_review(client, engagement, decision="returned").status_code == 201

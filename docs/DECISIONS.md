@@ -494,3 +494,20 @@ to be a signing date. Section 1 also shows the preparer, the reviewer and the pe
 matters. Preparer and reviewer are printed from the signature records beside the saved copy,
 because the reviewer signs after the copy is saved. A missing framework or report date is a
 pending matter.
+
+**A6.** Signing is blocked only by: no bills; no conclusion; a book difference beyond the
+allowed one with no applying reason; and, for a chosen confirmation, unresolved doubt about a
+reply (SA 505 paragraph 10), no reply or undelivered with no other procedure (6(d), 12), an
+uninvestigated different amount (14), or a refusal with no alternative procedure (8(c)). A
+reviewer cannot approve while a block applies. Everything else the paper lists is a pending
+matter: signing needs the tick **and** the preparer's written evaluation, and approval needs a
+review note.
+
+**Not made blocks**, because they were marked as unapproved choices in the plan: an
+unreliable reply with no further procedure; other procedures recorded as not enough; a
+request chosen but not sent, or still waiting; and a failure of the module's own checks C1,
+C2, C4, C5 or C6. Also not blocks, because no rule says how they are resolved: unanswered
+flags, a recorded misstatement, paragraphs 9 and 13, unfinished procedure cards and missing
+information. **Consequences to decide:** recording a follow-up after "no reply" returns the
+request to "waiting", and recording other procedures as "not enough" also ends the paragraph
+12 block, although the evidence is still missing; both then rest on the written evaluation.

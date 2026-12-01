@@ -137,6 +137,8 @@ class SignRequest(_Input):
     content_hash: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
     confirm: StrictBool
     acknowledge_open_items: StrictBool = False
+    # Needed when matters are pending: what the preparer concluded about them.
+    evaluation: OptionalShort = ""  # type: ignore[valid-type]
 
 
 class ReviewRequest(_Input):

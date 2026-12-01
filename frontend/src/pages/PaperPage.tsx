@@ -290,6 +290,7 @@ function SignForm({
   const [name, setName] = useState("");
   const [read, setRead] = useState(false);
   const [seen, setSeen] = useState(false);
+  const [evaluation, setEvaluation] = useState("");
   const action = useAction();
   const openItems = paper.content.open_items;
   const submit = (event: FormEvent) => {
@@ -298,29 +299,37 @@ function SignForm({
       if (!name.trim() || !read || (openItems.length > 0 && !seen)) {
         throw new ApiError("Type your name and tick each box.", null);
       }
+      if (openItems.length > 0 && !evaluation.trim()) {
+        throw new ApiError("Write your evaluation of the pending matters.", null);
+      }
       const result = await signPaper(engagementId, {
         name: name.trim(),
         content_hash: paper.content_hash,
         confirm: read,
         acknowledge_open_items: seen,
+        evaluation: evaluation.trim(),
       });
+      setEvaluation("");
       setName("");
       setRead(false);
       setSeen(false);
       onUpdate(result, "Paper signed as preparer.");
     });
   };
-  const stopped = unsaved
-    ? ["Save your text first (or reload to drop the changes)."]
-    : paper.blockers;
+  const stopped = [
+    ...(unsaved ? ["Save your text first (or reload to drop the changes)."] : []),
+    ...paper.blockers,
+  ];
   return (
     <form onSubmit={submit} className="max-w-2xl space-y-2" aria-label="Sign as preparer">
       <h3 className="font-medium">Preparer</h3>
-      {stopped.map((reason) => (
-        <p key={reason} className="text-sm text-red-800">
-          {reason}
-        </p>
-      ))}
+      {stopped.length > 0 && (
+        <ul aria-label="Items that block signing" className="list-disc pl-5 text-sm text-red-800">
+          {stopped.map((reason) => (
+            <li key={reason}>{reason}</li>
+          ))}
+        </ul>
+      )}
       <Tick checked={read} onChange={setRead}>
         I have read the whole paper (the PDF has all nine sections), including the conclusion, and I
         take responsibility for it.
@@ -330,6 +339,16 @@ function SignForm({
           I have seen the {openItems.length} unfinished{" "}
           {openItems.length === 1 ? "item" : "items"} listed in section 9.
         </Tick>
+      )}
+      {openItems.length > 0 && (
+        <TextField
+          id="sign-evaluation"
+          label="Your evaluation of the pending matters"
+          rows={3}
+          max={2000}
+          value={evaluation}
+          onChange={setEvaluation}
+        />
       )}
       <TextField
         id="sign-name"
@@ -350,11 +369,15 @@ function ReviewForm({
   engagementId,
   preparedId,
   changed,
+  blocked,
+  pending,
   onUpdate,
 }: {
   engagementId: string;
   preparedId: number;
   changed: boolean;
+  blocked: boolean;
+  pending: boolean;
   onUpdate: Update;
 }) {
   const [name, setName] = useState("");
@@ -366,6 +389,9 @@ function ReviewForm({
       if (!name.trim() || !read) throw new ApiError("Type your name and tick the box.", null);
       if (decision === "returned" && !note.trim()) {
         throw new ApiError("Say why you are returning the paper.", null);
+      }
+      if (decision === "approved" && pending && !note.trim()) {
+        throw new ApiError("Matters are pending: write why the paper can be approved.", null);
       }
       const result = await reviewPaper(engagementId, {
         prepared_id: preparedId,
@@ -393,7 +419,11 @@ function ReviewForm({
       </Tick>
       <TextField
         id="review-note"
-        label="Review note (needed to return)"
+        label={
+          pending
+            ? "Review note (needed to return, and to approve while matters are pending)"
+            : "Review note (needed to return)"
+        }
         rows={2}
         max={2000}
         value={note}
@@ -410,7 +440,7 @@ function ReviewForm({
         <button
           type="button"
           className={BUTTON}
-          disabled={action.busy || changed}
+          disabled={action.busy || changed || blocked}
           onClick={() => decide("approved")}
         >
           Approve
@@ -668,6 +698,8 @@ function Document({ id, first }: { id: string; first: Paper }) {
             engagementId={id}
             preparedId={waiting.id}
             changed={paper.state !== "signed"}
+            blocked={paper.blockers.length > 0}
+            pending={content.open_items.length > 0}
             onUpdate={update}
           />
         )}

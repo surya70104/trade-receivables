@@ -209,6 +209,7 @@ export const signPaper = (
     content_hash: string;
     confirm: boolean;
     acknowledge_open_items: boolean;
+    evaluation: string;
   },
 ) => post(id, "sign", data);
 

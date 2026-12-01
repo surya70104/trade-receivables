@@ -182,6 +182,7 @@ describe("working paper screen", () => {
     type(/Preparer's name/, " Asha ");
     fireEvent.click(screen.getByLabelText(/I have read the whole paper/));
     fireEvent.click(screen.getByLabelText(/I have seen the 1 unfinished item/));
+    type("Your evaluation of the pending matters", " Considered ");
 
     click("Sign as preparer");
 
@@ -191,6 +192,7 @@ describe("working paper screen", () => {
       content_hash: "a".repeat(64),
       confirm: true,
       acknowledge_open_items: true,
+      evaluation: "Considered",
     });
     expect(screen.getByRole("link", { name: "Download signed PDF" })).toBeInTheDocument();
     expect(screen.queryByRole("form", { name: "Sign as preparer" })).not.toBeInTheDocument();
@@ -345,5 +347,57 @@ describe("section 1 details", () => {
     type("Accounting framework", "Typed only");
 
     expect(signForm().getByRole("button", { name: "Sign as preparer" })).toBeDisabled();
+  });
+});
+
+describe("sign-off controls", () => {
+  const BLOCK = "Confirmation C001: the different amount is not investigated (SA 505 paragraph 14).";
+
+  it("lists what blocks signing and disables the button", async () => {
+    open({ [PAPER]: () => answer(paper({ blockers: [BLOCK] })) });
+    await ready();
+
+    expect(screen.getByRole("list", { name: "Items that block signing" })).toHaveTextContent(BLOCK);
+    expect(signForm().getByRole("button", { name: "Sign as preparer" })).toBeDisabled();
+  });
+
+  it("wants words about pending matters, not only a tick", async () => {
+    const server = open();
+    await ready();
+    type(/Preparer's name/, "Asha");
+    fireEvent.click(screen.getByLabelText(/I have read the whole paper/));
+    fireEvent.click(screen.getByLabelText(/I have seen the 1 unfinished item/));
+
+    click("Sign as preparer");
+
+    expect(await signForm().findByRole("alert")).toHaveTextContent("evaluation of the pending");
+    expect(server.sent(SIGN)).toHaveLength(0);
+  });
+
+  it("wants a review note to approve while matters are pending", async () => {
+    const server = open({ [PAPER]: () => answer(SIGNED) });
+    await screen.findByRole("group", { name: "Review" });
+    type(/Reviewer's name/, "Ravi");
+    fireEvent.click(screen.getByLabelText("I have read the signed copy."));
+
+    click("Approve");
+
+    expect(await screen.findByText(/write why the paper can be approved/)).toBeInTheDocument();
+    expect(server.sent(REVIEW)).toHaveLength(0);
+  });
+
+  it("cannot approve while something blocks", async () => {
+    open({
+      [PAPER]: () =>
+        answer(
+          paper({
+            state: "signed",
+            blockers: [BLOCK],
+            signatures: [signature("prepared", 1, "Asha")],
+          }),
+        ),
+    });
+
+    expect(await screen.findByRole("button", { name: "Approve" })).toBeDisabled();
   });
 });
