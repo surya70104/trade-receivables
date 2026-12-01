@@ -12,9 +12,9 @@ const EMPTY = { reference: "", client_name: "", current: "", prior: "" };
 // These styles belong to this screen only.
 const PANEL = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
 const FIELD =
-  "mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs focus:border-indigo-500 focus:outline-2 focus:outline-indigo-200";
+  "mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs focus:border-green-500 focus:outline-2 focus:outline-green-200";
 const CREATE =
-  "w-full cursor-pointer rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full cursor-pointer rounded-lg bg-green-300 px-4 py-2.5 text-sm font-semibold text-green-950 shadow-sm transition-colors hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-50";
 
 function CreateForm() {
   const [values, setValues] = useState(EMPTY);
@@ -129,11 +129,11 @@ export function EngagementsPage() {
                   <li key={e.id}>
                     <a
                       href={href({ name: "engagement", id: e.id })}
-                      className={`${PANEL} group flex flex-wrap items-center gap-4 transition hover:border-indigo-300 hover:shadow-md`}
+                      className={`${PANEL} group flex flex-wrap items-center gap-4 transition hover:border-green-400 hover:shadow-md`}
                     >
                       <span
                         aria-hidden="true"
-                        className="grid size-11 shrink-0 place-items-center rounded-lg bg-indigo-50 text-lg font-semibold text-indigo-700 uppercase"
+                        className="grid size-11 shrink-0 place-items-center rounded-lg bg-green-100 text-lg font-semibold text-green-800 uppercase"
                       >
                         {e.client_name.charAt(0)}
                       </span>
@@ -148,7 +148,7 @@ export function EngagementsPage() {
                       )}
                       <span
                         aria-hidden="true"
-                        className="text-xl text-slate-300 group-hover:text-indigo-600"
+                        className="text-xl text-slate-300 group-hover:text-green-600"
                       >
                         →
                       </span>

@@ -29,7 +29,7 @@ function HomeHeader() {
     <header className="bg-slate-900 text-white shadow-md">
       <div className="mx-auto flex max-w-6xl items-center px-6 py-3.5">
         <a href="#/" className="flex items-center gap-3 text-lg font-semibold tracking-tight">
-          <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-indigo-500">
+          <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-green-300 text-green-950">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor">
               <path d="M6 3h9l4 4v14H6z M9 12h7 M9 16h7 M9 8h3" strokeWidth="1.8" />
             </svg>
