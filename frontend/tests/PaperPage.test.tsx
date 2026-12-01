@@ -40,6 +40,7 @@ const content = (changes: Record<string, unknown> = {}) => ({
     periods: [{ kind: "current", reporting_date: "2026-03-31", book_balance: "1000.00" }],
   },
   accounting_framework: null,
+  ageing_method: ["Made-up age rule"],
   report_date: null,
   scope: null,
   objective: { objective: "To record the work.", standards: ["SA 505"], note: "Not confirmed." },
@@ -128,6 +129,8 @@ describe("working paper screen", () => {
       "Exception checks. Each bill was tested. 1 flag.",
     );
     expect(screen.getByText("Schedule III Division II.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "How Schedule III ages are counted" })).toBeInTheDocument();
+    expect(screen.getByText("Made-up age rule")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Download draft PDF/ })).toHaveAttribute(
       "href",
       `/api/engagements/${ID}/paper/pdf?version=current`,

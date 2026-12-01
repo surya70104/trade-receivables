@@ -525,6 +525,16 @@ function Document({ id, first }: { id: string; first: Paper }) {
             .join(". ")}
           .
         </p>
+        {content.ageing_method && (
+          <div>
+            <h3 className="text-sm font-medium">How Schedule III ages are counted</h3>
+            <ul className="list-disc pl-5 text-sm">
+              {content.ageing_method.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         <DetailEditor
           engagementId={id}
           kind="accounting_framework"

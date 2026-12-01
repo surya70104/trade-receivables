@@ -195,6 +195,9 @@ class ConfirmationOut(BaseModel):
     # The customer's figure minus the books.
     difference: Decimal | None
     alerts: list[str]
+    # Each of these stops sign-off.
+    unanswered: bool = False
+    necessary_reply_missing: bool = False
     allowed_actions: list[Action]
     # Newest first.
     history: list[EntryOut]

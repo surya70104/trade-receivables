@@ -115,6 +115,8 @@ def _out(
         replied_amount=state.replied_amount,
         difference=state.difference,
         alerts=list(state.alerts),
+        unanswered=state.unanswered,
+        necessary_reply_missing=state.necessary_reply_missing,
         allowed_actions=list(state.allowed),
         history=[
             EntryOut.model_validate(

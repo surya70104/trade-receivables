@@ -44,12 +44,13 @@ from oak_receivables.services.other_exceptions import other_exceptions
 from oak_receivables.services.party_summary import party_summary
 from oak_receivables.services.procedures import list_procedures
 from oak_receivables.services.signoff_blocks import blockers
+from oak_receivables.services.statutory import AGE_METHOD
 from oak_receivables.services.statutory_report import statutory_ageing
 
 # More rows than the upload limit allows, so every row is included.
 EVERY_ROW = 1_000_000
 TOP_CUSTOMERS = 10
-FORMAT = 3
+FORMAT = 4
 
 PROVISIONAL_NOTE = (
     "PROVISIONAL TEST VERSION. The rules and wording are not confirmed by a CA. Not for a real "
@@ -209,6 +210,7 @@ def build_content(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
             latest_text(session, engagement_id, "accounting_framework")
         ),
         "report_date": _text_out(latest_text(session, engagement_id, "report_date")),
+        "ageing_method": list(AGE_METHOD),
         "scope": _text_out(latest_text(session, engagement_id, "scope")),
         "objective": {"objective": OBJECTIVE, "standards": STANDARDS, "note": STANDARDS_NOTE},
         "tie_out": checks,

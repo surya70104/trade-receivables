@@ -5,6 +5,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any, get_args
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -144,6 +145,76 @@ def test_a_customer_taken_off_the_list_can_come_back() -> None:
 
 def test_a_follow_up_is_waiting_again() -> None:
     assert after(SENT, NO_REPLY, Step("follow_up")).status == "waiting"
+
+
+FOLLOW_UP = Step("follow_up")
+NEGATIVE = Step("sent", reply_necessary=False, request_type="negative")
+UNDELIVERED = Step("undelivered")
+SUFFICIENT = did("alternative", "sufficient")
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        (SENT, FOLLOW_UP),
+        (SENT, NO_REPLY, FOLLOW_UP),
+        (SENT, NO_REPLY, FOLLOW_UP, NO_REPLY),
+        (SENT, NO_REPLY, did("alternative", "not_sufficient")),
+        (SENT, FOLLOW_UP, reply(direct=False)),
+        (SENT, FOLLOW_UP, reply(direct=False), did("reliability", "unreliable")),
+        # A reply that later proves unreliable does not end the earlier non-response.
+        (SENT, NO_REPLY, reply(), did("reliability", "unreliable")),
+        (SENT, UNDELIVERED, SENT),
+        # A negative request afterwards cannot stand in for the unanswered positive one.
+        (SENT, UNDELIVERED, NEGATIVE),
+        (SENT, UNDELIVERED, NEGATIVE, NO_REPLY),
+        (NEGATIVE, UNDELIVERED),
+    ],
+)
+def test_a_non_response_stays_open_until_it_is_dealt_with(steps: tuple[Step, ...]) -> None:
+    assert after(*steps).unanswered
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        (),
+        (SENT,),
+        (SENT, FOLLOW_UP, reply()),
+        (SENT, NO_REPLY, SUFFICIENT),
+        (SENT, FOLLOW_UP, NO_REPLY, SUFFICIENT),
+        (SENT, FOLLOW_UP, reply(direct=False), did("reliability", "reliable")),
+        (SENT, NO_REPLY, reply(), did("reliability", "unreliable"), did("reliability", "reliable")),
+        (NEGATIVE, NO_REPLY),
+        (NEGATIVE, FOLLOW_UP, NO_REPLY),
+        (NEGATIVE, UNDELIVERED, NEGATIVE, NO_REPLY),
+        (Step("withdrawn"),),
+    ],
+)
+def test_nothing_is_left_open_once_it_is_dealt_with(steps: tuple[Step, ...]) -> None:
+    assert not after(*steps).unanswered
+
+
+def test_a_follow_up_says_that_sign_off_stays_blocked() -> None:
+    assert after(SENT, FOLLOW_UP).alerts == (rules.FOLLOW_UP_ONLY,)
+    assert after(SENT).alerts == ()
+    assert after(NEGATIVE, FOLLOW_UP).alerts == ()
+
+
+@pytest.mark.parametrize(
+    "steps",
+    [
+        (NECESSARY,),
+        (NECESSARY, NO_REPLY, SUFFICIENT),
+        (NECESSARY, reply(direct=False)),
+        (NECESSARY, reply(), did("reliability", "unreliable")),
+        (Step("refused", outcome="reasonable", reply_necessary=True), SUFFICIENT),
+        (NECESSARY, UNDELIVERED, NEGATIVE, NO_REPLY),
+    ],
+)
+def test_a_necessary_reply_is_missing_until_a_usable_one_arrives(steps: tuple[Step, ...]) -> None:
+    assert after(*steps).necessary_reply_missing
+    assert not after(*steps, reply()).necessary_reply_missing
 
 
 def test_every_status_and_action_is_covered_by_the_rules() -> None:

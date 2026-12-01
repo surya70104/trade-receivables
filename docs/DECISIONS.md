@@ -513,6 +513,7 @@ flags, a recorded misstatement, paragraphs 9 and 13, unfinished procedure cards 
 information. **Consequences to decide:** recording a follow-up after "no reply" returns the
 request to "waiting", and recording other procedures as "not enough" also ends the paragraph
 12 block, although the evidence is still missing; both then rest on the written evaluation.
+**Both are closed by DEC-33.**
 
 ## DEC-32: Schedule III age boundaries (1 Dec 2026)
 
@@ -547,3 +548,43 @@ before the year-end). The backend alone places bills; the screens and the PDF sh
 
 No saved data changes: columns are worked out each time a report is made. A copy of the paper
 signed before this change keeps the figures it was signed with.
+
+## DEC-33: Stronger sign-off blocks; age rules in the paper (1 Dec 2026)
+
+**Source:** answers the owner passed on from a CA (no reviewer name or date recorded, at the
+owner's wish), then the owner's instruction "build". **Still provisional.** Checked against the
+saved copy of ICAI SA 505: paragraphs 12 (other procedures for each non-response), 13 (they
+cannot replace a necessary reply) and A7 (a follow-up is another request).
+
+**Signing and approval are now also blocked when:**
+
+1. **A non-response is still open.** It opens when a positive request is followed up, gets no
+   reply, or comes back undelivered, or a negative one comes back undelivered. Only a usable
+   reply or other procedures recorded as enough end it. If that reply is later found
+   unreliable, it opens again. A negative request sent afterwards does not end an open
+   positive one.
+2. **Other procedures are recorded as not enough** (paragraphs 12 and 16).
+3. **A reply marked as necessary has not been obtained** (paragraph 13), whatever other
+   procedures are recorded. Sending a negative request no longer clears that mark.
+
+**Consequences.** The app has no step for deciding the effect on the audit and the opinion
+under SA 705 (the CA suggested an escalation workflow; it is not defined or built). So while
+block 3 applies, the paper cannot be signed. The "necessary" answer is asked again only when a
+request is sent or a refusal is recorded.
+
+**Still not blocks:** a customer chosen but not asked; a request sent and still waiting with no
+follow-up, no-reply or return recorded; an unreliable first reply where no non-response was
+open (a necessary one still blocks).
+
+**Age rules in the paper:** section 1 now states the starting date, the limits (DEC-32) and the
+calendar-anniversary and leap-year reading, on screen and in the PDF (paper layout 4; copies
+signed earlier still print).
+
+**Due date, no change.** The CA first suggested using the company's normal credit period when
+no due date was agreed, then withdrew it. The saved Guidance Note copy (page 37) says to use
+the transaction date.
+
+**Not built from the same answers:** loss-allowance, related-party and director detail
+fields; a block for any book difference even with a recorded reason (it conflicts with the
+earlier instruction); further report sections; a block for old or disputed balances with no
+allowance. Several citations in the answers were not checked.

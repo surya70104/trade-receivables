@@ -117,6 +117,10 @@ UNDELIVERED = (
     "Returned undelivered: this counts as a non-response. Perform other audit procedures "
     "(SA 505 paragraphs 6(d) and 12)."
 )
+FOLLOW_UP_ONLY = (
+    "A follow-up is not evidence. Sign-off stays blocked until a usable reply arrives or other "
+    "procedures give enough evidence (SA 505 paragraphs 12 and A7)."
+)
 DOUBT = "Get more evidence to resolve the doubt about this reply (SA 505 paragraph 10)."
 UNRELIABLE = (
     "The reply is not reliable: consider the effect on the assessed risks, including fraud, "
@@ -160,6 +164,11 @@ class State:
     alerts: tuple[str, ...]
     # The type of the latest request sent.
     request_type: RequestType | None = None
+    # These two stop sign-off (DEC-33). A positive request was followed up, went unanswered
+    # or came back, or a negative one came back, and nothing has since dealt with it.
+    unanswered: bool = False
+    # A reply the auditor marked as necessary has not been obtained (paragraph 13).
+    necessary_reply_missing: bool = False
 
     @property
     def needs_work(self) -> bool:
@@ -176,35 +185,54 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
     usable_reply = False
     alternative: str | None = None
     request: RequestType | None = None
+    # The type of request whose non-response is not yet dealt with, if any.
+    open_response: RequestType | None = None
+    # What the latest usable reply dealt with; it comes back if that reply proves unreliable.
+    answered: RequestType | None = None
 
     def compared() -> Status:
         return "agrees" if replied == book_amount else "difference"
 
     for step in steps:
-        if step.reply_necessary is not None:
+        negative_request = step.action == "sent" and step.request_type == "negative"
+        # Sending a negative request cannot take back that a positive reply is necessary.
+        if step.reply_necessary is not None and not (negative_request and necessary):
             necessary = step.reply_necessary
         if step.action == "sent":
             status, refused, alternative = "waiting", None, None
             request = "negative" if step.request_type == "negative" else "positive"
+            # A negative request sent again repairs only a negative one that came back.
+            if request == "negative" and open_response == "negative":
+                open_response = None
         elif step.action == "follow_up":
             status = "waiting"
+            if request != "negative":
+                open_response = "positive"
         elif step.action == "reply":
             replied, alternative = step.amount, None
             usable_reply = bool(step.direct)
             # A reply that did not come straight to the auditor raises doubt (A11).
             status = compared() if step.direct else "check_reply"
+            if usable_reply:
+                answered, open_response = open_response or answered, None
         elif step.action == "reliability":
             usable_reply = step.outcome == "reliable"
             if not usable_reply:
                 status = "unreliable"
-            elif status in ("check_reply", "unreliable"):
-                status = compared()
+                open_response = open_response or answered
+            else:
+                answered, open_response = open_response or answered, None
+                if status in ("check_reply", "unreliable"):
+                    status = compared()
             # Otherwise the reply was already in use, so what was concluded about it stays.
         elif step.action == "no_reply":
             # Silence after a negative request confirms nothing.
             status = "no_disagreement" if request == "negative" else "no_response"
+            if request != "negative":
+                open_response = "positive"
         elif step.action == "undelivered":
             status = "undelivered"
+            open_response = open_response or request or "positive"
         elif step.action == "investigated":
             status = "misstatement" if step.outcome == "misstatement" else "difference_explained"
         elif step.action == "alternative":
@@ -212,6 +240,8 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
             status = (
                 "alternative_done" if step.outcome == "sufficient" else "alternative_insufficient"
             )
+            if step.outcome == "sufficient":
+                open_response = answered = None
         elif step.action == "refused":
             status, refused, alternative = "refused", step.outcome, None
         elif step.action == "withdrawn":
@@ -233,6 +263,8 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
         alerts.append(UNDELIVERED)
     elif status == "alternative_insufficient":
         alerts.append(MORE_EVIDENCE)
+    if status == "waiting" and open_response is not None and request != "negative":
+        alerts.append(FOLLOW_UP_ONLY)
     if status == "check_reply":
         alerts.append(DOUBT)
     elif status == "unreliable":
@@ -260,4 +292,6 @@ def evaluate(book_amount: Decimal, steps: Sequence[Step]) -> State:
         difference=None if replied is None else replied - book_amount,
         alerts=tuple(alerts),
         request_type=request,
+        unanswered=open_response is not None and status != "withdrawn",
+        necessary_reply_missing=bool(necessary) and not usable_reply and status != "withdrawn",
     )

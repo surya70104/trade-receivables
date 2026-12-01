@@ -78,6 +78,8 @@ export interface PaperContent {
   };
   accounting_framework: PaperText | null;
   report_date: PaperText | null;
+  // Absent from a copy signed before it existed.
+  ageing_method?: string[];
   scope: PaperText | null;
   objective: { objective: string; standards: string[]; note: string };
   tie_out: { years: { kind: Year; checks: { result: string }[] }[] };

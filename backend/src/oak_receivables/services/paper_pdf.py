@@ -262,6 +262,10 @@ def _header(out: _Writer, content: dict[str, Any], signatures: Sequence[Signatur
     preparer, reviewer = _who(signatures)
     out.add(f"Preparer: {preparer}")
     out.add(f"Reviewer: {reviewer}")
+    if content.get("ageing_method"):
+        out.add("How Schedule III ages are counted", "sub")
+        for line in content["ageing_method"]:
+            out.add(line)
     out.add("Scope", "sub")
     scope = content["scope"]
     out.add(scope["body"] if scope else "No scope has been written.")

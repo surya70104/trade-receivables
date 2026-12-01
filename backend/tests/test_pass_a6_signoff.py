@@ -120,7 +120,6 @@ def test_each_sa505_block_stops_signing_until_it_is_dealt_with(
         [],
         [SENT],
         [SENT, {**REPLY, "direct": False}, {"action": "reliability", "outcome": "unreliable"}],
-        [SENT, {"action": "no_reply"}, {"action": "alternative", "outcome": "not_sufficient"}],
         [SENT, REPLY, {"action": "investigated", "outcome": "misstatement"}],
         [
             {
@@ -132,7 +131,7 @@ def test_each_sa505_block_stops_signing_until_it_is_dealt_with(
             {"action": "no_reply"},
         ],
     ],
-    ids=["chosen", "waiting", "unreliable", "not-enough", "misstatement", "silent-negative"],
+    ids=["chosen", "waiting", "unreliable", "misstatement", "silent-negative"],
 )
 def test_matters_without_an_approved_rule_do_not_block(
     client: TestClient,  # noqa: F811
@@ -142,6 +141,52 @@ def test_matters_without_an_approved_rule_do_not_block(
     steps(client, engagement, item, *entries)
 
     assert blocking(client, engagement) == []
+
+
+FOLLOW_UP = {"action": "follow_up", "control_confirmed": True}
+NO_REPLY = {"action": "no_reply"}
+NOT_ENOUGH = {"action": "alternative", "outcome": "not_sufficient"}
+ENOUGH = {"action": "alternative", "outcome": "sufficient"}
+
+
+@pytest.mark.parametrize(
+    ("entries", "words", "clear"),
+    [
+        ([SENT, FOLLOW_UP], "a follow-up is not evidence", REPLY),
+        ([SENT, NO_REPLY, FOLLOW_UP], "a follow-up is not evidence", REPLY),
+        ([SENT, NO_REPLY, NOT_ENOUGH], "did not give enough evidence", ENOUGH),
+    ],
+    ids=["follow-up", "follow-up-after-no-reply", "not-enough"],
+)
+def test_a_follow_up_or_weak_other_procedures_keep_signing_blocked(
+    client: TestClient,  # noqa: F811
+    entries: list[dict[str, Any]],
+    words: str,
+    clear: dict[str, Any],
+) -> None:
+    engagement, item = ready(client)
+    steps(client, engagement, item, *entries)
+
+    [block] = blocking(client, engagement)
+    assert block.startswith("Confirmation C001:") and words in block
+    refused = sign(client, engagement)
+    assert refused.status_code == 409 and words in refused.json()["detail"]
+
+    steps(client, engagement, item, clear)
+    assert words not in " ".join(blocking(client, engagement))
+
+
+def test_a_necessary_reply_blocks_even_with_other_procedures(
+    client: TestClient,  # noqa: F811
+) -> None:
+    engagement, item = ready(client)
+    steps(client, engagement, item, {**SENT, "reply_necessary": True}, NO_REPLY, ENOUGH)
+
+    [block] = blocking(client, engagement)
+    assert "paragraph 13" in block and "SA 705" in block
+    refused = sign(client, engagement)
+    assert refused.status_code == 409 and "paragraph 13" in refused.json()["detail"]
+    assert paper(client, engagement)["signatures"] == []
 
 
 def test_a_book_difference_blocks_until_a_reason_is_recorded(client: TestClient) -> None:  # noqa: F811

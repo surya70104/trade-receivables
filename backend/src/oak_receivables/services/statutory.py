@@ -35,6 +35,18 @@ COLUMNS: tuple[Column, ...] = (
     Column(UNBILLED_NOT_GIVEN, "Unbilled status not given"),
 )
 
+# Printed in section 1 of the paper (DEC-33). Keep it in step with the rules below.
+AGE_METHOD: tuple[str, ...] = (
+    "Age runs from the due date agreed with the customer, in writing or orally. Where none was "
+    "agreed, it runs from the transaction date. The bill date is not used. A bill due on or "
+    "after the year-end is Not due.",
+    "Exactly 6 months is 6 months to 1 year; exactly 1 year is 1-2 years; exactly 2 years is "
+    "2-3 years. Exactly 3 years stays in 2-3 years: More than 3 years means over 3 years.",
+    "Ages follow calendar anniversaries, not counts of days. Where a month is shorter, its "
+    "last day is the anniversary: from 29 February 2024, one year is reached on 28 February "
+    "2025. A system that counts 365 days can put a bill in a different group.",
+)
+
 NOT_GIVEN_ROW = "not_given"
 _QUALITIES = (
     ("good", "considered good"),

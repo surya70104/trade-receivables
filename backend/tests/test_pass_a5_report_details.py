@@ -47,6 +47,26 @@ def test_section_one_says_what_is_not_recorded(client: TestClient) -> None:  # n
         assert line in words
 
 
+def test_section_one_states_how_ages_are_counted(client: TestClient) -> None:  # noqa: F811
+    engagement = engagement_with_bills(client)
+
+    rules = " ".join(paper(client, engagement)["content"]["ageing_method"])
+
+    for words in (
+        "transaction date",
+        "The bill date is not used",
+        "exactly 1 year is 1-2 years",
+        "exactly 2 years is 2-3 years",
+        "More than 3 years means over 3 years",
+        "28 February 2025",
+    ):
+        assert words in rules
+    printed = section_one(client, engagement)
+    assert "How Schedule III ages are counted" in printed
+    assert "exactly 2 years is 2-3 years" in printed
+    assert "calendar anniversaries" in printed
+
+
 def test_the_typed_details_are_printed(client: TestClient) -> None:  # noqa: F811
     engagement = engagement_with_bills(client)
 

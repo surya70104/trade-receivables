@@ -164,3 +164,6 @@ Open after Pass A: loss-allowance and related-party fields (no agreed list); oth
 flags (no agreed triggers); blocks without an approved rule (listed in DEC-31); CA
 confirmation of the age boundaries (set by the owner's instruction, DEC-32); currency of the standards; role permissions; AR Ageing
 sharing; two review lenses; a history of earlier book balances and settings.
+
+**Later:** the two sign-off gaps are closed and section 1 states the ageing rules (DEC-33).
+There is still no step for recording the effect on the audit opinion under SA 705.

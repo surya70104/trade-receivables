@@ -75,7 +75,7 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 | R-14 | If the refusal is unreasonable, or alternatives do not give relevant and reliable evidence: communicate with those charged with governance and determine the effect on the audit and opinion | 9 | tested (provisional) |
 | R-15 | Resolve doubts about a reply's reliability; if a reply is unreliable, evaluate the effect on risk assessment and other procedures | 10-11 | tested (provisional) |
 | R-16 | Perform alternative procedures for each non-response. A non-response includes a missing or incomplete reply to a positive request, or a request returned undelivered | 6, 12 | tested (provisional) |
-| R-17 | Where a reply to a positive request is necessary, alternatives are not enough; if it is not obtained, determine the effect on the audit and opinion under SA 705 | 13 | tested (provisional) |
+| R-17 | Where a reply to a positive request is necessary, alternatives are not enough; if it is not obtained, determine the effect on the audit and opinion under SA 705. Sign-off is blocked (DEC-33); no step records the SA 705 decision | 13 | tested (provisional) |
 | R-18 | Investigate exceptions to decide whether they indicate misstatement | 14 | tested (provisional) |
 | R-19 | Negative confirmations are not the sole substantive procedure unless all four conditions hold: low assessed risk with evidence that controls operate; many small, similar items; very low expected exception rate; no known reason for recipients to disregard requests | 15 | tested (provisional) |
 | R-20 | Evaluate whether the results give relevant and reliable evidence or more work is needed | 16 | open |
