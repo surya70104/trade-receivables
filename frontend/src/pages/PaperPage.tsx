@@ -1,0 +1,594 @@
+// The working paper: the nine sections in short, the scope and conclusion, sign-off by typed
+// name, and the PDF. The PDF is the full paper.
+import { type FormEvent, type ReactNode, useState } from "react";
+
+import { ApiError, getEngagement } from "../api";
+import { LoadFailed } from "../components/AgeingParts";
+import { EngagementHeading } from "../components/EngagementHeading";
+import { TextField, Tick } from "../components/Fields";
+import { formatTime } from "../components/FlagCard";
+import { BUTTON, BUTTON_PLAIN, CARD, ErrorMessage, Loading, Success } from "../components/Messages";
+import { ProvisionalBanner } from "../components/ProvisionalBanner";
+import { YEAR_NAME, formatDate, formatMoney } from "../format";
+import {
+  type AiPreview,
+  type Paper,
+  type PaperState,
+  type PaperText,
+  getAiPreview,
+  getPaper,
+  pdfUrl,
+  requestAiDraft,
+  reviewPaper,
+  savePaperText,
+  signPaper,
+} from "../paperApi";
+import { type Route, href } from "../router";
+import { useAction } from "../useAction";
+import { useLoad } from "../useLoad";
+
+export const STATE_TEXT: Record<PaperState, [string, string]> = {
+  draft: ["Draft. Not signed.", "bg-slate-200"],
+  signed: ["Signed by the preparer. Waiting for review.", "bg-amber-100"],
+  approved: ["Approved by the reviewer.", "bg-green-100"],
+  returned: ["Returned by the reviewer. The preparer must sign again.", "bg-red-100"],
+  changed_since_signed: [
+    "Changed after it was signed. The preparer must sign again.",
+    "bg-red-100",
+  ],
+  changed_since_approved: [
+    "Changed after approval. The approval covers only the signed copy.",
+    "bg-red-100",
+  ],
+};
+
+const ACTION_TEXT = {
+  prepared: "Signed by preparer",
+  approved: "Approved by reviewer",
+  returned: "Returned by reviewer",
+};
+
+type Update = (paper: Paper, message: string) => void;
+
+function Section({ number, title, children }: { number: number; title: string; children: ReactNode }) {
+  const headingId = `section-${number}`;
+  return (
+    <section className={`${CARD} space-y-2`} aria-labelledby={headingId}>
+      <h2 id={headingId} className="font-medium">
+        {number}. {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** The scope or the conclusion. What is typed counts only once it is saved. */
+function TextEditor({
+  engagementId,
+  kind,
+  label,
+  saved,
+  text,
+  onText,
+  onUpdate,
+}: {
+  engagementId: string;
+  kind: "scope" | "conclusion";
+  label: string;
+  saved: PaperText | null;
+  text: string;
+  onText: (text: string) => void;
+  onUpdate: Update;
+}) {
+  const [name, setName] = useState("");
+  const action = useAction();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void action.run(async () => {
+      if (!text.trim() || !name.trim()) {
+        throw new ApiError("Write the text and type your name.", null);
+      }
+      const paper = await savePaperText(engagementId, kind, text.trim(), name.trim());
+      onText(paper.content[kind]?.body ?? "");
+      onUpdate(paper, `${label} saved.`);
+    });
+  };
+  return (
+    <form onSubmit={submit} className="max-w-3xl space-y-2">
+      {saved?.source === "ai" && (
+        <p className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm">
+          <strong>AI draft.</strong> Written by {saved.model} and not yet edited by the auditor.
+          Check every statement before you save or sign it.
+        </p>
+      )}
+      {saved && saved.source === "auditor" && (
+        <p className="text-xs text-slate-500">Saved by {saved.saved_by} (identity not checked)</p>
+      )}
+      <TextField
+        id={`${kind}-text`}
+        label={label}
+        rows={kind === "scope" ? 3 : 8}
+        max={20000}
+        value={text}
+        onChange={onText}
+      />
+      <TextField
+        id={`${kind}-name`}
+        label={`Your name, to save the ${label.toLowerCase()}`}
+        max={100}
+        value={name}
+        onChange={setName}
+      />
+      <button type="submit" className={BUTTON_PLAIN} disabled={action.busy}>
+        {action.busy ? "Saving…" : `Save ${label.toLowerCase()}`}
+      </button>
+      <ErrorMessage error={action.error} />
+    </form>
+  );
+}
+
+function AiPanel({
+  engagementId,
+  paper,
+  onText,
+  onUpdate,
+}: {
+  engagementId: string;
+  paper: Paper;
+  onText: (text: string) => void;
+  onUpdate: Update;
+}) {
+  const [preview, setPreview] = useState<AiPreview | null>(null);
+  const [name, setName] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const reading = useAction();
+  const drafting = useAction();
+  const draft = () =>
+    void drafting.run(async () => {
+      if (!name.trim() || !agreed) {
+        throw new ApiError("Type your name and tick the box to send the figures.", null);
+      }
+      const result = await requestAiDraft(engagementId, name.trim());
+      onText(result.content.conclusion?.body ?? "");
+      setAgreed(false);
+      onUpdate(result, "AI draft saved. Check it before you sign.");
+    });
+  return (
+    <div className="max-w-3xl space-y-2 border-t pt-2">
+      <h3 className="text-sm font-medium">AI draft (optional)</h3>
+      {!paper.ai.available && <p className="text-sm text-slate-600">{paper.ai.reason}</p>}
+      <button
+        type="button"
+        className={BUTTON_PLAIN}
+        disabled={reading.busy}
+        onClick={() =>
+          preview
+            ? setPreview(null)
+            : void reading.run(async () => setPreview(await getAiPreview(engagementId)))
+        }
+      >
+        {preview ? "Hide what would be sent" : "See what would be sent to the AI"}
+      </button>
+      <ErrorMessage error={reading.error} />
+      {preview && (
+        <div className="space-y-1 text-xs">
+          <p>
+            Only these instructions and figures. No client name, customer names or codes, notes or
+            files.
+          </p>
+          <pre className="max-h-64 overflow-auto rounded bg-slate-100 p-2 whitespace-pre-wrap">
+            {preview.instructions}
+            {"\n\n"}
+            {JSON.stringify(preview.data, null, 2)}
+          </pre>
+        </div>
+      )}
+      {paper.ai.available && (
+        <>
+          <Tick checked={agreed} onChange={setAgreed}>
+            Send these figures to the Claude API (a paid outside service) and replace the saved
+            conclusion with its draft. Earlier versions are kept.
+          </Tick>
+          <TextField
+            id="ai-name"
+            label="Your name, to ask for the draft"
+            max={100}
+            value={name}
+            onChange={setName}
+          />
+          <button type="button" className={BUTTON_PLAIN} disabled={drafting.busy} onClick={draft}>
+            {drafting.busy ? "Writing the draft…" : "Write AI draft"}
+          </button>
+          <ErrorMessage error={drafting.error} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function SignForm({
+  engagementId,
+  paper,
+  unsaved,
+  onUpdate,
+}: {
+  engagementId: string;
+  paper: Paper;
+  unsaved: boolean;
+  onUpdate: Update;
+}) {
+  const [name, setName] = useState("");
+  const [read, setRead] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const action = useAction();
+  const openItems = paper.content.open_items;
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void action.run(async () => {
+      if (!name.trim() || !read || (openItems.length > 0 && !seen)) {
+        throw new ApiError("Type your name and tick each box.", null);
+      }
+      const result = await signPaper(engagementId, {
+        name: name.trim(),
+        content_hash: paper.content_hash,
+        confirm: read,
+        acknowledge_open_items: seen,
+      });
+      setName("");
+      setRead(false);
+      setSeen(false);
+      onUpdate(result, "Paper signed as preparer.");
+    });
+  };
+  const stopped = unsaved
+    ? ["Save your text first (or reload to drop the changes)."]
+    : paper.blockers;
+  return (
+    <form onSubmit={submit} className="max-w-2xl space-y-2" aria-label="Sign as preparer">
+      <h3 className="font-medium">Preparer</h3>
+      {stopped.map((reason) => (
+        <p key={reason} className="text-sm text-red-800">
+          {reason}
+        </p>
+      ))}
+      <Tick checked={read} onChange={setRead}>
+        I have read the whole paper (the PDF has all nine sections), including the conclusion, and I
+        take responsibility for it.
+      </Tick>
+      {openItems.length > 0 && (
+        <Tick checked={seen} onChange={setSeen}>
+          I have seen the {openItems.length} unfinished{" "}
+          {openItems.length === 1 ? "item" : "items"} listed in section 9.
+        </Tick>
+      )}
+      <TextField
+        id="sign-name"
+        label="Preparer's name (typed, identity not checked)"
+        max={100}
+        value={name}
+        onChange={setName}
+      />
+      <button type="submit" className={BUTTON} disabled={action.busy || stopped.length > 0}>
+        {action.busy ? "Signing…" : "Sign as preparer"}
+      </button>
+      <ErrorMessage error={action.error} />
+    </form>
+  );
+}
+
+function ReviewForm({
+  engagementId,
+  preparedId,
+  changed,
+  onUpdate,
+}: {
+  engagementId: string;
+  preparedId: number;
+  changed: boolean;
+  onUpdate: Update;
+}) {
+  const [name, setName] = useState("");
+  const [note, setNote] = useState("");
+  const [read, setRead] = useState(false);
+  const action = useAction();
+  const decide = (decision: "approved" | "returned") =>
+    void action.run(async () => {
+      if (!name.trim() || !read) throw new ApiError("Type your name and tick the box.", null);
+      if (decision === "returned" && !note.trim()) {
+        throw new ApiError("Say why you are returning the paper.", null);
+      }
+      const result = await reviewPaper(engagementId, {
+        prepared_id: preparedId,
+        name: name.trim(),
+        decision,
+        note: note.trim(),
+        confirm: read,
+      });
+      onUpdate(result, decision === "approved" ? "Paper approved." : "Paper returned.");
+    });
+  return (
+    <div className="max-w-2xl space-y-2" role="group" aria-label="Review">
+      <h3 className="font-medium">Reviewer</h3>
+      <p className="text-sm text-slate-600">
+        Read the signed PDF. The reviewer's name must differ from the preparer's. The app cannot
+        check that two different people typed the names.
+      </p>
+      {changed && (
+        <p className="text-sm text-red-800">
+          The paper changed after signing, so it can only be returned.
+        </p>
+      )}
+      <Tick checked={read} onChange={setRead}>
+        I have read the signed copy.
+      </Tick>
+      <TextField
+        id="review-note"
+        label="Review note (needed to return)"
+        rows={2}
+        max={2000}
+        value={note}
+        onChange={setNote}
+      />
+      <TextField
+        id="review-name"
+        label="Reviewer's name (typed, identity not checked)"
+        max={100}
+        value={name}
+        onChange={setName}
+      />
+      <div className="flex gap-2">
+        <button
+          type="button"
+          className={BUTTON}
+          disabled={action.busy || changed}
+          onClick={() => decide("approved")}
+        >
+          Approve
+        </button>
+        <button
+          type="button"
+          className={BUTTON_PLAIN}
+          disabled={action.busy}
+          onClick={() => decide("returned")}
+        >
+          Return to preparer
+        </button>
+      </div>
+      <ErrorMessage error={action.error} />
+    </div>
+  );
+}
+
+function Link({ to, children }: { to: Exclude<Route, { name: "not-found" }>; children: ReactNode }) {
+  return (
+    <a className="text-sm underline" href={href(to)}>
+      {children}
+    </a>
+  );
+}
+
+function Document({ id, first }: { id: string; first: Paper }) {
+  const [paper, setPaper] = useState(first);
+  const [scope, setScope] = useState(first.content.scope?.body ?? "");
+  const [conclusion, setConclusion] = useState(first.content.conclusion?.body ?? "");
+  const [message, setMessage] = useState("");
+  const update: Update = (next, text) => {
+    setPaper(next);
+    setMessage(text);
+  };
+
+  const { content, signatures } = paper;
+  const unsaved =
+    scope !== (content.scope?.body ?? "") || conclusion !== (content.conclusion?.body ?? "");
+  const results = content.tie_out.years.flatMap((y) => y.checks.map((c) => c.result));
+  const count = (result: string) => results.filter((r) => r === result).length;
+  const answered = content.exceptions.items.filter((f) => f.response).length;
+  const waiting = signatures[0]?.action === "prepared" ? signatures[0] : null;
+  const hasSigned = signatures.some((s) => s.action === "prepared");
+  const title = (index: number) => content.sections[index] ?? "";
+
+  return (
+    <div className="space-y-4">
+      <p className={`rounded px-3 py-2 font-medium ${STATE_TEXT[paper.state][1]}`}>
+        {STATE_TEXT[paper.state][0]}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <a className={BUTTON_PLAIN} href={pdfUrl(id, "current")} download>
+          Download draft PDF (as it is now)
+        </a>
+        {hasSigned && (
+          <a className={BUTTON_PLAIN} href={pdfUrl(id, "signed")} download>
+            Download signed PDF
+          </a>
+        )}
+      </div>
+      {message && <Success>{message}</Success>}
+
+      <Section number={1} title={title(0)}>
+        <p className="text-sm">
+          {content.header.client_name}, engagement {content.header.reference}.{" "}
+          {content.header.periods
+            .map(
+              (p) =>
+                `${YEAR_NAME[p.kind]} ended ${formatDate(p.reporting_date)}, book balance ${
+                  p.book_balance === null ? "not entered" : formatMoney(p.book_balance)
+                }`,
+            )
+            .join(". ")}
+          .
+        </p>
+        <TextEditor
+          engagementId={id}
+          kind="scope"
+          label="Scope"
+          saved={content.scope}
+          text={scope}
+          onText={setScope}
+          onUpdate={update}
+        />
+      </Section>
+      <Section number={2} title={title(1)}>
+        <p className="text-sm">{content.objective.objective}</p>
+        <ul className="list-disc pl-5 text-sm">
+          {content.objective.standards.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p className="text-sm text-slate-600">{content.objective.note}</p>
+      </Section>
+      <Section number={3} title={title(2)}>
+        <p className="text-sm">
+          Checks passed: {count("passed")} · failed: {count("failed")} · not checked:{" "}
+          {count("not_checked")}
+        </p>
+        <Link to={{ name: "checks", id }}>Open total checks</Link>
+      </Section>
+      <Section number={4} title={title(3)}>
+        <p className="text-sm">
+          Procedure cards: {content.procedures.filter((c) => !c.current.withdrawn).length}
+        </p>
+        <Link to={{ name: "procedures", id }}>Open procedure cards</Link>
+      </Section>
+      <Section number={5} title={title(4)}>
+        <ul className="text-sm">
+          {content.ageing.statutory.years.map((y) => (
+            <li key={y.kind}>
+              {YEAR_NAME[y.kind]}: {formatMoney(y.total_in_tables.amount)} in Schedule III tables.{" "}
+              {y.disclosure_status}
+            </li>
+          ))}
+        </ul>
+        {content.ageing.top_customers[0] && (
+          <p className="text-sm">
+            Largest current-year customer: {content.ageing.top_customers[0].party_code},{" "}
+            {formatMoney(content.ageing.top_customers[0].current.net)}
+            {content.ageing.top_customers[0].current.share_percent
+              ? ` (${content.ageing.top_customers[0].current.share_percent}%)`
+              : ""}
+            . Flags for balances over 3 years: {content.ageing.over_three_years.length}.
+          </p>
+        )}
+        <Link to={{ name: "schedule-iii", id, year: "current" }}>Open Schedule III ageing</Link>
+      </Section>
+      <Section number={6} title={title(5)}>
+        <p className="text-sm">
+          Customers: {content.confirmations.summary.customers} · chosen:{" "}
+          {content.confirmations.summary.chosen} · still needing work:{" "}
+          {content.confirmations.summary.needs_work}
+        </p>
+        <p className="text-sm text-slate-600">{content.confirmations.note}</p>
+        <Link to={{ name: "confirmations", id, show: "all", page: 1 }}>Open confirmations</Link>
+      </Section>
+      <Section number={7} title={title(6)}>
+        <p className="text-sm">
+          Exception flags: {content.exceptions.items.length} · with a response: {answered}
+        </p>
+        <Link to={{ name: "exceptions", id, year: null, code: null, page: 1 }}>
+          Open exceptions
+        </Link>
+      </Section>
+      <Section number={8} title={title(7)}>
+        <p className="text-sm">
+          {content.header.periods
+            .map((p) => `${YEAR_NAME[p.kind]}: bills ${content.register[p.kind]?.length ?? 0}`)
+            .join(" · ")}
+          . The PDF lists every bill.
+        </p>
+        <Link to={{ name: "bills", id, year: "current", customer: null, page: 1 }}>Open bills</Link>
+      </Section>
+      <Section number={9} title={title(8)}>
+        <p className="text-sm text-slate-600">{content.not_decided}</p>
+        <TextEditor
+          engagementId={id}
+          kind="conclusion"
+          label="Conclusion"
+          saved={content.conclusion}
+          text={conclusion}
+          onText={setConclusion}
+          onUpdate={update}
+        />
+        <AiPanel engagementId={id} paper={paper} onText={setConclusion} onUpdate={update} />
+        <div className="border-t pt-2">
+          <h3 className="text-sm font-medium">Unfinished items</h3>
+          {content.open_items.length === 0 ? (
+            <p className="text-sm">
+              None found by the module. This does not show that the work is complete.
+            </p>
+          ) : (
+            <ul aria-label="Unfinished items" className="list-disc pl-5 text-sm">
+              {content.open_items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Section>
+
+      <section className={`${CARD} space-y-3`} aria-labelledby="signoff-heading">
+        <h2 id="signoff-heading" className="text-lg font-medium">
+          Sign-off
+        </h2>
+        <p className="text-sm text-slate-600">
+          There is no sign-in. A signature here is a typed name and does not prove who signed.
+        </p>
+        {paper.state !== "signed" && paper.state !== "approved" && (
+          <SignForm engagementId={id} paper={paper} unsaved={unsaved} onUpdate={update} />
+        )}
+        {waiting && (
+          <ReviewForm
+            key={waiting.id}
+            engagementId={id}
+            preparedId={waiting.id}
+            changed={paper.state !== "signed"}
+            onUpdate={update}
+          />
+        )}
+        {signatures.length > 0 && (
+          <ol aria-label="Signature history, newest first" className="space-y-1 text-sm">
+            {signatures.map((signature) => (
+              <li key={signature.id}>
+                <span className="font-medium">{ACTION_TEXT[signature.action]}:</span>{" "}
+                {signature.name} ({signature.identity}), {formatTime(signature.signed_at)}
+                {signature.note && (
+                  <span className="block whitespace-pre-wrap">Note: {signature.note}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export function PaperPage({ id }: { id: string }) {
+  const engagement = useLoad(id, () => getEngagement(id));
+  const paper = useLoad(id, () => getPaper(id));
+  // Raised to read the paper again from the start.
+  const [version, setVersion] = useState(0);
+
+  if (engagement.error !== null) {
+    return <LoadFailed error={engagement.error} onRetry={engagement.retry} />;
+  }
+  if (!engagement.data) return <Loading what="the engagement" />;
+
+  return (
+    <div className="space-y-4">
+      <EngagementHeading engagement={engagement.data} title="Working paper" />
+      <ProvisionalBanner what="The sections, wording and sign-off steps are test choices." />
+      <button
+        type="button"
+        className={BUTTON_PLAIN}
+        onClick={() => {
+          setVersion((n) => n + 1);
+          paper.retry();
+        }}
+      >
+        Reload paper
+      </button>
+      {paper.error !== null && <LoadFailed error={paper.error} onRetry={paper.retry} />}
+      {!paper.data && paper.error === null && <Loading what="the paper" />}
+      {paper.data && <Document key={`${id} ${version}`} id={id} first={paper.data} />}
+    </div>
+  );
+}

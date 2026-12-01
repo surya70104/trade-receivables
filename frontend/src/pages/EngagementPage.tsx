@@ -114,6 +114,12 @@ export function EngagementPage({ id }: { id: string }) {
               >
                 Confirmations
               </a>
+              <a className={BUTTON_PLAIN} href={href({ name: "procedures", id: engagement.id })}>
+                Procedure cards
+              </a>
+              <a className={BUTTON_PLAIN} href={href({ name: "paper", id: engagement.id })}>
+                Working paper
+              </a>
             </div>
           </nav>
         </>

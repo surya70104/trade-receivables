@@ -1,8 +1,8 @@
 """Saving and reading responses to exception flags (stage 5D, decision DEC-26).
 
 A response records what the auditor noted. It does not remove the flag and does not change any
-amount, check result or Schedule III status. No person's name is recorded: there is no sign-in
-yet."""
+amount, check result or Schedule III status. No person's name is recorded with a response: there is
+no sign-in."""
 
 from __future__ import annotations
 
@@ -70,6 +70,8 @@ def save_response(
     current_codes: set[str],
 ) -> ResponseHistory:
     """``current_codes`` are the flags the bill has now."""
+    # The lock holds this back while the paper is being signed.
+    get_engagement(session, engagement_id, lock=True)
     bill = _bill_of(session, engagement_id, data.bill_id)
     if data.code not in current_codes:
         raise Conflict("This bill does not have that flag.")

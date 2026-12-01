@@ -1,4 +1,4 @@
-"""Protection needed while there is no sign-in (sign-in is planned for Stage 7).
+"""Protection needed because there is no sign-in (decision DEC-28).
 
 The app is meant to run on this computer only. Without these checks, a web page open in the
 same browser could still send data to it:

@@ -30,6 +30,11 @@ TABLES = {
     "exception_response",
     "confirmation",
     "confirmation_entry",
+    "procedure_card",
+    "procedure_version",
+    "evidence_file",
+    "paper_text",
+    "paper_signature",
 }
 
 

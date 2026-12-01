@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, ValidationInfo, field_validator, model_validator
+from pydantic import Field, SecretStr, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -61,9 +61,18 @@ class Settings(BaseSettings):
     # Optional: without it the app runs and reports "not configured".
     database_url: str | None = Field(default=None, repr=False)
     migration_database_url: str | None = Field(default=None, repr=False)
+    # Optional. Only with this key can the AI draft of the conclusion be asked for.
+    anthropic_api_key: SecretStr | None = None
     # Used only by the automated tests, and only ever for the test database.
     test_database_url: str | None = Field(default=None, repr=False)
     test_app_database_url: str | None = Field(default=None, repr=False)
+
+    @field_validator("anthropic_api_key")
+    @classmethod
+    def _blank_key_is_none(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None or not value.get_secret_value().strip():
+            return None
+        return SecretStr(value.get_secret_value().strip())
 
     @field_validator("database_url", "migration_database_url")
     @classmethod

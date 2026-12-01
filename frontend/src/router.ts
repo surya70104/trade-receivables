@@ -8,6 +8,8 @@
 //   #/engagements/<id>/exceptions       flags and responses  (?year=prior&code=E03&page=2)
 //   #/engagements/<id>/checks           tie-out checks
 //   #/engagements/<id>/confirmations    SA 505 tracking  (?show=needs_work&page=2)
+//   #/engagements/<id>/procedures       procedure cards and evidence
+//   #/engagements/<id>/paper            working paper, sign-off and PDF
 // Filters live in the address, so the browser's Back button returns to the same view.
 import { useEffect, useState } from "react";
 
@@ -23,6 +25,8 @@ export type Route =
   // year null means both years; code null means every type of flag.
   | { name: "exceptions"; id: string; year: PeriodKind | null; code: string | null; page: number }
   | { name: "checks"; id: string }
+  | { name: "procedures"; id: string }
+  | { name: "paper"; id: string }
   | { name: "confirmations"; id: string; show: ConfirmationShow; page: number }
   | { name: "not-found" };
 
@@ -39,7 +43,7 @@ export function parseRoute(hash: string): Route {
   if (path === "" || path === "/") return { name: "engagements" };
   // Only a well-formed id reaches a backend address.
   const found =
-    /^\/engagements\/([0-9a-fA-F-]{36})(\/bills|\/customers|\/operational-ageing|\/schedule-iii|\/exceptions|\/checks|\/confirmations)?$/.exec(
+    /^\/engagements\/([0-9a-fA-F-]{36})(\/bills|\/customers|\/operational-ageing|\/schedule-iii|\/exceptions|\/checks|\/confirmations|\/procedures|\/paper)?$/.exec(
       path,
     );
   const id = found?.[1];
@@ -51,6 +55,8 @@ export function parseRoute(hash: string): Route {
   if (found[2] === "/operational-ageing") return { name: "operational-ageing", id, year, page };
   if (found[2] === "/schedule-iii") return { name: "schedule-iii", id, year };
   if (found[2] === "/checks") return { name: "checks", id };
+  if (found[2] === "/procedures") return { name: "procedures", id };
+  if (found[2] === "/paper") return { name: "paper", id };
   if (found[2] === "/confirmations") {
     const wanted = values.get("show");
     const show = wanted === "selected" || wanted === "needs_work" ? wanted : "all";

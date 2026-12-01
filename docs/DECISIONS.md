@@ -343,3 +343,53 @@ Choices:
 - The overall evaluation of all results (paragraph 16) is left to the working paper (stage 7).
   This stage shows statuses and how much of the positive balances is chosen.
 - New tables in migration 0005.
+
+## DEC-28: Stage 7 built as a provisional test version (1 Dec 2026)
+
+**Owner's choices** (in chat, 30 Nov and 1 Dec 2026):
+
+- AI draft with Claude, switched on later by the owner's own API key.
+- PDF export.
+- No username or password. The owner first accepted the recommended sign-in, then said the
+  module is part of Workbench, that Workbench is not theirs to build or change, and that they
+  build only modules from the given documents and links. After the builder proposed typed
+  names without a password, the owner said "build it".
+- "Build it and update database if needed and then run and then send local host".
+
+The requirements recorded from the link need the auditor to sign; none of them asks for a
+username or password. How users will be identified once the module is attached elsewhere is
+for whoever connects it. No Workbench code or connection is built.
+
+**Builder choices** for the owner and a CA to review:
+
+- Signatures are typed names, always shown as "Name typed, identity not checked". They do not
+  prove who signed. The reviewer's name must differ from the preparer's (ignoring case and
+  spacing); the app cannot check that two people typed them.
+- Nine sections in the order of proposal P-10. The objective and standards wording is a plain
+  draft and claims no compliance.
+- Procedure cards: test name, objective, work done, finding, result (no exception,
+  exception, not completed), who did it. Changes add versions; a card can be marked removed.
+- Evidence: PDF, PNG, JPG, XLSX, DOCX, CSV or TXT up to 5 MB, 20 per card, kept in the
+  database with a SHA-256 fingerprint. Only the start of a file is checked. No virus scan. A
+  file cannot be removed.
+- Signing needs uploaded bills and a saved conclusion, a tick for responsibility, and a tick
+  for any unfinished items (these warn and do not block). It also needs the fingerprint of
+  the version that was read. The whole paper is saved as signed.
+- A reviewer approves or returns. Approval is refused if anything in the paper changed after
+  signing; a return is still possible. Later changes do not alter the signed copy and are
+  shown as "changed".
+- The PDF is made from the saved copy when signed, otherwise from current data marked
+  "DRAFT - NOT SIGNED". It lists evidence files but does not contain them. It uses Arial;
+  unprintable characters become "?" with a warning, and scripts needing letter shaping (for
+  example Devanagari) are not supported.
+- AI draft: model claude-opus-5-5 through the official library, with the service's default
+  fallback to another Claude model if a request is declined. It runs only when
+  OAK_ANTHROPIC_API_KEY is set and the user ticks to send. Only dates, totals, counts, the
+  module's fixed labels and the largest five share percentages are sent: no names, codes,
+  references, bill numbers, notes, scope or files. The screen can show the exact data. The
+  draft is labelled as AI text until the auditor saves an edit; the auditor may also sign it
+  unchanged, and the paper then says so. **Tested only with a stand-in; no real call has been
+  made.** Who may approve sending client figures to an outside service (part of Q-04) is
+  still open for real client data.
+- Earlier records (exception responses, confirmation entries) still record no name.
+- New tables in migration 0006, add-only for the app role.

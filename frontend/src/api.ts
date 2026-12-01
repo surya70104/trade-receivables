@@ -93,7 +93,7 @@ function refusal(status: number, body: unknown): ApiError {
   );
 }
 
-async function request(path: string, init?: RequestInit): Promise<unknown> {
+export async function request(path: string, init?: RequestInit): Promise<unknown> {
   let response: Response;
   try {
     response = await (init ? fetch(path, init) : fetch(path));
@@ -112,13 +112,13 @@ async function request(path: string, init?: RequestInit): Promise<unknown> {
   return body;
 }
 
-const json = (method: string, body: unknown): RequestInit => ({
+export const json = (method: string, body: unknown): RequestInit => ({
   method,
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 });
 
-const engagementPath = (id: string) => `/api/engagements/${encodeURIComponent(id)}`;
+export const engagementPath = (id: string) => `/api/engagements/${encodeURIComponent(id)}`;
 
 export async function listEngagements(): Promise<Engagement[]> {
   const body = await request("/api/engagements");
@@ -411,7 +411,7 @@ export interface Checks {
   }[];
 }
 
-const unreadable = () => new ApiError("The backend's answer could not be read.", 200);
+export const unreadable = () => new ApiError("The backend's answer could not be read.", 200);
 
 export async function listFlags(
   id: string,

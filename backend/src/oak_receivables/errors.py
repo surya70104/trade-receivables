@@ -23,6 +23,16 @@ class DatabaseNotConfigured(Exception):
     status = 503
 
 
+class BadRequest(Exception):
+    status = 400
+
+
+class AiUnavailable(Exception):
+    """The AI draft could not be made. Nothing was saved."""
+
+    status = 502
+
+
 def _plain(status: int, message: str) -> JSONResponse:
     return JSONResponse({"detail": message}, status_code=status)
 
@@ -31,7 +41,7 @@ def install_error_handlers(app: FastAPI) -> None:
     async def known(_: Request, error: Exception) -> JSONResponse:
         return _plain(getattr(error, "status", 400), str(error))
 
-    for kind in (NotFound, Conflict, DatabaseNotConfigured):
+    for kind in (NotFound, Conflict, DatabaseNotConfigured, BadRequest, AiUnavailable):
         app.add_exception_handler(kind, known)
 
     async def refused_file(_: Request, error: Exception) -> JSONResponse:

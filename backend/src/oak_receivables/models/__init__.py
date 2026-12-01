@@ -7,6 +7,13 @@ from oak_receivables.models.exception_response import ExceptionResponse
 from oak_receivables.models.party import Party
 from oak_receivables.models.setting import EngagementSetting
 from oak_receivables.models.upload import Upload
+from oak_receivables.models.working_paper import (
+    EvidenceFile,
+    PaperSignature,
+    PaperText,
+    ProcedureCard,
+    ProcedureVersion,
+)
 
 __all__ = [
     "Bill",
@@ -15,7 +22,12 @@ __all__ = [
     "ConfirmationEntry",
     "Engagement",
     "EngagementSetting",
+    "EvidenceFile",
     "ExceptionResponse",
+    "PaperSignature",
+    "PaperText",
+    "ProcedureCard",
+    "ProcedureVersion",
     "Party",
     "Period",
     "Upload",

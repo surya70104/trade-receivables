@@ -1,0 +1,597 @@
+"""The working paper as a PDF (stage 7, DEC-28).
+
+It prints the content it is given (the saved copy for a signed paper) and calculates nothing.
+Text typed by people or uploaded from Excel is always escaped, so it can never act as PDF
+formatting. A character the font cannot print is shown as "?" and the paper says so; scripts
+that need letter shaping, such as Devanagari, are not supported."""
+
+from __future__ import annotations
+
+import io
+import re
+from collections.abc import Callable, Sequence
+from datetime import date
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+from xml.sax.saxutils import escape
+
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.platypus import Flowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+from oak_receivables.schemas.paper import NAME_NOTE, SignatureOut
+from oak_receivables.services.statutory_report import SUB_CLASSES
+
+FONT_FILES = (Path("C:/Windows/Fonts/arial.ttf"), Path("C:/Windows/Fonts/arialbd.ttf"))
+PAGE = landscape(A4)
+MARGIN = 14 * mm
+WIDTH = PAGE[0] - 2 * MARGIN
+# A very long table is printed in pieces, which is much faster.
+PIECE = 400
+
+CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+MONEY = re.compile(r"^(-?)(\d+)(?:\.(\d{1,2}))?$")
+
+STATUS_WORDS = {
+    "passed": "Passed",
+    "failed": "Failed",
+    "not_checked": "Not checked",
+    "follow_up": "Follow-up needed",
+    "reviewed": "Reviewed",
+    "no_exception": "No exception",
+    "exception": "Exception found",
+    "not_completed": "Not completed",
+    "prepared": "Signed by preparer",
+    "approved": "Approved by reviewer",
+    "returned": "Returned by reviewer",
+    "current": "Current year",
+    "prior": "Previous year",
+    "selected": "Chosen, not sent",
+    "withdrawn": "Removed from the list",
+    "waiting": "Sent, waiting",
+    "no_response": "No reply",
+    "check_reply": "Check the reply",
+    "agrees": "Reply agrees",
+    "difference": "Different amount",
+    "difference_explained": "Difference, not a misstatement",
+    "misstatement": "Misstatement found",
+    "unreliable": "Reply not reliable",
+    "refused": "Management refused",
+    "alternative_done": "Other checks done",
+    "alternative_insufficient": "More evidence needed",
+    "sent": "Request sent",
+    "follow_up_sent": "Follow-up sent",
+    "reply": "Reply received",
+    "reliability": "Reliability checked",
+    "no_reply": "No reply",
+    "investigated": "Difference investigated",
+    "alternative": "Other checks",
+    "not_misstatement": "Not a misstatement",
+    "sufficient": "Gave enough evidence",
+    "not_sufficient": "Did not give enough evidence",
+    "reasonable": "Refusal reasonable",
+    "unreasonable": "Refusal unreasonable",
+}
+
+# A saved copy comes back from the database with some entries in another order, so the
+# order of printing is fixed here.
+YEARS = ("current", "prior")
+DIRECTOR_ORDER = ("yes", "no", "not_given")
+
+
+def words(value: str) -> str:
+    return STATUS_WORDS.get(value, value.replace("_", " ").capitalize())
+
+
+def counted(number: int, thing: str) -> str:
+    return f"{number} {thing}" if number == 1 else f"{number} {thing}s"
+
+
+def money(value: str | None) -> str:
+    """Indian digit grouping, done on the text so no paise can change."""
+    if value is None:
+        return "-"
+    found = MONEY.match(value)
+    if not found:
+        return value
+    sign, whole, paise = found.group(1), found.group(2), found.group(3) or ""
+    head, tail = whole[:-3], whole[-3:]
+    if head:
+        head = re.sub(r"\B(?=(\d{2})+(?!\d))", ",", head)
+        tail = f"{head},{tail}"
+    return f"{sign}Rs {tail}.{paise.ljust(2, '0')}"
+
+
+def day(value: str | None) -> str:
+    if value is None:
+        return "-"
+    return date.fromisoformat(value).strftime("%d %b %Y")
+
+
+@lru_cache(maxsize=1)
+def fonts() -> tuple[str, str, frozenset[int] | None]:
+    """(plain, bold, characters it can print). Falls back to the built-in PDF font."""
+    plain, bold = FONT_FILES
+    if plain.is_file() and bold.is_file():
+        face = TTFont("PaperFont", str(plain))
+        pdfmetrics.registerFont(face)
+        pdfmetrics.registerFont(TTFont("PaperFont-Bold", str(bold)))
+        pdfmetrics.registerFontFamily("PaperFont", normal="PaperFont", bold="PaperFont-Bold")
+        return "PaperFont", "PaperFont-Bold", frozenset(face.face.charToGlyph)
+    return "Helvetica", "Helvetica-Bold", None
+
+
+class _Writer:
+    def __init__(self) -> None:
+        self.plain, self.bold, self.glyphs = fonts()
+        self.replaced = False
+        self.story: list[Flowable] = []
+        base = ParagraphStyle("body", fontName=self.plain, fontSize=8.5, leading=11)
+        self.styles = {
+            "body": base,
+            "small": ParagraphStyle("small", parent=base, fontSize=7, leading=9),
+            "title": ParagraphStyle(
+                "title", parent=base, fontName=self.bold, fontSize=16, leading=20, spaceAfter=6
+            ),
+            "section": ParagraphStyle(
+                "section",
+                parent=base,
+                fontName=self.bold,
+                fontSize=12,
+                leading=15,
+                spaceBefore=10,
+                spaceAfter=5,
+                keepWithNext=1,
+            ),
+            "sub": ParagraphStyle(
+                "sub",
+                parent=base,
+                fontName=self.bold,
+                spaceBefore=5,
+                spaceAfter=2,
+                keepWithNext=1,
+            ),
+        }
+
+    def clean(self, text: object) -> str:
+        value = CONTROL.sub("", str(text))
+        out: list[str] = []
+        for character in value:
+            code = ord(character)
+            printable = character in "\n\t" or (
+                code < 256 if self.glyphs is None else code in self.glyphs
+            )
+            if not printable:
+                self.replaced = True
+            out.append(character if printable else "?")
+        return "".join(out)
+
+    def paragraph(self, text: object, style: str = "body", *, lines: bool = True) -> Paragraph:
+        safe = escape(self.clean(text))
+        if lines:
+            safe = safe.replace("\r\n", "\n").replace("\n", "<br/>")
+        return Paragraph(safe, self.styles[style])
+
+    def add(self, text: object, style: str = "body") -> None:
+        self.story.append(self.paragraph(text, style))
+
+    def gap(self) -> None:
+        self.story.append(Spacer(1, 3 * mm))
+
+    def table(
+        self,
+        headings: Sequence[str],
+        rows: Sequence[Sequence[object]],
+        shares: Sequence[float],
+        numbers: Sequence[int] = (),
+    ) -> None:
+        """``shares`` are column widths in parts; ``numbers`` are right-aligned columns."""
+        if not rows:
+            self.add("None.")
+            return
+        widths = [WIDTH * part / sum(shares) for part in shares]
+        head = [self.paragraph(h, "small") for h in headings]
+        style = TableStyle(
+            [
+                ("FONTNAME", (0, 0), (-1, -1), self.plain),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("LEADING", (0, 0), (-1, -1), 9),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("GRID", (0, 0), (-1, -1), 0.25, colors.lightgrey),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.whitesmoke),
+                *[("ALIGN", (c, 1), (c, -1), "RIGHT") for c in numbers],
+            ]
+        )
+        for start in range(0, len(rows), PIECE):
+            body = [
+                [
+                    # Cells stay on one paragraph, so no row can grow taller than a page.
+                    self.paragraph(str(value)[:600], "small", lines=False)
+                    if index not in numbers
+                    else self.clean(value)
+                    for index, value in enumerate(row)
+                ]
+                for row in rows[start : start + PIECE]
+            ]
+            piece = Table([head, *body], colWidths=widths, repeatRows=1)
+            piece.setStyle(style)
+            self.story.append(piece)
+        self.gap()
+
+
+def _header(out: _Writer, content: dict[str, Any]) -> None:
+    header = content["header"]
+    out.add(f"Client: {header['client_name']}")
+    out.add(f"Engagement reference: {header['reference']}")
+    out.table(
+        ["Year", "Year ended", "Book balance entered"],
+        [
+            [words(p["kind"]), day(p["reporting_date"]), money(p["book_balance"])]
+            for p in header["periods"]
+        ],
+        [2, 2, 3],
+        [2],
+    )
+    out.add("Scope", "sub")
+    scope = content["scope"]
+    out.add(scope["body"] if scope else "No scope has been written.")
+
+
+def _objective(out: _Writer, content: dict[str, Any]) -> None:
+    part = content["objective"]
+    out.add(part["objective"])
+    out.add("Standards referred to", "sub")
+    for line in part["standards"]:
+        out.add(f"- {line}")
+    out.add(part["note"])
+
+
+def _tie_out(out: _Writer, content: dict[str, Any]) -> None:
+    out.add(content["tie_out"]["note"])
+    for year in content["tie_out"]["years"]:
+        out.add(f"{words(year['kind'])}, ended {day(year['reporting_date'])}", "sub")
+        rows = []
+        for check in year["checks"]:
+            # C5 compares numbers of bills; the others compare money.
+            show = (lambda v: "-" if v is None else str(v)) if check["code"] == "C5" else money
+            rows.append(
+                [
+                    f"{check['code']} {check['title']}",
+                    words(check["result"]),
+                    show(check["expected"]),
+                    show(check["found"]),
+                    show(check["difference"]),
+                    money(check["allowed_difference"]),
+                ]
+            )
+        out.table(
+            ["Check", "Result", "Compared with", "Found", "Difference", "Allowed"],
+            rows,
+            [7, 2, 3, 3, 3, 2],
+            [2, 3, 4, 5],
+        )
+
+
+def _procedures(out: _Writer, content: dict[str, Any]) -> None:
+    if not content["procedures"]:
+        out.add("No procedure card is recorded.")
+    for card in content["procedures"]:
+        now = card["current"]
+        removed = " (removed)" if now["withdrawn"] else ""
+        out.add(f"Card {card['number']}: {now['title']}{removed}", "sub")
+        out.add(f"Objective: {now['objective']}")
+        out.add(f"Work done: {now['work_done']}")
+        out.add(f"Finding: {now['finding'] or '-'}")
+        out.add(
+            f"Result: {words(now['outcome'])}. Recorded by {now['done_by']} ({NAME_NOTE}). "
+            f"Versions saved: {len(card['history'])}."
+        )
+        for file in card["evidence"]:
+            out.add(
+                f"Evidence: {file['file_name']} ({file['size']} bytes), added by "
+                f"{file['added_by']}. SHA-256 {file['sha256']}",
+                "small",
+            )
+    out.add("Evidence files are not inside this PDF and were not scanned for viruses.", "small")
+
+
+def _ageing(out: _Writer, content: dict[str, Any]) -> None:
+    part = content["ageing"]
+    operational = part["operational"]
+    out.add("Age from bill date (for follow-up; not the Schedule III ageing)", "sub")
+    for year in operational["years"]:
+        columns = operational["columns"]
+        out.table(
+            [words(year["kind"]), *[c["label"] for c in columns], "Total"],
+            [
+                [
+                    "Amount",
+                    *[money(year["totals"][c["key"]]["amount"]) for c in columns],
+                    money(year["total"]["amount"]),
+                ],
+                [
+                    "Bills",
+                    *[year["totals"][c["key"]]["bills"] for c in columns],
+                    year["total"]["bills"],
+                ],
+            ],
+            [2, *[2] * len(columns), 2],
+            range(1, len(columns) + 2),
+        )
+    statutory = part["statutory"]
+    out.add("Schedule III Division II ageing (provisional)", "sub")
+    out.add(statutory["basis"])
+    columns = statutory["columns"]
+    for year in statutory["years"]:
+        out.add(f"{words(year['kind'])}: {year['disclosure_status']}", "sub")
+        for line in year["missing_information"]:
+            out.add(f"Missing or conflicting: {line}", "small")
+        for table in year["tables"]:
+            out.add(table["label"], "sub")
+            out.table(
+                ["Row", *[c["label"] for c in columns], "Total"],
+                [
+                    [
+                        row["label"],
+                        *[money(row["cells"][c["key"]]["amount"]) for c in columns],
+                        money(row["total"]["amount"]),
+                    ]
+                    for row in table["rows"]
+                ]
+                + [
+                    [
+                        "Total",
+                        *[money(table["column_totals"][c["key"]]["amount"]) for c in columns],
+                        money(table["total"]["amount"]),
+                    ]
+                ],
+                [4, *[2] * len(columns), 2],
+                range(1, len(columns) + 2),
+            )
+        credit = year["credit_balances_outside_tables"]
+        out.add(
+            f"Credit balances outside the tables: {money(credit['amount'])} "
+            f"({counted(credit['bills'], 'bill')}). Net of all bills: "
+            f"{money(year['net_of_all_bills'])}."
+        )
+        for title, key, order in (
+            ("Sub-classification", "sub_classification", SUB_CLASSES),
+            ("Due from directors and related", "director_related", DIRECTOR_ORDER),
+        ):
+            out.add(
+                f"{title}: "
+                + "; ".join(
+                    f"{name.replace('_', ' ').capitalize()} {money(year[key][name]['amount'])}"
+                    for name in order
+                )
+            )
+    out.add("Concentration: customers with the largest current-year balances", "sub")
+    out.add(f"Share rule: {part['share_rule_status']}.", "small")
+    out.table(
+        ["Customer", "Name", "Bills", "Net balance", "Share %"],
+        [
+            [
+                c["party_code"],
+                c["party_name"] or "not in customer list",
+                c["current"]["bills"],
+                money(c["current"]["net"]),
+                c["current"]["share_percent"] or "-",
+            ]
+            for c in part["top_customers"]
+        ],
+        [2, 5, 1, 3, 1],
+        [2, 3, 4],
+    )
+    out.add("Balances over 3 years old by bill date", "sub")
+    out.table(
+        ["Year", "Customer", "Bill", "Bill date", "Amount"],
+        [
+            [
+                words(f["period"]),
+                f["party_code"],
+                f["bill_number"] or "-",
+                day(f["bill_date"]),
+                money(f["amount"]),
+            ]
+            for f in part["over_three_years"]
+        ],
+        [2, 3, 3, 2, 3],
+        [4],
+    )
+
+
+def _confirmations(out: _Writer, content: dict[str, Any]) -> None:
+    part = content["confirmations"]
+    summary = part["summary"]
+    out.add(part["note"])
+    percent = summary["chosen_percent"]
+    out.add(
+        f"Customers: {summary['customers']}. Chosen: {summary['chosen']}. Still needing work: "
+        f"{summary['needs_work']}. Chosen customers make up "
+        f"{money(summary['chosen_positive_net'])} of {money(summary['positive_net_total'])} in "
+        f"positive balances{'' if percent is None else f' ({percent}%)'}."
+    )
+    for customer in part["customers"]:
+        made = customer["confirmation"]
+        out.add(
+            f"{customer['party_code']}: {customer['party_name'] or 'not in customer list'} - "
+            f"{words(made['status'])}",
+            "sub",
+        )
+        replied = (
+            ""
+            if made["replied_amount"] is None
+            else f" Customer's figure: {money(made['replied_amount'])}. Difference: "
+            f"{money(made['difference'])}."
+        )
+        out.add(f"Books: {money(made['book_amount'])}.{replied}")
+        for alert in made["alerts"]:
+            out.add(f"Needs attention: {alert}")
+        for entry in reversed(made["history"]):
+            # "follow_up" also means a response status, so the step has its own words.
+            step = entry["action"]
+            step = "follow_up_sent" if step == "follow_up" else step
+            details = [words(step), day(entry["happened_on"])]
+            if entry["amount"] is not None:
+                details.append(money(entry["amount"]))
+            if entry["outcome"] is not None:
+                details.append(words(entry["outcome"]))
+            out.add(f"{', '.join(details)}: {entry['note']}", "small")
+
+
+def _exceptions(out: _Writer, content: dict[str, Any]) -> None:
+    items = content["exceptions"]["items"]
+    out.add("A flag does not by itself mean there is an error.")
+    out.table(
+        ["No.", "Flag", "Year", "Customer", "Bill", "Amount", "Response"],
+        [
+            [
+                number,
+                f"{f['code']} {f['title']}",
+                words(f["period"]),
+                f["party_code"],
+                f["bill_number"] or "-",
+                money(f["amount"]),
+                words(f["response"]["status"]) if f["response"] else "No response",
+            ]
+            for number, f in enumerate(items, 1)
+        ],
+        [1, 6, 2, 3, 3, 3, 3],
+        [5],
+    )
+    noted = [(number, f) for number, f in enumerate(items, 1) if f["response"]]
+    if noted:
+        out.add("Response notes", "sub")
+        for number, flag in noted:
+            out.add(f"No. {number}: {flag['response']['note']}", "small")
+
+
+def _register(out: _Writer, content: dict[str, Any]) -> None:
+    for kind in YEARS:
+        if kind not in content["register"]:
+            continue
+        bills = content["register"][kind]
+        out.add(f"{words(kind)}: {counted(len(bills), 'bill')}", "sub")
+        out.table(
+            ["Customer", "Name", "Ledger", "Bill", "Bill date", "Due date", "Amount"],
+            [
+                [
+                    b["party_code"],
+                    b["party_name"] or "not in customer list",
+                    b["ledger"] or "-",
+                    b["bill_number"] or "-",
+                    day(b["bill_date"]),
+                    day(b["due_date"]),
+                    money(b["amount"]),
+                ]
+                for b in bills
+            ],
+            [2, 5, 3, 3, 2, 2, 3],
+            [6],
+        )
+
+
+def _conclusion(out: _Writer, content: dict[str, Any], signed: bool) -> None:
+    text = content["conclusion"]
+    if text is None:
+        out.add("No conclusion has been saved.")
+    else:
+        if text["source"] == "ai":
+            origin = f"Written by AI ({text['model']}), asked for by {text['saved_by']}. " + (
+                "The preparer signed it without editing it."
+                if signed
+                else "AI DRAFT: not yet checked or signed by the auditor."
+            )
+        else:
+            origin = f"Saved by {text['saved_by']} ({NAME_NOTE})."
+        out.add(origin, "small")
+        out.add(text["body"])
+    out.gap()
+    out.add(content["not_decided"])
+    out.add("Unfinished items shown by this paper", "sub")
+    if not content["open_items"]:
+        out.add("None found by the module. This does not show that the work is complete.")
+    for item in content["open_items"]:
+        out.add(f"- {item}")
+
+
+def _status_line(signatures: Sequence[SignatureOut]) -> str:
+    """``signatures`` oldest first: the preparer's, then any review of it."""
+    if not signatures:
+        return "DRAFT - NOT SIGNED"
+    last = signatures[-1]
+    if last.action == "approved":
+        return "Signed and approved (typed names, identity not checked)"
+    if last.action == "returned":
+        return "RETURNED BY REVIEWER - NOT APPROVED"
+    return "Signed by preparer - NOT REVIEWED (typed name, identity not checked)"
+
+
+def build_pdf(
+    content: dict[str, Any], fingerprint: str, signatures: Sequence[SignatureOut]
+) -> bytes:
+    out = _Writer()
+    status = _status_line(signatures)
+    signed = bool(signatures)
+    out.add("Trade receivables working paper", "title")
+    out.add(content["provisional"], "sub")
+    out.add(status, "sub")
+    for signature in signatures:
+        note = f" Note: {signature.note}" if signature.note else ""
+        out.add(
+            f"{words(signature.action)}: {signature.name} ({NAME_NOTE}) on "
+            f"{signature.signed_at.astimezone().strftime('%d %b %Y %H:%M %z')}.{note}"
+        )
+    out.add(f"Content fingerprint (SHA-256): {fingerprint}", "small")
+
+    writers: tuple[Callable[[], None], ...] = (
+        lambda: _header(out, content),
+        lambda: _objective(out, content),
+        lambda: _tie_out(out, content),
+        lambda: _procedures(out, content),
+        lambda: _ageing(out, content),
+        lambda: _confirmations(out, content),
+        lambda: _exceptions(out, content),
+        lambda: _register(out, content),
+        lambda: _conclusion(out, content, signed),
+    )
+    for number, (name, write) in enumerate(zip(content["sections"], writers, strict=True), 1):
+        out.add(f"{number}. {name}", "section")
+        write()
+    if out.replaced:
+        out.story.insert(
+            2,
+            out.paragraph(
+                'Some characters could not be printed and appear as "?". Check names and notes '
+                "on the screen.",
+                "sub",
+            ),
+        )
+
+    def frame(canvas: Canvas, document: Any) -> None:
+        canvas.saveState()
+        canvas.setFont(out.plain, 7)
+        canvas.drawString(MARGIN, PAGE[1] - 8 * mm, status)
+        canvas.drawString(MARGIN, 7 * mm, content["provisional"])
+        canvas.drawRightString(PAGE[0] - MARGIN, 7 * mm, f"Page {document.page}")
+        canvas.restoreState()
+
+    buffer = io.BytesIO()
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=PAGE,
+        leftMargin=MARGIN,
+        rightMargin=MARGIN,
+        topMargin=MARGIN,
+        bottomMargin=MARGIN,
+        title="Trade receivables working paper",
+        author="OAK Audit - Trade Receivables",
+    )
+    document.build(out.story, onFirstPage=frame, onLaterPages=frame)
+    return buffer.getvalue()

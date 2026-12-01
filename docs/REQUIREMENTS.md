@@ -28,13 +28,13 @@ Source: the CORAA product page named in [SPECIFICATION.md](SPECIFICATION.md), in
 | L-06 | Party-wise summary by debtor, drilling down to bills, above and alongside the bucket totals | 4, 5 | approved | — |
 | L-07 | A bill with no date is never guessed into a bucket; it is listed as an exception with its ledger and party, for the auditor to follow up or judge | 4, 5 | open | P-05 |
 | L-08 | A party that cannot be classified against the Party Master is flagged separately, never silently netted into a bucket | 4, 5 | open | Q-06 |
-| L-09 | Exceptions are carried into the paper's own Exceptions section, separate from the register | 7 | approved | — |
+| L-09 | Exceptions are carried into the paper's own Exceptions section, separate from the register | 7 | tested (provisional) | — |
 | L-10 | SA 505 confirmation status is tracked against the same party list as the ageing | 6 | tested (provisional) | R-12 to R-20, P-09 |
-| L-11 | The paper cites SA 505 for external confirmation and the Schedule III ageing requirement | 7 | open | Q-13 |
-| L-12 | Nine-section paper. The page names: header and scope; conclusion; procedure cards for every test run; exceptions; underlying register; AI-drafted conclusion. The stated aim is that a reviewer finds evidence in the same place every time | 7 | open | Q-02 |
-| L-13 | AI-drafted conclusion that the auditor signs | 7 | open | Q-04, Q-07 |
-| L-14 | Present ageing, concentration by party and balances over 3 years as evidence | 4, 5 | open | L-01, P-01 |
-| L-15 | The module does not decide provision, write-off or section 41(1) review; the auditor's judgment is recorded in the conclusion section | 7 | approved | — |
+| L-11 | The paper cites SA 505 for external confirmation and the Schedule III ageing requirement | 7 | tested (provisional) | Q-13 |
+| L-12 | Nine-section paper. The page names: header and scope; conclusion; procedure cards for every test run; exceptions; underlying register; AI-drafted conclusion. The stated aim is that a reviewer finds evidence in the same place every time | 7 | tested (provisional) | Q-02 |
+| L-13 | AI-drafted conclusion that the auditor signs | 7 | tested (provisional) | Q-04, Q-07 |
+| L-14 | Present ageing, concentration by party and balances over 3 years as evidence | 4, 5 | tested (provisional) | L-01, P-01 |
+| L-15 | The module does not decide provision, write-off or section 41(1) review; the auditor's judgment is recorded in the conclusion section | 7 | tested (provisional) | — |
 | L-16 | Six-lens review of the paper's shape and wording before it reaches an engagement. The page names: ICAI-standard wording, NFRA-inspection scrutiny, engagement-partner read, reviewer pass | 8 | open | Q-03 |
 | L-17 | The page says this paper and its AR Ageing paper share bill data and never disagree on a figure | — | open | Q-10 |
 
@@ -95,10 +95,10 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 | P-07 | Exception flags E01-E08: undated; customer unlisted or unclassified; credit; duplicate bill number; date problem; over 3 years by bill date; audit field missing or conflicting; no due date | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 | P-08 | Basic upload template and file handling. Bills: period, customer code, ledger, bill number, bill date, amount. Customers: code, name. Upload rules as in DEC-15 (split from the earlier proposal) | Owner (DEC-15) | 4 | tested |
 | P-09 | Confirmation tracker fields, statuses and closing rules; requests are recorded, not emailed, in the first version | Owner for testing (DEC-27); CA to confirm | 6 | tested (provisional) |
-| P-10 | Nine-section order: header and scope; objective and standards; tie-out; procedure cards; ageing and party analysis; confirmations; exceptions; register; conclusion | CA and link sender | 7 | open |
-| P-11 | The auditor can edit the AI draft; it is labelled as a draft until the auditor signs | CA and owner | 7 | open |
-| P-12 | Evidence files can be attached to procedure cards | CA and owner | 7 | open |
-| P-13 | Preparer and reviewer sign-off with a record of who and when | CA and owner | 7 | open |
+| P-10 | Nine-section order: header and scope; objective and standards; tie-out; procedure cards; ageing and party analysis; confirmations; exceptions; register; conclusion | Owner for testing (DEC-28); CA to confirm | 7 | tested (provisional) |
+| P-11 | The auditor can edit the AI draft; it is labelled as a draft until the auditor signs | Owner for testing (DEC-28); CA to confirm | 7 | tested (provisional) |
+| P-12 | Evidence files can be attached to procedure cards | Owner for testing (DEC-28); CA to confirm | 7 | tested (provisional) |
+| P-13 | Preparer and reviewer sign-off with a record of who and when | Owner for testing (DEC-28); CA to confirm | 7 | tested (provisional) |
 | P-14 | Operational day limits are editable settings | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 | P-15 | Screen designs follow the Working Paper Binder's patterns (stage 5 screens, 5A to 5D) | Owner (DEC-22, DEC-24 to DEC-26) | 5 | tested |
 | P-16 | Loss-allowance calculation is excluded | Link sender | 4 | open |

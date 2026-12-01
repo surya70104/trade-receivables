@@ -1,0 +1,289 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { App } from "../src/App";
+import { href, parseRoute } from "../src/router";
+import { ENGAGEMENT, ID, type Reply, answer, backend } from "./backend";
+
+const GET = `GET /api/engagements/${ID}`;
+const PAPER = `GET /api/engagements/${ID}/paper`;
+const TEXTS = `POST /api/engagements/${ID}/paper/texts`;
+const SIGN = `POST /api/engagements/${ID}/paper/sign`;
+const REVIEW = `POST /api/engagements/${ID}/paper/review`;
+const PREVIEW = `GET /api/engagements/${ID}/paper/ai-preview`;
+const DRAFT = `POST /api/engagements/${ID}/paper/ai-draft`;
+
+const SECTIONS = [
+  "Header and scope",
+  "Objective and standards",
+  "Total checks (tie-out)",
+  "Procedure cards",
+  "Ageing and customer analysis",
+  "Confirmations",
+  "Exceptions",
+  "Underlying register",
+  "Conclusion",
+];
+
+const text = (body: string, source: "auditor" | "ai" = "auditor") => ({
+  body,
+  source,
+  model: source === "ai" ? "claude-opus-5-5" : null,
+  saved_by: "Asha",
+});
+
+const content = (changes: Record<string, unknown> = {}) => ({
+  sections: SECTIONS,
+  header: {
+    client_name: "Made-up Client",
+    reference: "DEMO-1",
+    periods: [{ kind: "current", reporting_date: "2026-03-31", book_balance: "1000.00" }],
+  },
+  scope: null,
+  objective: { objective: "To record the work.", standards: ["SA 505"], note: "Not confirmed." },
+  tie_out: { years: [{ kind: "current", checks: [{ result: "passed" }, { result: "failed" }] }] },
+  procedures: [],
+  ageing: {
+    statutory: {
+      years: [
+        {
+          kind: "current",
+          total_in_tables: { bills: 1, amount: "1000.00" },
+          disclosure_status: "Not ready for disclosure.",
+        },
+      ],
+    },
+    top_customers: [],
+    over_three_years: [],
+  },
+  confirmations: { note: "Nothing is sent.", summary: { customers: 1, chosen: 0, needs_work: 0 } },
+  exceptions: { items: [{ response: null }] },
+  register: { current: [{}] },
+  conclusion: text("Made-up conclusion"),
+  not_decided: "No provision is decided.",
+  open_items: ["Total checks that failed: 1"],
+  ...changes,
+});
+
+const signature = (action: string, id: number, name: string) => ({
+  id,
+  action,
+  name,
+  identity: "Name typed, identity not checked",
+  note: "",
+  content_hash: "a".repeat(64),
+  prepared_id: action === "prepared" ? null : 1,
+  signed_at: "2026-12-01T10:15:00+05:30",
+});
+
+const paper = (changes: Record<string, unknown> = {}) => ({
+  state: "draft",
+  content: content(),
+  content_hash: "a".repeat(64),
+  blockers: [],
+  signatures: [],
+  ai: { available: false, model: "claude-opus-5-5", reason: "The AI draft is off: no key." },
+  ...changes,
+});
+
+const SIGNED = paper({ state: "signed", signatures: [signature("prepared", 1, "Asha")] });
+
+function open(routes: Record<string, Reply> = {}) {
+  const server = backend({
+    [GET]: () => answer(ENGAGEMENT),
+    [PAPER]: () => answer(paper()),
+    ...routes,
+  });
+  window.location.hash = `#/engagements/${ID}/paper`;
+  render(<App />);
+  return server;
+}
+
+const ready = () => screen.findByText("Draft. Not signed.");
+const type = (label: string | RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+const signForm = () => within(screen.getByRole("form", { name: "Sign as preparer" }));
+
+describe("working paper screen", () => {
+  it("shows nine sections, the unfinished items and that signatures are not checked", async () => {
+    open();
+    await ready();
+
+    for (const [index, name] of SECTIONS.entries()) {
+      expect(screen.getByRole("heading", { name: `${index + 1}. ${name}` })).toBeInTheDocument();
+    }
+    expect(screen.getByRole("list", { name: "Unfinished items" })).toHaveTextContent(
+      "Total checks that failed: 1",
+    );
+    expect(screen.getByText(/does not prove who signed/)).toBeInTheDocument();
+    expect(screen.getByText("Checks passed: 1 · failed: 1 · not checked: 0")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Download draft PDF/ })).toHaveAttribute(
+      "href",
+      `/api/engagements/${ID}/paper/pdf?version=current`,
+    );
+    expect(screen.queryByRole("link", { name: "Download signed PDF" })).not.toBeInTheDocument();
+  });
+
+  it("saves the conclusion with a name", async () => {
+    const server = open({
+      [TEXTS]: () => answer(paper({ content: content({ conclusion: text("New words") }) }), 201),
+    });
+    await ready();
+
+    type("Conclusion", "  New words ");
+    type("Your name, to save the conclusion", "Asha");
+    click("Save conclusion");
+
+    expect(await screen.findByText("Conclusion saved.")).toBeInTheDocument();
+    expect(JSON.parse(String(server.sent(TEXTS)[0]?.init?.body))).toEqual({
+      kind: "conclusion",
+      body: "New words",
+      saved_by: "Asha",
+    });
+    expect(screen.getByLabelText("Conclusion")).toHaveValue("New words");
+  });
+
+  it("will not sign while typed text is unsaved", async () => {
+    open();
+    await ready();
+
+    type("Conclusion", "Changed but not saved");
+
+    expect(signForm().getByRole("button", { name: "Sign as preparer" })).toBeDisabled();
+    expect(signForm().getByText(/Save your text first/)).toBeInTheDocument();
+  });
+
+  it("will not sign without every tick and a name", async () => {
+    const server = open();
+    await ready();
+    type(/Preparer's name/, "Asha");
+    fireEvent.click(screen.getByLabelText(/I have read the whole paper/));
+
+    click("Sign as preparer");
+
+    expect(await signForm().findByRole("alert")).toHaveTextContent("tick each box");
+    expect(server.sent(SIGN)).toHaveLength(0);
+  });
+
+  it("signs the version that was read", async () => {
+    const server = open({ [SIGN]: () => answer(SIGNED, 201) });
+    await ready();
+    type(/Preparer's name/, " Asha ");
+    fireEvent.click(screen.getByLabelText(/I have read the whole paper/));
+    fireEvent.click(screen.getByLabelText(/I have seen the 1 unfinished item/));
+
+    click("Sign as preparer");
+
+    expect(await screen.findByText("Paper signed as preparer.")).toBeInTheDocument();
+    expect(JSON.parse(String(server.sent(SIGN)[0]?.init?.body))).toEqual({
+      name: "Asha",
+      content_hash: "a".repeat(64),
+      confirm: true,
+      acknowledge_open_items: true,
+    });
+    expect(screen.getByRole("link", { name: "Download signed PDF" })).toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: "Sign as preparer" })).not.toBeInTheDocument();
+  });
+
+  it("needs a reason to return, and sends the review of that signature", async () => {
+    const server = open({
+      [PAPER]: () => answer(SIGNED),
+      [REVIEW]: () =>
+        answer(
+          paper({
+            state: "returned",
+            signatures: [signature("returned", 2, "Ravi"), signature("prepared", 1, "Asha")],
+          }),
+          201,
+        ),
+    });
+    await screen.findByRole("group", { name: "Review" });
+    type(/Reviewer's name/, "Ravi");
+    fireEvent.click(screen.getByLabelText("I have read the signed copy."));
+
+    click("Return to preparer");
+    expect(await screen.findByText("Say why you are returning the paper.")).toBeInTheDocument();
+    expect(server.sent(REVIEW)).toHaveLength(0);
+    type(/Review note/, "Add scope");
+    click("Return to preparer");
+
+    expect(await screen.findByText("Paper returned.")).toBeInTheDocument();
+    expect(JSON.parse(String(server.sent(REVIEW)[0]?.init?.body))).toEqual({
+      prepared_id: 1,
+      name: "Ravi",
+      decision: "returned",
+      note: "Add scope",
+      confirm: true,
+    });
+  });
+
+  it("cannot approve a paper that changed after signing", async () => {
+    open({
+      [PAPER]: () =>
+        answer(
+          paper({
+            state: "changed_since_signed",
+            signatures: [signature("prepared", 1, "Asha")],
+          }),
+        ),
+    });
+
+    expect(await screen.findByRole("button", { name: "Approve" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Return to preparer" })).toBeEnabled();
+  });
+
+  it("keeps the AI off without a key but shows what would be sent", async () => {
+    open({
+      [PREVIEW]: () =>
+        answer({ ai: paper().ai, instructions: "Rules here", data: { open_items: [] } }),
+    });
+    await ready();
+
+    expect(screen.getByText("The AI draft is off: no key.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Write AI draft" })).not.toBeInTheDocument();
+    click("See what would be sent to the AI");
+    expect(await screen.findByText(/Rules here/)).toHaveTextContent('"open_items": []');
+  });
+
+  it("asks the AI only after the tick, and marks the draft", async () => {
+    const ai = { available: true, model: "claude-opus-5-5", reason: null };
+    const server = open({
+      [PAPER]: () => answer(paper({ ai })),
+      [DRAFT]: () =>
+        answer(paper({ ai, content: content({ conclusion: text("From AI", "ai") }) }), 201),
+    });
+    await ready();
+    type("Your name, to ask for the draft", "Asha");
+
+    click("Write AI draft");
+    expect(await screen.findByText(/tick the box to send the figures/)).toBeInTheDocument();
+    expect(server.sent(DRAFT)).toHaveLength(0);
+    fireEvent.click(screen.getByLabelText(/Send these figures to the Claude API/));
+    click("Write AI draft");
+
+    expect(await screen.findByText("AI draft.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Conclusion")).toHaveValue("From AI");
+  });
+
+  it("shows no paper when loading fails", async () => {
+    open({ [PAPER]: () => answer({ detail: "The database cannot be reached." }, 503) });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("database cannot be reached");
+    expect(screen.queryByRole("button", { name: "Sign as preparer" })).not.toBeInTheDocument();
+  });
+
+  it("has addresses and links from the engagement screen", async () => {
+    for (const name of ["paper", "procedures"] as const) {
+      expect(parseRoute(href({ name, id: ID }))).toEqual({ name, id: ID });
+    }
+    backend({ [GET]: () => answer(ENGAGEMENT), [PAPER]: () => answer(paper()) });
+    window.location.hash = `#/engagements/${ID}`;
+    render(<App />);
+
+    expect(await screen.findByRole("link", { name: "Procedure cards" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Working paper" }));
+
+    expect(await ready()).toBeInTheDocument();
+  });
+});

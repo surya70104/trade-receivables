@@ -3,13 +3,16 @@
 An audit module for checking and documenting trade receivables: ageing, party summary,
 exceptions, SA 505 confirmations and a signed working paper.
 
-**Status:** Stages 4 to 6 are built as a **provisional test version**: upload, customer
-summary, both ageing views, exceptions with saved responses, total checks, and SA 505
-confirmation tracking (it records requests and replies; it sends nothing). The working paper
-is not built. **The ageing, share, exception, check and confirmation rules are not confirmed
-by a CA and must not be used for a real audit.** Stage 6 needs database update 0005.
+**Status:** Stages 4 to 7 are built as a **provisional test version**: upload, customer
+summary, both ageing views, exceptions, total checks, SA 505 confirmation tracking, procedure
+cards with evidence, the nine-section working paper, typed sign-off, PDF export and an
+optional AI draft of the conclusion (off without a key; never tried with the real service).
+Final testing and release review (stage 8) and the connections (stages 9 and 10) are not done.
+**The rules and wording are not confirmed by a CA and must not be used for a real audit.**
+Stage 7 needs database update 0006.
 
-**Use only made-up or fully anonymised data: there is no sign-in yet. Run it on this computer
+**Use only made-up or fully anonymised data: there is no sign-in, and signatures are typed
+names. Run it on this computer
 only.**
 
 ## Documents
@@ -120,7 +123,11 @@ backend\.venv\Scripts\python.exe -m alembic -c backend\alembic.ini upgrade head
 Start both parts (see Run) and open <http://127.0.0.1:3020>. Create or open an engagement, enter
 book balances, download the template, and upload the filled file. Under **Saved data** on the engagement screen are **View bills**, **Customer
 summary**, **Operational ageing**, **Schedule III ageing**, **Exceptions**, **Total
-checks** and **Confirmations**.
+checks**, **Confirmations**, **Procedure cards** and **Working paper**.
+
+**AI draft (optional, paid):** add your own Claude API key as `OAK_ANTHROPIC_API_KEY` in
+`backend\.env` and restart the backend. Never share the key. Without it the conclusion is
+typed by hand.
 
 ## Try the upload (API)
 
