@@ -221,15 +221,17 @@ def test_records_in_use_cannot_be_deleted(owner_connection: Connection) -> None:
 def test_the_app_role_can_read_add_and_change(app_connection: Connection) -> None:
     ids = make_engagement(app_connection)
     add(app_connection, Bill, **bill_values(ids))
+    balance = add(app_connection, BookBalance, period_id=ids["period"], amount=Decimal("100"))
 
+    # A book balance is the one record of these that the app corrects.
     app_connection.execute(
-        update(Engagement).where(Engagement.id == ids["engagement"]).values(client_name="Renamed")
+        update(BookBalance).where(BookBalance.id == balance).values(amount=Decimal("200"))
     )
 
-    name = app_connection.execute(
-        select(Engagement.client_name).where(Engagement.id == ids["engagement"])
+    amount = app_connection.execute(
+        select(BookBalance.amount).where(BookBalance.id == balance)
     ).scalar_one()
-    assert name == "Renamed"
+    assert amount == Decimal("200")
 
 
 @pytest.mark.parametrize(

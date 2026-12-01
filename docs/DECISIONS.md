@@ -393,3 +393,17 @@ for whoever connects it. No Workbench code or connection is built.
   still open for real client data.
 - Earlier records (exception responses, confirmation entries) still record no name.
 - New tables in migration 0006, add-only for the app role.
+
+## DEC-29: Stage 8 testing, safety fixes and four-lens review (1 Dec 2026)
+
+The owner said "build stage 8". Results are in [RELEASE-REVIEW.md](RELEASE-REVIEW.md). The
+module is **not** declared ready for real use, and the six-lens review (L-16) is not complete:
+two lenses are unnamed.
+
+Builder choices: dates accepted only from 1900 to 2100; request limit 6 MB; ceilings on
+histories and evidence; changes accepted only from the screen's own address; built-in API
+pages turned off; the app must use the limited account; migration 0007 removes the app
+account's right to change engagements, years, customers, uploads and bills (it keeps the
+right on the engagement's creation time, which row locking needs); unfinished items also
+printed on page 1 of the PDF. Review points that need professional judgment were listed, not
+changed.

@@ -56,6 +56,9 @@ def test_offline_sql_runs_for_our_database() -> None:
         assert f"GRANT SELECT, INSERT ON TABLE {table} TO oak_receivables_app" in sql
         assert f"UPDATE ON TABLE {table} " not in sql
     assert "DELETE ON TABLE" not in sql
+    for table in ("engagement", "period", "party", "upload", "bill"):
+        assert f"REVOKE UPDATE ON TABLE {table} FROM oak_receivables_app" in sql
+    assert "GRANT UPDATE (created_at) ON TABLE engagement TO oak_receivables_app" in sql
 
 
 def test_another_modules_database_is_refused() -> None:

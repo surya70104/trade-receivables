@@ -3,13 +3,12 @@
 An audit module for checking and documenting trade receivables: ageing, party summary,
 exceptions, SA 505 confirmations and a signed working paper.
 
-**Status:** Stages 4 to 7 are built as a **provisional test version**: upload, customer
-summary, both ageing views, exceptions, total checks, SA 505 confirmation tracking, procedure
-cards with evidence, the nine-section working paper, typed sign-off, PDF export and an
-optional AI draft of the conclusion (off without a key; never tried with the real service).
-Final testing and release review (stage 8) and the connections (stages 9 and 10) are not done.
-**The rules and wording are not confirmed by a CA and must not be used for a real audit.**
-Stage 7 needs database update 0006.
+**Status:** Stages 4 to 8 are built as a **provisional test version**. Stage 8 added a stress
+test with 20,000 made-up bills, fixes from an independent code review, a user guide and a
+review through the four named lenses ([docs/RELEASE-REVIEW.md](docs/RELEASE-REVIEW.md)). **It is
+not released for real use:** no CA has confirmed the rules or wording, two review lenses are
+unnamed, and there is no sign-in. The connections (stages 9 and 10) are not built. Database
+update 0007 tightens the app account's rights.
 
 **Use only made-up or fully anonymised data: there is no sign-in, and signatures are typed
 names. Run it on this computer
@@ -22,6 +21,8 @@ only.**
 | [docs/SPECIFICATION.md](docs/SPECIFICATION.md) | Purpose, requirement source, scope, stack, plan and completion criteria |
 | [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | Every requirement, standard-based rule, design proposal and open question, with status |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Numbered decisions |
+| [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | How to use the module |
+| [docs/RELEASE-REVIEW.md](docs/RELEASE-REVIEW.md) | Stage 8 testing, safety and four-lens review |
 
 ## Layout
 
@@ -129,28 +130,10 @@ checks**, **Confirmations**, **Procedure cards** and **Working paper**.
 `backend\.env` and restart the backend. Never share the key. Without it the conclusion is
 typed by hand.
 
-## Try the upload (API)
+## User guide
 
-Start both parts (see Run), then open <http://127.0.0.1:8020/docs>. For each request press
-**Try it out**, fill it in and press **Execute**.
-
-1. `POST /api/engagements`: create an engagement; copy the `id` from the answer.
-2. `GET /api/upload-template`: download the blank template and fill it in.
-3. `POST /api/engagements/{engagement_id}/uploads`: choose your file.
-4. `GET /api/engagements/{engagement_id}/bills`: see the saved bills.
-5. `PUT /api/engagements/{engagement_id}/periods/{kind}/book-balance`: enter a book balance
-   as text, for example `"174450.85"`.
-
-6. `GET /api/engagements/{engagement_id}/party-summary`: see each customer's totals. To see
-   the bills behind one, use step 4 with that `party_code` and year.
-
-7. `GET .../operational-ageing`, `.../statutory-ageing`, `.../exceptions` and `.../checks` under
-   `/api/engagements/{engagement_id}`: the provisional ageing, flags and checks.
-8. `GET` or `PUT .../settings`: operational day limits and the book-balance allowed difference.
-
-Download a fresh template: files made from the earlier template are refused.
-
-An engagement accepts one successful upload. The app cannot delete data.
+See [docs/USER-GUIDE.md](docs/USER-GUIDE.md). The built-in API test pages (`/docs`) are turned
+off, because they load scripts from an outside website.
 
 ## Run
 

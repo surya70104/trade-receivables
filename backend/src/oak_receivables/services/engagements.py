@@ -21,10 +21,17 @@ from oak_receivables.schemas.engagements import (
 )
 
 
-def get_engagement(session: Session, engagement_id: uuid.UUID, *, lock: bool = False) -> Engagement:
+def get_engagement(
+    session: Session, engagement_id: uuid.UUID, *, lock: bool = False, hold: bool = False
+) -> Engagement:
+    """``lock``: for saving; one at a time. ``hold``: for reading several things that must
+    belong to one moment; readers share it and saving waits. Both last until the database
+    transaction ends."""
     query = select(Engagement).where(Engagement.id == engagement_id)
     if lock:
         query = query.with_for_update()
+    elif hold:
+        query = query.with_for_update(read=True)
     engagement = session.scalars(query).one_or_none()
     if engagement is None:
         raise NotFound("There is no engagement with that id.")

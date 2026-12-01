@@ -12,6 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from oak_receivables.errors import BadRequest, Conflict, NotFound
+from oak_receivables.limits import MAX_CARD_VERSIONS, MAX_EVIDENCE_BYTES_PER_ENGAGEMENT
 from oak_receivables.models import EvidenceFile, ProcedureCard, ProcedureVersion
 from oak_receivables.schemas.paper import (
     EvidenceOut,
@@ -166,6 +167,13 @@ def change_procedure(
 ) -> ProcedureOut:
     get_engagement(session, engagement_id, lock=True)
     card = _card_of(session, engagement_id, card_id)
+    versions = session.scalar(
+        select(func.count())
+        .select_from(ProcedureVersion)
+        .where(ProcedureVersion.card_id == card.id)
+    )
+    if (versions or 0) >= MAX_CARD_VERSIONS:
+        raise Conflict(f"This card has reached {MAX_CARD_VERSIONS} saved versions.")
     _add_version(session, card, data)
     return _cards_out(session, [card])[0]
 
@@ -187,6 +195,13 @@ def add_evidence(
     )
     if (count or 0) >= MAX_FILES_PER_CARD:
         raise Conflict(f"A card can have up to {MAX_FILES_PER_CARD} files.")
+    stored = session.scalar(
+        select(func.coalesce(func.sum(EvidenceFile.size), 0))
+        .join(ProcedureCard, ProcedureCard.id == EvidenceFile.card_id)
+        .where(ProcedureCard.engagement_id == engagement_id)
+    )
+    if (stored or 0) + len(data) > MAX_EVIDENCE_BYTES_PER_ENGAGEMENT:
+        raise Conflict("This engagement has reached its limit of 200 MB of evidence.")
     session.add(
         EvidenceFile(
             card_id=card.id,

@@ -549,6 +549,12 @@ def build_pdf(
             f"{signature.signed_at.astimezone().strftime('%d %b %Y %H:%M %z')}.{note}"
         )
     out.add(f"Content fingerprint (SHA-256): {fingerprint}", "small")
+    # A reader should not have to reach the last page to learn what is unfinished.
+    out.add("Unfinished items", "sub")
+    for item in content["open_items"]:
+        out.add(f"- {item}")
+    if not content["open_items"]:
+        out.add("None found by the module. This does not show that the work is complete.")
 
     writers: tuple[Callable[[], None], ...] = (
         lambda: _header(out, content),

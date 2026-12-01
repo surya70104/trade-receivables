@@ -18,7 +18,7 @@ from pydantic import (
     model_validator,
 )
 
-from oak_receivables.services.values import read_amount
+from oak_receivables.services.values import FIRST_YEAR, LAST_YEAR, read_amount
 
 PeriodKind = Literal["current", "prior"]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -37,6 +37,13 @@ class EngagementCreate(BaseModel):
     def _storable(cls, value: str) -> str:
         if "\x00" in value:
             raise ValueError("contains a character that cannot be stored")
+        return value
+
+    @field_validator("current_reporting_date", "prior_reporting_date")
+    @classmethod
+    def _sensible_year(cls, value: date | None) -> date | None:
+        if value is not None and not FIRST_YEAR <= value.year <= LAST_YEAR:
+            raise ValueError(f"the year must be from {FIRST_YEAR} to {LAST_YEAR}")
         return value
 
     @model_validator(mode="after")

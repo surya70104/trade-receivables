@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from oak_receivables.errors import Conflict, NotFound
+from oak_receivables.limits import MAX_FLAG_RESPONSES
 from oak_receivables.models import Bill, ExceptionResponse
 from oak_receivables.schemas.checks import ResponseHistory, ResponseOut, ResponseSave
 from oak_receivables.services.engagements import get_engagement
@@ -75,6 +76,8 @@ def save_response(
     bill = _bill_of(session, engagement_id, data.bill_id)
     if data.code not in current_codes:
         raise Conflict("This bill does not have that flag.")
+    if len(_rows(session, bill.id, data.code)) >= MAX_FLAG_RESPONSES:
+        raise Conflict(f"This flag has reached {MAX_FLAG_RESPONSES} saved responses.")
     session.add(
         ExceptionResponse(bill_id=bill.id, code=data.code, status=data.status, note=data.note)
     )

@@ -12,7 +12,19 @@ def client() -> TestClient:
     return TestClient(create_app(Settings()))
 
 
-@pytest.mark.parametrize("origin", ["https://example.com", "http://127.0.0.1.example.com", "null"])
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "https://example.com",
+        "http://127.0.0.1.example.com",
+        "null",
+        # Another program's page on this computer.
+        "http://localhost:3001",
+        "http://127.0.0.1:5173",
+        "http://localhost",
+        "https://127.0.0.1:3020",
+    ],
+)
 def test_changes_from_other_websites_are_refused(client: TestClient, origin: str) -> None:
     response = client.post("/api/engagements", json={}, headers={"Origin": origin})
 
@@ -20,7 +32,7 @@ def test_changes_from_other_websites_are_refused(client: TestClient, origin: str
     assert response.headers["cache-control"] == "no-store"
 
 
-@pytest.mark.parametrize("origin", ["http://127.0.0.1:3020", "http://localhost:8020", None])
+@pytest.mark.parametrize("origin", ["http://127.0.0.1:3020", "http://localhost:3020", None])
 def test_local_changes_reach_the_app(client: TestClient, origin: str | None) -> None:
     headers = {"Origin": origin} if origin else {}
 
@@ -33,6 +45,26 @@ def test_local_changes_reach_the_app(client: TestClient, origin: str | None) -> 
 
     assert response.status_code == 503
     assert response.json() == {"detail": "The database is not set up."}
+
+
+@pytest.mark.parametrize("path", ["/docs", "/redoc"])
+def test_pages_that_load_outside_scripts_are_off(client: TestClient, path: str) -> None:
+    assert client.get(path).status_code == 404
+
+
+@pytest.mark.parametrize("chunked", [False, True])
+def test_an_oversized_request_is_refused_before_it_is_read(
+    client: TestClient, chunked: bool
+) -> None:
+    big = b"x" * (7 * 1024 * 1024)
+    # A generator is sent without saying its length.
+    content = iter([big[: 4 * 1024 * 1024], big[4 * 1024 * 1024 :]]) if chunked else big
+
+    response = client.post("/api/engagements", content=content)
+
+    assert response.status_code == 413
+    assert "too large" in response.json()["detail"]
+    assert response.headers["cache-control"] == "no-store"
 
 
 def test_other_host_names_are_refused(client: TestClient) -> None:

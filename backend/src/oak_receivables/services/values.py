@@ -105,6 +105,10 @@ def read_amount(value: object) -> Decimal:
     return amount.quantize(Decimal("0.01"))
 
 
+# Dates outside these years are typing mistakes.
+FIRST_YEAR, LAST_YEAR = 1900, 2100
+
+
 def read_date(value: object) -> date | None:
     """A real Excel date, or text written YYYY-MM-DD. Other text is refused because
     01-02-2026 can mean two different days."""
@@ -123,6 +127,8 @@ def read_date(value: object) -> date | None:
             raise ValueRefused("is not a real date") from None
     else:
         raise ValueRefused("is not a readable date; use an Excel date or YYYY-MM-DD")
-    if found.year < 1900:
-        raise ValueRefused("is before the year 1900")
+    if found.year < FIRST_YEAR:
+        raise ValueRefused(f"is before the year {FIRST_YEAR}")
+    if found.year > LAST_YEAR:
+        raise ValueRefused(f"is after the year {LAST_YEAR}")
     return found

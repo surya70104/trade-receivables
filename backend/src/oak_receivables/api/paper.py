@@ -147,10 +147,17 @@ def make_ai_draft(
     if not any(content["register"].values()):
         raise Conflict("No bills have been uploaded.")
     figures = ai_draft.figures(content)
+    asked_about = paper.content_hash(content)
+    paper.check_text_room(session, engagement_id, "conclusion")
     # Do not keep a database transaction open while waiting for the AI.
     session.rollback()
     draft, model = ai_draft.request_draft(key, figures)
     get_engagement(session, engagement_id, lock=True)
+    if paper.content_hash(paper.build_content(session, engagement_id)) != asked_about:
+        raise Conflict(
+            "The paper changed while the AI was writing, so the draft was not saved. "
+            "Reload the paper and ask again."
+        )
     session.add(
         PaperText(
             engagement_id=engagement_id,
@@ -195,6 +202,8 @@ def export_pdf(
         content = paper.build_content(session, engagement_id)
         rows = []
     signatures = [paper.signature_out(r) for r in reversed(rows)]
+    # Laying out a long PDF takes time; saving must not wait for it.
+    session.rollback()
     data = build_pdf(content, paper.content_hash(content), signatures)
     label = "signed" if version == "signed" else "draft"
     return _download(data, f"trade-receivables-working-paper-{label}.pdf", "application/pdf")

@@ -17,17 +17,26 @@ from oak_receivables.api import router
 from oak_receivables.config import Settings
 from oak_receivables.db import make_engine
 from oak_receivables.errors import install_error_handlers
+from oak_receivables.limits import LimitRequestSize
 from oak_receivables.security import LOCAL_HOSTS, is_foreign_change
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    app = FastAPI(title="OAK Audit - Trade Receivables", version=__version__)
+    # The built-in API pages load scripts from an outside website, so they are off.
+    app = FastAPI(
+        title="OAK Audit - Trade Receivables",
+        version=__version__,
+        docs_url=None,
+        redoc_url=None,
+    )
     resolved = settings if settings is not None else Settings()
     app.state.settings = resolved
     # No connection is opened here; the first request that needs the database opens one.
     app.state.engine = make_engine(resolved.database_url) if resolved.database_url else None
     install_error_handlers(app)
     app.include_router(router)
+    # Added first, so the checks below run before any of a request is read.
+    app.add_middleware(LimitRequestSize)
     # "testserver" is the name the automated tests use.
     hosts = [*LOCAL_HOSTS, "testserver"]
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)

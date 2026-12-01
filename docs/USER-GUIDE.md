@@ -1,0 +1,115 @@
+# Trade Receivables: user guide
+
+**Test version.** The rules and wording are not confirmed by a chartered accountant. Use only
+made-up or fully anonymised data. There is no sign-in: names are typed and not checked.
+
+Amounts customers owe the company are called **trade receivables**.
+
+## Before you start
+
+1. The app must be running (see "Run" in the project's `README.md`).
+2. Open <http://127.0.0.1:3020> on the same computer.
+
+Most records **cannot be edited or deleted** once saved: exception responses, confirmation
+steps, procedure card versions, evidence files, scope and conclusion versions, and signatures.
+You add a new version or a new step instead. Check before you save.
+
+## The steps
+
+### 1. Create the engagement
+
+An engagement is one audit job. Enter the engagement reference, the client name, the current
+year-end and, if there is one, the previous year-end.
+
+Then enter the **book balance** for each year: the trade receivables total in the company's
+accounts, before any loss allowance. Without it, one total check cannot run.
+
+### 2. Upload the bills
+
+1. Press **Download Excel template**.
+2. Fill the **Bills** and **Customers** sheets. Read the instructions sheet. Paste values only.
+3. Choose the file and press **Upload**.
+
+If any row has an error, **nothing is saved** and the problem rows are listed. An engagement
+accepts **one successful upload**; replacing it is not supported. One file can hold up to
+20,000 bills and be up to 5 MB.
+
+### 3. Review the figures (under "Saved data")
+
+| Screen | What it tells you |
+|---|---|
+| View bills | Every saved bill |
+| Customer summary | Totals and share for each customer |
+| Operational ageing | Age counted from the bill date, for follow-up |
+| Schedule III ageing | Age for the year-end disclosure, from the due date, or the transaction date if you said no due date was agreed |
+| Exceptions | Items to look into. A flag is not by itself an error |
+| Total checks | Whether totals agree: Passed, Failed or Not checked |
+
+A passed check shows that totals agree. It does not show that the data or the rules are right.
+
+**Exceptions:** press **Add response**, choose "Follow-up needed" or "Reviewed" and write a
+note. The flag stays.
+
+### 4. Confirmations
+
+The auditor asks customers to confirm what they owe. **The app sends nothing.** You send the
+request yourself and record what happens.
+
+1. Press **Choose for confirmation** beside a customer.
+2. Press **Record next step**. Only the steps that fit are offered.
+3. Follow the yellow warnings. A different amount must be investigated. No reply needs other
+   checks. A spoken answer is not a confirmation.
+
+### 5. Procedure cards
+
+Make one card for each audit test: its name, objective, work done, result, finding (required
+for an exception) and your name. You can attach proof files (PDF, PNG, JPG, XLSX, DOCX, CSV or
+TXT, up to 5 MB each, 20 per card). Files are **not scanned for viruses** and cannot be
+removed. A card can be marked as removed; it stays in the history and the paper.
+
+### 6. Working paper
+
+1. Write the **scope** and the **conclusion**. Save each with your name.
+2. Read **Unfinished items** in section 9.
+3. Press **Download draft PDF** and read it.
+
+**AI draft (optional):** it is off unless your own paid Claude API key is set (see
+`README.md`). Press **See what would be sent to the AI** to read exactly what would leave this
+computer. The draft is only a starting point: check every statement.
+
+### 7. Sign and review
+
+- **Preparer:** tick the boxes, type your name, press **Sign as preparer**. The app saves a
+  copy of the paper as signed.
+- **Reviewer:** read the signed PDF, type a **different** name, then **Approve** or **Return
+  to preparer** (a return needs a reason).
+- **Download signed PDF** gives the saved copy.
+
+A typed name **does not prove who signed**.
+
+If anything changes after signing, the screen says so. The signed copy does not change, but a
+changed paper cannot be approved until the preparer signs it again.
+
+## Messages you may see
+
+| Message | What to do |
+|---|---|
+| "The paper has changed since you opened it" | Press **Reload paper**, read it again, then sign |
+| "This step does not fit where the confirmation stands now" | Reload the page and try again |
+| "Cannot reach the backend" or "status 502" | The app has stopped or is starting. Start it, then press **Try again** |
+| "This engagement already has uploaded data" | Make a new engagement for a different file |
+
+## Limits
+
+Dates from 1900 to 2100. Per item: 100 versions of a procedure card, 100 steps for a
+confirmation, 100 responses for a flag, 200 versions of the scope or of the conclusion
+and 100 signature records. 200 MB of evidence per engagement. With very large files (about
+20,000 bills) the working paper and PDF take from 20 to 40 seconds.
+
+## What the module does not do
+
+- Calculate a loss allowance, or decide a provision, write-off or tax matter.
+- Send confirmation requests, or record "reply only if you disagree" requests.
+- Check who is using it. Anyone using this computer can read and add records.
+- Connect to Workbench, the Working Paper Binder or the Financial Spine.
+- Print Indian scripts such as Devanagari correctly in the PDF.

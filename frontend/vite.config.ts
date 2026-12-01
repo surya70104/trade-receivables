@@ -10,6 +10,8 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 3020,
     strictPort: true,
+    // No other web page, not even one on another local port, may read through this server.
+    cors: false,
     proxy: {
       "/api": "http://127.0.0.1:8020",
     },

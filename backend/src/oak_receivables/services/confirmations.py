@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from oak_receivables.errors import Conflict, NotFound
+from oak_receivables.limits import MAX_CONFIRMATION_ENTRIES
 from oak_receivables.models import Confirmation, ConfirmationEntry, Period
 from oak_receivables.schemas.confirmations import (
     ConfirmationAdd,
@@ -214,6 +215,8 @@ def add_entry(
     if row is None:
         raise NotFound("There is no such confirmation in this engagement.")
     entries = _entries(session, [row.id])[row.id]
+    if len(entries) >= MAX_CONFIRMATION_ENTRIES:
+        raise Conflict(f"This confirmation has reached {MAX_CONFIRMATION_ENTRIES} entries.")
     if data.action not in _out(row, entries).allowed_actions:
         raise Conflict(
             "This step does not fit where the confirmation stands now. Reload and try again."

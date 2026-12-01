@@ -15,10 +15,11 @@ import uuid
 from collections import Counter
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from oak_receivables.errors import Conflict, NotFound
+from oak_receivables.limits import MAX_SIGNATURES, MAX_TEXT_VERSIONS
 from oak_receivables.models import PaperSignature, PaperText
 from oak_receivables.schemas.paper import (
     NAME_NOTE,
@@ -146,7 +147,8 @@ def _open_items(content: dict[str, Any]) -> list[str]:
 def build_content(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
     """The whole paper from what is saved now. The same data always gives the same content:
     nothing in it depends on when it was built."""
-    engagement = get_engagement(session, engagement_id)
+    # Every save takes the engagement's lock, so nothing changes while this reads.
+    engagement = get_engagement(session, engagement_id, hold=True)
     header = describe(session, engagement).model_dump(mode="json")
     kinds = periods_of(session, engagement_id)
 
@@ -251,8 +253,19 @@ def state_of(signatures: list[PaperSignature], current_hash: str) -> PaperState:
     return "approved" if last.action == "approved" else "signed"
 
 
+def check_text_room(session: Session, engagement_id: uuid.UUID, kind: str) -> None:
+    saved = session.scalar(
+        select(func.count())
+        .select_from(PaperText)
+        .where(PaperText.engagement_id == engagement_id, PaperText.kind == kind)
+    )
+    if (saved or 0) >= MAX_TEXT_VERSIONS:
+        raise Conflict(f"The {kind} has reached {MAX_TEXT_VERSIONS} saved versions.")
+
+
 def save_text(session: Session, engagement_id: uuid.UUID, data: TextSave) -> None:
     get_engagement(session, engagement_id, lock=True)
+    check_text_room(session, engagement_id, data.kind)
     session.add(
         PaperText(
             engagement_id=engagement_id,
@@ -280,6 +293,8 @@ def sign_as_preparer(session: Session, engagement_id: uuid.UUID, data: SignReque
     if content["open_items"] and not data.acknowledge_open_items:
         raise Conflict("Tick the box to show that you have seen the unfinished items.")
     signatures = signature_rows(session, engagement_id)
+    if len(signatures) >= MAX_SIGNATURES:
+        raise Conflict(f"This paper has reached {MAX_SIGNATURES} signature records.")
     if signatures and state_of(signatures, current) in ("signed", "approved"):
         raise Conflict("This version of the paper is already signed.")
     session.add(
@@ -342,6 +357,10 @@ def signed_version(
     signatures = signature_rows(session, engagement_id)
     for row in signatures:
         if row.action == "prepared" and row.snapshot is not None:
+            if content_hash(row.snapshot) != row.content_hash:
+                raise Conflict(
+                    "The saved signed copy no longer matches its fingerprint. Do not rely on it."
+                )
             belonging = [s for s in signatures if s.id == row.id or s.prepared_id == row.id]
             return row.snapshot, belonging
     raise NotFound("The paper has not been signed yet.")

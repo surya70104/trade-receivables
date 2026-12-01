@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from oak_receivables.config import APP_DATABASE, TEST_DATABASE, Settings, check_database_url
 
-BASE = "postgresql+psycopg://user:s3cretvalue@localhost:5432/"
+BASE = "postgresql+psycopg://oak_receivables_app:s3cretvalue@localhost:5432/"
 ALLOWED = frozenset({APP_DATABASE, TEST_DATABASE})
 
 
@@ -77,3 +77,12 @@ def test_settings_come_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setenv("OAK_DATABASE_URL", BASE + APP_DATABASE)
 
     assert Settings().database_url == BASE + APP_DATABASE
+
+
+def test_the_app_refuses_any_account_but_the_limited_one() -> None:
+    owner = BASE.replace("oak_receivables_app", "oak_receivables_owner") + APP_DATABASE
+
+    with pytest.raises(ValidationError, match="must use the oak_receivables_app account"):
+        Settings(database_url=owner)
+    # Migrations need the owner.
+    assert Settings(migration_database_url=owner).migration_database_url == owner

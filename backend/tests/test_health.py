@@ -6,7 +6,7 @@ from oak_receivables.config import Settings
 from oak_receivables.main import create_app
 
 # Port 1: nothing listens there.
-NOBODY = "postgresql+psycopg://user:not-a-real-password@127.0.0.1:1/oak_receivables"
+NOBODY = "postgresql+psycopg://oak_receivables_app:not-a-real-password@127.0.0.1:1/oak_receivables"
 
 
 def test_health_without_a_database() -> None:

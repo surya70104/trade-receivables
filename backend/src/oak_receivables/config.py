@@ -22,6 +22,7 @@ from sqlalchemy.exc import ArgumentError
 
 APP_DATABASE = "oak_receivables"
 TEST_DATABASE = "oak_receivables_test"
+APP_ROLE = "oak_receivables_app"
 DRIVER = "postgresql+psycopg"
 
 # backend/.env, found from this file so it works from any working directory.
@@ -73,6 +74,20 @@ class Settings(BaseSettings):
         if value is None or not value.get_secret_value().strip():
             return None
         return SecretStr(value.get_secret_value().strip())
+
+    @field_validator("database_url")
+    @classmethod
+    def _limited_account(cls, value: str | None) -> str | None:
+        # The owner account could change or delete history, so the app must not use it.
+        if value is None or not value.strip():
+            return value
+        try:
+            name = make_url(value.strip()).username
+        except (ArgumentError, ValueError):
+            return value  # refused with a clear message by the check below
+        if name != APP_ROLE:
+            raise ValueError(f"OAK_DATABASE_URL must use the {APP_ROLE} account")
+        return value
 
     @field_validator("database_url", "migration_database_url")
     @classmethod

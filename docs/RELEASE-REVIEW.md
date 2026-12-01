@@ -1,0 +1,139 @@
+# Stage 8: testing, safety and release review
+
+Date: 1 December 2026. **Result: not ready for real use.** The module works as a provisional
+test version with made-up data. Reasons are under "What blocks real use".
+
+This is the builder's own review, helped by a second AI agent that read the code without
+seeing the builder's conclusions. **It is not a review or approval by a chartered accountant,
+an engagement partner, a reviewer or NFRA, and no outside security specialist has tested it.**
+
+## 1. Testing
+
+| Test | Result |
+|---|---|
+| Backend automated tests | 448 passed |
+| Screen automated tests | 128 passed |
+| Code style, types and screen build | Passed |
+| Known-vulnerability check, screen libraries (`npm audit`) | None reported |
+| Known-vulnerability check, Python libraries (`pip-audit`) | None reported |
+| Search of Git history for key-like text and `.env` files | None found |
+
+**Stress test** (temporary database; 20,000 made-up bills, the most one upload accepts; 2,000
+customers). Totals, bill counts and the paper's current-year register agreed with figures
+worked out separately by the test script. All total checks except the book-balance one (C3,
+given an arbitrary balance) passed. Times on this computer, before the stage 8 fixes:
+
+| Step | Time |
+|---|---|
+| Upload | 8 s |
+| A list or ageing screen | under 3 s (total checks about 7 s) |
+| Open the working paper (14 MB sent to the screen) | 20 s |
+| Save a conclusion, sign, approve | about 19 s each |
+| Signed PDF (997 pages) | 38 s |
+
+The working paper is slow at this size, and saving waits while it is read.
+
+**Browser:** stage 7 screens were tried by hand-driven browser steps. A real file chosen in the
+browser for evidence was not tried (the file was sent directly to the app). A file saved by
+Microsoft Excel has never been tried.
+
+## 2. Safety review
+
+### Found and fixed
+
+| Severity | Problem | Fix |
+|---|---|---|
+| High | A bill dated near the year 9999 was accepted, then crashed exceptions, the paper and signing for good (bills cannot be deleted) | Dates must be 1900 to 2100, also for year-ends; date arithmetic can no longer overflow |
+| Medium | A page from another program on this computer (another local port) could read and add data | Cross-origin reading off; changes accepted only from the app's own two addresses |
+| Medium | An AI draft could overwrite a conclusion saved while the AI was writing, or quote old totals | The draft is saved only if the paper is unchanged |
+| Medium | No limit on request size | Requests over 6 MB are refused before they are read |
+| Medium | Histories and evidence could grow without end | Ceilings: 100 versions per card, 100 steps per confirmation, 100 responses per flag, 200 versions of scope or conclusion, 100 signature records, 200 MB of evidence per engagement |
+| Low | The app account could change saved engagements, years, customers, uploads and bills | Migration 0007 removes those rights; the app refuses to start with another account |
+| Low | The paper could mix two moments if something was saved while it was read | Saving now waits while the paper is read |
+| Hardening | A signed copy was not compared with its fingerprint | It is now compared and refused if different |
+| Hardening | Built-in API pages loaded scripts from an outside website | Turned off |
+
+### Known and not fixed
+
+- **No sign-in.** Anyone who can use this computer or reach these local ports can read and add
+  records, and signatures are only typed names. This is a recorded decision (DEC-28).
+- A screen left open can save a procedure card or text over a newer one. The older version
+  stays in history, but the screen gives no warning.
+- Evidence files are not scanned for viruses.
+- Data and evidence are not encrypted by the app. Backups and retention are not designed.
+- This computer's PostgreSQL server accepts network connections on port 5432 (it is shared with
+  other software and was not changed). Whether other computers can sign in depends on its own
+  settings and the firewall, which were not checked.
+- The database owner account can still change or delete anything.
+- The app runs as a development setup, not a deployment.
+
+## 3. Review through the four named lenses
+
+The link says the paper's procedures, exceptions and AI-drafted conclusion are checked
+through six lenses and names four. **Two are unnamed, so the six-lens review is not complete**
+(requirement L-16, question Q-03). The link does not say what each lens checks; the questions
+below are the builder's own. Nothing here was checked against the full text of any auditing
+standard except SA 505. Points marked **decide** were not changed, because they need a CA or
+the owner.
+
+### ICAI-standard wording
+
+- The paper claims no compliance and says the wording is unconfirmed.
+- It cites only SA 505 and Schedule III Division II, as requirement L-11 asks.
+- **Decide:** whether it should name the audit assertions each test and confirmation covers,
+  and refer to other auditing standards (for example on audit documentation).
+- **Decide:** whether terms such as "tie-out", "flag" and "Compared with" are suitable.
+- The objective is the builder's plain draft.
+- The AI is instructed not to give an opinion, claim compliance or decide provisions. **No real
+  AI draft has been produced, so its wording has not been reviewed at all.**
+
+### NFRA-inspection-style scrutiny
+
+Questions an inspector might ask that the paper cannot fully answer:
+
+- **Who** prepared and reviewed it? Only typed, unchecked names.
+- **When** was each test performed? A card records when it was saved, not the date of the work.
+  **Decide:** add a "date performed" field.
+- **Why** were these customers chosen for confirmation, and is that enough? No reason or sample
+  basis is recorded. **Decide:** add one.
+- What is the **overall evaluation** of the confirmation results (SA 505 paragraph 16)? It has
+  no field of its own; the auditor would have to write it in the conclusion.
+- Materiality and assessed risk are not recorded. **Decide** whether they belong here.
+- Evidence files are listed with fingerprints but are not inside the PDF.
+- In its favour: history is kept, the signed copy is saved unchanged, unfinished items are
+  stated, and AI text is labelled.
+
+### Engagement-partner read
+
+- **Fixed:** unfinished items appeared only on the last page; they are now also on page 1.
+- Signing is allowed with unfinished items, even failed checks, after a tick. **Decide** whether
+  some items should block signing.
+- Schedule III tables with only zeroes take much of a small paper. **Decide** whether to shorten
+  them without losing a required row.
+- A long list of flags has no summary by type in the PDF. **Decide** whether to add one.
+
+### Reviewer pass
+
+- A reviewer can approve or return with a note, and cannot approve a changed paper.
+- The reviewer cannot comment on a section or a card, only give one note.
+- The reviewer is not asked to acknowledge unfinished items separately.
+- Nothing proves the reviewer is a different person.
+
+## 4. What blocks real use
+
+1. No CA has confirmed the ageing, exception, check, share or confirmation rules, the paper's
+   wording, or that the copies of the standards used are current.
+2. Two of the six review lenses are unnamed.
+3. There is no sign-in, so access and signatures are not controlled.
+4. The AI draft has never been tried with the real service, and who may approve sending a real
+   client's totals to it is undecided.
+5. No test with real-world files, including one saved by Microsoft Excel.
+6. No backup, retention, encryption or deployment design.
+
+## 5. Not built
+
+- Loss allowance (recorded as excluded).
+- The shared-data link with an AR Ageing paper (requirement L-17, question Q-10).
+- Replacing an upload; sending confirmation requests; negative confirmations.
+- Connections to the Working Paper Binder and the Financial Spine (stages 9 and 10; whether
+  they are needed for completion is question Q-14).
