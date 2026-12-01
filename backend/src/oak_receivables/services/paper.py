@@ -43,6 +43,7 @@ from oak_receivables.services.operational_report import operational_ageing
 from oak_receivables.services.other_exceptions import other_exceptions
 from oak_receivables.services.party_summary import party_summary
 from oak_receivables.services.procedures import list_procedures
+from oak_receivables.services.register import bills_read_once
 from oak_receivables.services.signoff_blocks import blockers
 from oak_receivables.services.statutory import AGE_METHOD
 from oak_receivables.services.statutory_report import statutory_ageing
@@ -178,12 +179,18 @@ def _open_items(content: dict[str, Any]) -> list[str]:
 def build_content(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
     """The whole paper from what is saved now. The same data always gives the same content:
     nothing in it depends on when it was built."""
+    with bills_read_once(session):
+        return _build(session, engagement_id)
+
+
+def _build(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
     # Every save takes the engagement's lock, so nothing changes while this reads.
     engagement = get_engagement(session, engagement_id, hold=True)
     header = describe(session, engagement).model_dump(mode="json")
     kinds = periods_of(session, engagement_id)
 
-    checks = tie_out_checks(session, engagement_id).model_dump(mode="json")
+    worked_out = tie_out_checks(session, engagement_id)
+    checks = worked_out.model_dump(mode="json")
     operational = operational_ageing(session, engagement_id, EVERY_ROW, 0).model_dump(mode="json")
     statutory = statutory_ageing(session, engagement_id).model_dump(mode="json")
     parties = party_summary(session, engagement_id, EVERY_ROW, 0).model_dump(mode="json")
@@ -239,7 +246,8 @@ def build_content(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
             "counts": flags["counts"],
             "items": flags["exceptions"],
             "other": [
-                item.model_dump(mode="json") for item in other_exceptions(session, engagement_id)
+                item.model_dump(mode="json")
+                for item in other_exceptions(session, engagement_id, worked_out)
             ],
         },
         "register": register,

@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from oak_receivables.models import Party
-from oak_receivables.schemas.checks import OtherException
+from oak_receivables.schemas.checks import Checks, OtherException
 from oak_receivables.services.checks import tie_out_checks
 from oak_receivables.services.confirmations import current_confirmations
 
@@ -24,9 +24,14 @@ OTHER_TITLES: dict[str, str] = {
 }
 
 
-def other_exceptions(session: Session, engagement_id: uuid.UUID) -> list[OtherException]:
+def other_exceptions(
+    session: Session, engagement_id: uuid.UUID, checks: Checks | None = None
+) -> list[OtherException]:
+    """``checks``: pass them when already worked out for the same moment."""
     found: list[OtherException] = []
-    for year in tie_out_checks(session, engagement_id).years:
+    if checks is None:
+        checks = tie_out_checks(session, engagement_id)
+    for year in checks.years:
         c3 = next(check for check in year.checks if check.code == "C3")
         if c3.result != "failed" or c3.difference is None:
             continue

@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import calendar
 from datetime import date
+from functools import lru_cache
 
 
+# The same dates come up many times in one report. The answer depends on nothing else.
+@lru_cache(maxsize=65_536)
 def add_months(start: date, months: int) -> date:
     """The same day ``months`` later. Where that month is shorter, its last day. A result
     past the last date the calendar holds is that last date, so no saved date can make a

@@ -173,3 +173,44 @@ no longer prints pending matters twice at the start.
 
 **Later:** the AI draft now uses a model on this computer (DEC-37). It has been tried only with
 made-up data; its error rate is unknown and its licence is not reviewed.
+
+## 8. Final check against the link (1 Dec 2026)
+
+The link's page text was read again and compared line by line.
+
+**Built and tested with made-up data (all provisional):** two ageing views from one register;
+operational bands to over 3 years; the five Schedule III buckets; current and previous year
+side by side; customer summary with drill-down to bills; undated and unclassified bills shown
+as exceptions with ledger and customer; agreement of both views with the same bill totals and
+the entered book balance; nine sections, including cards for the module's own tests;
+exceptions in their own section; confirmations on the same customer list, citing SA 505;
+no provision, write-off or section 41(1) decision; history of entries; an AI-drafted
+conclusion the auditor signs (local model, DEC-37).
+
+**Not met:**
+
+1. Six-lens review: four lenses are named; the other two are not. The builder's own review
+   with the four (section 3, with later changes in sections 7 and 8) is not an expert review.
+2. Data shared with the AR Ageing paper: that module is not part of this work.
+3. "Bill-date ageing" in both views: the Schedule III view ages from the due date, or the
+   transaction date, following the ICAI guidance note and the CA answers passed on.
+
+Three of the nine section names are the builder's, because the page does not give them.
+
+**The AI draft against the four named lenses** (builder's view): wording is plain and gives no
+opinion, but is not checked as ICAI wording. For an inspector or partner, the model's part
+only rewords states, adds no evidence or reasoning, and its error rate is unknown. A reviewer
+sees it marked as AI text until the auditor saves their own; the labels inside the text stay
+unless the auditor removes them.
+
+**Speed, 20,000 made-up bills, on this computer** (DEC-38): working paper about 5 s (23 s
+before), saving the conclusion 4.5 s (19 s), signing and approving about 10 s (23 s), total
+checks 2.3 s, exceptions 3.4 s. The signed PDF is unchanged at about 37 s (1,065 pages).
+The first view of some summary screens just after a large upload took up to 7 s.
+
+**Screens tried by driving their own buttons and fields** (temporary database): choosing,
+sending, doubtful reply, reliability, investigating a difference, refusal, other checks,
+history, warning response, procedure card, attaching and downloading evidence, scope, report
+date, conclusion, signing, returning, signing again, and refused uploads. No fault was found.
+Not tried by hand: adding a reason to a choice made before reasons were recorded (automated
+tests only). No file saved by Microsoft Excel has been tried.

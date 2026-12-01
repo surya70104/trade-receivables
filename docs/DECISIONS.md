@@ -669,3 +669,11 @@ until the auditor saves their own. Not CA-approved.
 when none was answered; and 20 unanswered warnings and 14 pending ones appeared without
 saying that the rest are for information only. All three came from what the app told the
 model or wrote itself.
+
+## DEC-38: A faster working paper with the same content (1 Dec 2026)
+
+**Owner's instruction (in chat):** complete the module. Large papers were slow: building one
+read the bills seven times, ran the total checks twice and repeated the same date sums. The
+bills are now read once while a paper is built (the engagement is held still meanwhile, and
+they are forgotten afterwards), the checks run once, and date sums are remembered. On a
+made-up engagement of 20,000 bills the content fingerprint was identical before and after.

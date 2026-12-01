@@ -4,6 +4,8 @@ read them."""
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 from sqlalchemy import and_, select
@@ -28,8 +30,29 @@ class Year:
     entries: list[Entry]
 
 
+REMEMBERED = "oak_bill_years"
+
+
+@contextmanager
+def bills_read_once(session: Session) -> Iterator[None]:
+    """While a report that changes nothing is built, the bills are read once and shared by
+    all its parts. Only for a caller that holds the engagement still. Forgotten at the
+    end, so no later request sees old bills."""
+    if REMEMBERED in session.info:
+        yield
+        return
+    session.info[REMEMBERED] = {}
+    try:
+        yield
+    finally:
+        del session.info[REMEMBERED]
+
+
 def load_years(session: Session, engagement_id: uuid.UUID) -> list[Year]:
     """Current year first. One query, so all figures come from the same moment."""
+    remembered = session.info.get(REMEMBERED)
+    if remembered is not None and engagement_id in remembered:
+        return list(remembered[engagement_id])
     get_engagement(session, engagement_id)
     periods = periods_of(session, engagement_id)
     rows = session.execute(
@@ -44,8 +67,11 @@ def load_years(session: Session, engagement_id: uuid.UUID) -> list[Year]:
     for bill, party in rows:
         by_period.setdefault(bill.period_id, []).append(Entry(bill, party))
     kinds: tuple[PeriodKind, ...] = ("current", "prior")
-    return [
+    years = [
         Year(kind, periods[kind], by_period.get(periods[kind].id, []))
         for kind in kinds
         if kind in periods
     ]
+    if remembered is not None:
+        remembered[engagement_id] = years
+    return list(years)
