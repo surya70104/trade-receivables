@@ -103,7 +103,8 @@ computer. The draft is only a starting point: check every statement.
 
 - **Items that block signing** are listed first. They are: no bills or no conclusion; a book
   difference with no reason; and a chosen customer whose doubtful reply, missing or
-  undelivered reply, different amount or management refusal has not been dealt with. A
+  undelivered reply, different amount or management refusal has not been dealt with. A reply
+  found **unreliable** blocks until other checks are enough or a usable reply arrives. A
   **positive request still waiting for a reply** blocks too, and a **follow-up alone** does
   not remove the block: you need a usable reply, or other checks that
   are **enough**. Other checks marked **not enough** block too. If you marked a reply as

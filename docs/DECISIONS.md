@@ -601,6 +601,20 @@ recorded as sent. From "waiting", other procedures are recorded after "no reply"
 DEC-33's list of non-blocks. A negative request that is waiting does not block: it asks for a
 reply only if the customer disagrees. A customer chosen but not yet asked still does not block.
 
-**Remaining gap, not changed:** where only "sent" was recorded, then a reply that did not come
+**Gap closed later by DEC-35:** where only "sent" was recorded, then a reply that did not come
 straight to the auditor was found unreliable, nothing blocks (unless the reply was marked
 necessary). After a follow-up, no reply or a return, the same steps stay blocked.
+
+## DEC-35: An unreliable reply blocks sign-off (1 Dec 2026)
+
+**Owner's instruction (in chat):** build it if it is necessary. **The builder's judgment**,
+supported by the CA's listed blocker for unverified replies. SA 505 paragraph 11 does not say
+to block: it requires evaluating the effect on the assessed risks and other procedures. The
+reason for the block is that an unreliable reply is not reliable evidence. **Provisional.**
+
+While a confirmation stands as "unreliable", signing and approval are blocked. A usable reply,
+the same reply later found reliable (and any difference then investigated), or other
+procedures recorded as enough ends it. A necessary reply still blocks without a usable one.
+This replaces "an unreliable first reply" in the non-blocks of DEC-31 and DEC-33, and the gap
+noted under DEC-34. Still not blocks: a customer chosen but not asked; a waiting negative
+request; a recorded misstatement.

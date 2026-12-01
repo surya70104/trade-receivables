@@ -60,6 +60,7 @@ def blocking(client: TestClient, engagement: str) -> list[str]:  # noqa: F811
 
 
 REPLY = {"action": "reply", "amount": "1.00", "direct": True}
+UNRELIABLE = {"action": "reliability", "outcome": "unreliable"}
 
 
 @pytest.mark.parametrize(
@@ -68,7 +69,11 @@ REPLY = {"action": "reply", "amount": "1.00", "direct": True}
         (
             [SENT, {**REPLY, "direct": False}],
             "paragraph 10",
-            {"action": "reliability", "outcome": "unreliable"},
+            # Once accepted, this reply's different amount has to be investigated too.
+            [
+                {"action": "reliability", "outcome": "reliable"},
+                {"action": "investigated", "outcome": "not_misstatement"},
+            ],
         ),
         (
             [SENT, {"action": "no_reply"}],
@@ -96,7 +101,7 @@ def test_each_sa505_block_stops_signing_until_it_is_dealt_with(
     client: TestClient,  # noqa: F811
     entries: list[dict[str, Any]],
     paragraph: str,
-    clear: dict[str, Any],
+    clear: dict[str, Any] | list[dict[str, Any]],
 ) -> None:
     engagement, item = ready(client)
     steps(client, engagement, item, *entries)
@@ -109,7 +114,7 @@ def test_each_sa505_block_stops_signing_until_it_is_dealt_with(
     printed = " ".join(pdf_text(client.get(url(engagement, "paper/pdf")).content).split())
     assert "Items that block signing" in printed
 
-    steps(client, engagement, item, clear)
+    steps(client, engagement, item, *(clear if isinstance(clear, list) else [clear]))
     assert blocking(client, engagement) == []
     assert sign(client, engagement).status_code == 201
 
@@ -118,7 +123,6 @@ def test_each_sa505_block_stops_signing_until_it_is_dealt_with(
     "entries",
     [
         [],
-        [SENT, {**REPLY, "direct": False}, {"action": "reliability", "outcome": "unreliable"}],
         [SENT, REPLY, {"action": "investigated", "outcome": "misstatement"}],
         [
             {
@@ -130,7 +134,7 @@ def test_each_sa505_block_stops_signing_until_it_is_dealt_with(
             {"action": "no_reply"},
         ],
     ],
-    ids=["chosen", "unreliable", "misstatement", "silent-negative"],
+    ids=["chosen", "misstatement", "silent-negative"],
 )
 def test_matters_without_an_approved_rule_do_not_block(
     client: TestClient,  # noqa: F811
@@ -174,6 +178,34 @@ def test_an_awaited_reply_or_weak_other_procedures_keep_signing_blocked(
 
     steps(client, engagement, item, clear)
     assert words not in " ".join(blocking(client, engagement))
+
+
+@pytest.mark.parametrize(
+    "entries",
+    [
+        [SENT, {**REPLY, "direct": False}, UNRELIABLE],
+        [SENT, REPLY, UNRELIABLE],
+    ],
+    ids=["doubted-then-unreliable", "direct-then-unreliable"],
+)
+def test_an_unreliable_reply_blocks_until_other_evidence_is_enough(
+    client: TestClient,  # noqa: F811
+    entries: list[dict[str, Any]],
+) -> None:
+    engagement, item = ready(client)
+    steps(client, engagement, item, *entries)
+
+    [block] = blocking(client, engagement)
+    assert "the reply is not reliable" in block and "paragraphs 11 and 12" in block
+    refused = sign(client, engagement)
+    assert refused.status_code == 409 and "not reliable" in refused.json()["detail"]
+
+    steps(client, engagement, item, NOT_ENOUGH)
+    assert "did not give enough evidence" in " ".join(blocking(client, engagement))
+
+    steps(client, engagement, item, ENOUGH)
+    assert blocking(client, engagement) == []
+    assert sign(client, engagement).status_code == 201
 
 
 def test_a_necessary_reply_blocks_even_with_other_procedures(
