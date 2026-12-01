@@ -35,6 +35,7 @@ TABLES = {
     "evidence_file",
     "paper_text",
     "paper_signature",
+    "reconciliation_reason",
 }
 
 

@@ -16,6 +16,7 @@ from oak_receivables.models import Bill, BookBalance
 from oak_receivables.schemas.checks import BookComparison, Check, Checks, YearChecks
 from oak_receivables.services.operational_report import operational_ageing
 from oak_receivables.services.party_summary import party_summary
+from oak_receivables.services.reconciliation import reasons_for, reasons_out
 from oak_receivables.services.register import Year, load_years
 from oak_receivables.services.settings import read_settings
 from oak_receivables.services.statutory_report import year_report
@@ -151,6 +152,9 @@ def tie_out_checks(session: Session, engagement_id: uuid.UUID) -> Checks:
                 count,
             ),
         ]
+        reasons = reasons_out(
+            reasons_for(session, [year.period.id])[year.period.id], book, positive
+        )
         out.append(
             YearChecks(
                 kind=year.kind,
@@ -164,6 +168,10 @@ def tie_out_checks(session: Session, engagement_id: uuid.UUID) -> Checks:
                     net_of_all_bills=net,
                     positive_minus_book=None if book is None else positive - book,
                     net_minus_book=None if book is None else net - book,
+                    explained=book is not None
+                    and positive != book
+                    and any(r.applies for r in reasons),
+                    reasons=reasons,
                 ),
             )
         )

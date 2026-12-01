@@ -5,6 +5,7 @@ from oak_receivables.models.confirmation import Confirmation, ConfirmationEntry
 from oak_receivables.models.engagement import Engagement, Period
 from oak_receivables.models.exception_response import ExceptionResponse
 from oak_receivables.models.party import Party
+from oak_receivables.models.reconciliation import ReconciliationReason
 from oak_receivables.models.setting import EngagementSetting
 from oak_receivables.models.upload import Upload
 from oak_receivables.models.working_paper import (
@@ -28,6 +29,7 @@ __all__ = [
     "PaperText",
     "ProcedureCard",
     "ProcedureVersion",
+    "ReconciliationReason",
     "Party",
     "Period",
     "Upload",

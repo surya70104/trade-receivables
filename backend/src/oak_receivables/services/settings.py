@@ -12,13 +12,15 @@ from oak_receivables.models import EngagementSetting
 from oak_receivables.services.engagements import get_engagement
 from oak_receivables.services.operational import DEFAULT_DAY_LIMITS
 
-DEFAULT_TOLERANCE = Decimal("1.00")
+DEFAULT_TOLERANCE = Decimal("0.00")
 
 
 @dataclass(frozen=True)
 class Settings:
     operational_day_limits: tuple[int, ...]
     book_tolerance: Decimal
+    # False when the engagement has saved its own allowed difference.
+    tolerance_is_standard: bool = True
 
 
 def read_settings(session: Session, engagement_id: uuid.UUID) -> Settings:
@@ -28,6 +30,7 @@ def read_settings(session: Session, engagement_id: uuid.UUID) -> Settings:
     return Settings(
         tuple(limits) if limits else DEFAULT_DAY_LIMITS,
         DEFAULT_TOLERANCE if tolerance is None else tolerance.quantize(Decimal("0.01")),
+        tolerance is None,
     )
 
 

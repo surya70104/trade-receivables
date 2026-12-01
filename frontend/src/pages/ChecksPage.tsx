@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { type Check, type CheckResult, type Checks, getChecks, getEngagement, getSettings } from "../api";
 import { LoadFailed, NUMBER, TD, TH } from "../components/AgeingParts";
+import { DifferenceReasons } from "../components/DifferenceReasons";
 import { EngagementHeading } from "../components/EngagementHeading";
 import { CARD, Loading } from "../components/Messages";
 import { ProvisionalBanner } from "../components/ProvisionalBanner";
@@ -24,7 +25,15 @@ export function figure(check: Check, value: string | null): string {
 
 const money = (value: string | null) => (value === null ? "—" : formatMoney(value));
 
-function Year({ year }: { year: Checks["years"][number] }) {
+function Year({
+  engagementId,
+  year,
+  onSaved,
+}: {
+  engagementId: string;
+  year: Checks["years"][number];
+  onSaved: () => void;
+}) {
   const headingId = `checks-${year.kind}`;
   const book = year.book_comparison;
   const rows: [string, string][] = [
@@ -89,6 +98,7 @@ function Year({ year }: { year: Checks["years"][number] }) {
             </div>
           ))}
         </dl>
+        <DifferenceReasons engagementId={engagementId} year={year} onSaved={onSaved} />
       </div>
     </section>
   );
@@ -116,7 +126,12 @@ export function ChecksPage({ id }: { id: string }) {
         <>
           <p className="text-sm text-slate-600">{checks.data.note}</p>
           {checks.data.years.map((year) => (
-            <Year key={year.kind} year={year} />
+            <Year
+              key={year.kind}
+              engagementId={id}
+              year={year}
+              onSaved={() => setVersion((n) => n + 1)}
+            />
           ))}
         </>
       )}

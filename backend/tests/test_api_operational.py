@@ -77,7 +77,7 @@ def test_day_limits_can_be_changed_and_reset(client: TestClient) -> None:  # noq
     engagement = loaded(client, [bill(Bill_date=date(2026, 2, 15), Amount=5)], ("C001",))
     url = f"/api/engagements/{engagement}/settings"
     assert get(client, engagement, "settings")["operational_day_limits"] == [30, 60, 90, 180, 365]
-    assert get(client, engagement, "settings")["book_tolerance"] == "1.00"
+    assert get(client, engagement, "settings")["book_tolerance"] == "0.00"
 
     changed = client.put(url, json={"operational_day_limits": [45, 365], "book_tolerance": "0"})
 
@@ -89,7 +89,7 @@ def test_day_limits_can_be_changed_and_reset(client: TestClient) -> None:  # noq
     reset = client.put(url, json={}).json()
     assert (reset["operational_day_limits"], reset["book_tolerance"]) == (
         [30, 60, 90, 180, 365],
-        "1.00",
+        "0.00",
     )
 
 

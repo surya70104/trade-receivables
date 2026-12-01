@@ -30,7 +30,10 @@ export function DayRangesCard({
       if (limits !== null && limits.length === 0) {
         throw new ApiError("Type whole numbers of days separated by commas.", null);
       }
-      const result = await saveDayLimits(engagementId, limits, settings.book_tolerance);
+      // The standard allowed difference is left unsaved, so it never becomes the
+      // engagement's own value by accident.
+      const own = settings.book_tolerance_is_standard ? null : settings.book_tolerance;
+      const result = await saveDayLimits(engagementId, limits, own);
       setText(result.operational_day_limits.join(", "));
     });
     if (ok) {

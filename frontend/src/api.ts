@@ -301,6 +301,7 @@ export interface StatutoryAgeing {
 export interface Settings {
   operational_day_limits: number[];
   book_tolerance: string;
+  book_tolerance_is_standard: boolean;
 }
 
 async function ageing(path: string): Promise<unknown> {
@@ -333,11 +334,11 @@ export async function getSettings(id: string): Promise<Settings> {
 export async function saveDayLimits(
   id: string,
   dayLimits: number[] | null,
-  bookTolerance: string,
+  bookTolerance: string | null,
 ): Promise<Settings> {
   const data = {
     ...(dayLimits ? { operational_day_limits: dayLimits } : {}),
-    book_tolerance: bookTolerance,
+    ...(bookTolerance === null ? {} : { book_tolerance: bookTolerance }),
   };
   return (await request(`${engagementPath(id)}/settings`, json("PUT", data))) as Settings;
 }
@@ -407,8 +408,33 @@ export interface Checks {
       net_of_all_bills: string;
       positive_minus_book: string | null;
       net_minus_book: string | null;
+      explained: boolean;
+      reasons: DifferenceReason[];
     };
   }[];
+}
+
+export interface DifferenceReason {
+  reason: string;
+  recorded_by: string;
+  book_amount: string;
+  positive_bills: string;
+  difference: string;
+  recorded_at: string;
+  applies: boolean;
+}
+
+export async function addDifferenceReason(
+  id: string,
+  kind: PeriodKind,
+  data: { book_amount: string; positive_bills: string; reason: string; recorded_by: string },
+): Promise<Checks> {
+  const path = `${engagementPath(id)}/periods/${kind}/reconciliation-reasons`;
+  const body = await request(path, json("POST", data));
+  if (!isObject(body) || !Array.isArray(body.years)) {
+    throw new ApiError("The backend's answer could not be read.", 200);
+  }
+  return body as unknown as Checks;
 }
 
 export const unreadable = () => new ApiError("The backend's answer could not be read.", 200);
@@ -457,7 +483,7 @@ export async function getChecks(id: string): Promise<Checks> {
 }
 
 /** The backend replaces both settings, so the day ranges are always sent back unchanged.
- * Leaving the allowed difference out puts the standard 1.00 back. */
+ * Leaving the allowed difference out puts the standard 0.00 back. */
 export async function saveTolerance(
   id: string,
   dayLimits: number[],

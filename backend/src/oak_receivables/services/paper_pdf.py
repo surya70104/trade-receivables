@@ -276,6 +276,14 @@ def _tie_out(out: _Writer, content: dict[str, Any]) -> None:
             [7, 2, 3, 3, 3, 2],
             [2, 3, 4, 5],
         )
+        # A copy signed before reasons were recorded has none.
+        for reason in year["book_comparison"].get("reasons", []):
+            if reason["applies"]:
+                out.add(
+                    f"Reason recorded for the difference of {money(reason['difference'])} "
+                    f"between positive bills and the book balance, by {reason['recorded_by']} "
+                    f"({NAME_NOTE}): {reason['reason']}"
+                )
 
 
 def _procedures(out: _Writer, content: dict[str, Any]) -> None:

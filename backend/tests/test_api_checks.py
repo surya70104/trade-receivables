@@ -108,6 +108,8 @@ def test_checks_pass_and_book_difference_is_always_shown(client: TestClient) -> 
     )
     url = f"/api/engagements/{engagement}/periods/current/book-balance"
     assert client.put(url, json={"amount": "1001.00"}).status_code == 200
+    # The standard is now 0.00; this engagement saves its own 1.00.
+    client.put(f"/api/engagements/{engagement}/settings", json={"book_tolerance": "1.00"})
 
     result = get(client, engagement, "checks")
 
@@ -124,6 +126,8 @@ def test_checks_pass_and_book_difference_is_always_shown(client: TestClient) -> 
         "net_of_all_bills": "800.50",
         "positive_minus_book": "-0.50",
         "net_minus_book": "-200.50",
+        "explained": False,
+        "reasons": [],
     }
     assert {c["result"] for c in prior["checks"]} == {"not_checked"}
 
@@ -133,6 +137,21 @@ def test_checks_pass_and_book_difference_is_always_shown(client: TestClient) -> 
     [("101.00", "passed"), ("99.00", "passed"), ("101.01", "failed"), ("98.99", "failed")],
 )
 def test_book_tolerance_edges(client: TestClient, book: str, result: str) -> None:  # noqa: F811
+    engagement = loaded(client, [full(Amount=100)], [customer("C001")])
+    client.put(f"/api/engagements/{engagement}/periods/current/book-balance", json={"amount": book})
+    client.put(f"/api/engagements/{engagement}/settings", json={"book_tolerance": "1.00"})
+
+    assert by_code(get(client, engagement, "checks")["years"][0])["C3"]["result"] == result
+
+
+@pytest.mark.parametrize(
+    ("book", "result"), [("100.00", "passed"), ("100.01", "failed"), ("99.99", "failed")]
+)
+def test_the_standard_difference_allows_nothing(
+    client: TestClient,  # noqa: F811
+    book: str,
+    result: str,
+) -> None:
     engagement = loaded(client, [full(Amount=100)], [customer("C001")])
     client.put(f"/api/engagements/{engagement}/periods/current/book-balance", json={"amount": book})
 

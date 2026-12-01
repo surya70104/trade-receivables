@@ -139,7 +139,7 @@ describe("total checks screen", () => {
     const server = open({ [PUT]: () => answer(SAVED) });
     await screen.findByLabelText("Allowed difference in ₹");
 
-    fireEvent.click(screen.getByRole("button", { name: "Use standard ₹1.00" }));
+    fireEvent.click(screen.getByRole("button", { name: "Use standard ₹0.00" }));
 
     expect(await screen.findByText("Allowed difference saved.")).toBeInTheDocument();
     expect(server.sent(PUT)[0]?.init?.body).toBe('{"operational_day_limits":[45,365]}');

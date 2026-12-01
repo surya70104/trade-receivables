@@ -72,7 +72,7 @@ export function ToleranceCard({
             disabled={busy}
             onClick={() => void send(null)}
           >
-            Use standard ₹1.00
+            Use standard ₹0.00
           </button>
         </div>
         <ErrorMessage error={error} />

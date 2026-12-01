@@ -438,3 +438,29 @@ after this update, because the paper now holds more.
 - The link's "How it works" heading says "Every trace logged". Earlier book balances and
   settings are overwritten without a history.
 - The AR Ageing sharing (L-17) and two review lenses (L-16) remain open.
+
+## DEC-31: Pass A changes after the accounting-rule review (1 Dec 2026)
+
+**Owner's instruction (in chat):** build Pass A, stages A1 to A6 of
+[CHANGE-PLAN.md](CHANGE-PLAN.md), in one cycle, with tests after each stage. This replaces,
+for these six stages, the specification's wait between stages (section 7). The specification
+stays the main authority. The review answers name no reviewer or date: **every rule stays
+provisional.** Excluded by the owner: a conclusion box on procedure cards, loss-allowance and
+related-party fields, sign-in and role enforcement, Division I, and any unapproved accounting
+or audit decision. The saved own allowed difference of 1.00 is not overwritten.
+
+**A1.** Standard allowed difference 0.00. Saving day ranges no longer saves the standard
+difference as the engagement's own. A reason for a difference is recorded with the two amounts
+it explains; check C3 keeps its result and is also shown as explained.
+
+**Schedule III age boundaries, unchanged, as this module interprets them** (not CA-confirmed):
+exactly 6 months is "6 months to 1 year"; exactly 1 year stays in "6 months to 1 year";
+exactly 2 years stays in "1-2 years"; exactly 3 years stays in "2-3 years" (owner's
+instruction). An earlier review answer put exactly 1, 2 and 3 years in the older column; the
+later instruction did not adopt that, and the conflict is open. A CA should confirm against
+the column headings, including "More than 3 years".
+
+**Limitation: no sign-in and no role enforcement.** The review asks for separate preparer,
+reviewer and signing-authority permissions. They are **not enforced**: names are typed and
+unchecked, and anyone using this computer can do every action. This needs a future security
+decision.

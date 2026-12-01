@@ -28,6 +28,7 @@ class SettingsOut(BaseModel):
     status: str = PROVISIONAL
     operational_day_limits: list[int]
     book_tolerance: Decimal
+    book_tolerance_is_standard: bool
 
 
 class SettingsIn(BaseModel):
@@ -38,7 +39,7 @@ class SettingsIn(BaseModel):
     operational_day_limits: list[StrictInt] | None = Field(
         default=None, examples=[[30, 60, 90, 180, 365]]
     )
-    book_tolerance: StrictStr | None = Field(default=None, examples=["1.00"])
+    book_tolerance: StrictStr | None = Field(default=None, examples=["0.00"])
 
     @field_validator("operational_day_limits")
     @classmethod

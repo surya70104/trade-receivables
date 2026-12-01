@@ -25,6 +25,7 @@ def _settings_out(settings: Settings) -> SettingsOut:
     return SettingsOut(
         operational_day_limits=list(settings.operational_day_limits),
         book_tolerance=settings.book_tolerance,
+        book_tolerance_is_standard=settings.tolerance_is_standard,
     )
 
 

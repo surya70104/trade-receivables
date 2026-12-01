@@ -5,10 +5,18 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictStr,
+    StringConstraints,
+    field_validator,
+)
 
 from oak_receivables.schemas.ageing import PROVISIONAL
 from oak_receivables.schemas.engagements import PeriodKind
+from oak_receivables.services.values import read_amount
 
 ResponseStatus = Literal["follow_up", "reviewed"]
 Note = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
@@ -84,6 +92,46 @@ class Check(BaseModel):
     note: str | None = None
 
 
+RecorderName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+]
+
+
+class ReasonSave(BaseModel):
+    """A reason for the difference, and the two amounts the person was looking at."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    book_amount: StrictStr
+    positive_bills: StrictStr
+    reason: Note
+    recorded_by: RecorderName
+
+    @field_validator("reason", "recorded_by")
+    @classmethod
+    def _storable(cls, value: str) -> str:
+        if "\x00" in value:
+            raise ValueError("contains a character that cannot be stored")
+        return value
+
+    @field_validator("book_amount", "positive_bills")
+    @classmethod
+    def _exact(cls, value: str) -> str:
+        read_amount(value)
+        return value
+
+
+class ReasonOut(BaseModel):
+    reason: str
+    recorded_by: str
+    book_amount: Decimal
+    positive_bills: Decimal
+    difference: Decimal
+    recorded_at: datetime
+    # True for the newest reason given for the amounts as they are now.
+    applies: bool
+
+
 class BookComparison(BaseModel):
     book_balance: Decimal | None
     positive_bills: Decimal
@@ -92,6 +140,10 @@ class BookComparison(BaseModel):
     # Always shown when a book balance exists, whether or not the check passes.
     positive_minus_book: Decimal | None
     net_minus_book: Decimal | None
+    # True when there is a difference and a recorded reason still applies to it.
+    explained: bool = False
+    # Newest first.
+    reasons: list[ReasonOut] = []
 
 
 class YearChecks(BaseModel):
