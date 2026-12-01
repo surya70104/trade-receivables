@@ -39,7 +39,14 @@ def page(client: TestClient, engagement: str, query: str = "") -> Any:  # noqa: 
 
 
 def choose(client: TestClient, engagement: str, code: str = "C001") -> Any:  # noqa: F811
-    return client.post(f"/api/engagements/{engagement}/confirmations", json={"party_code": code})
+    return client.post(
+        f"/api/engagements/{engagement}/confirmations",
+        json={
+            "party_code": code,
+            "selection_reason": "Largest balance",
+            "selection_method": "Picked by value",
+        },
+    )
 
 
 def chosen(client: TestClient, code: str = "C001") -> tuple[str, str]:  # noqa: F811

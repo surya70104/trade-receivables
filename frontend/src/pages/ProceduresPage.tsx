@@ -16,6 +16,7 @@ import {
   Success,
 } from "../components/Messages";
 import { ProvisionalBanner } from "../components/ProvisionalBanner";
+import { formatDate } from "../format";
 import {
   type Outcome,
   type Procedure,
@@ -43,6 +44,8 @@ const BLANK: Draft = {
   finding: "",
   outcome: "",
   done_by: "",
+  test_date: "",
+  evidence_examined: "",
   withdrawn: false,
 };
 
@@ -53,11 +56,15 @@ export function toProcedure(draft: Draft): ProcedureInput {
     work_done: draft.work_done.trim(),
     finding: draft.finding.trim(),
     done_by: draft.done_by.trim(),
+    test_date: draft.test_date,
+    evidence_examined: draft.evidence_examined.trim(),
   };
   const missing: string[] = [];
   if (!trimmed.title) missing.push("the test name");
   if (!trimmed.objective) missing.push("the objective");
   if (!trimmed.work_done) missing.push("the work done");
+  if (!trimmed.test_date) missing.push("the test date");
+  if (!trimmed.evidence_examined) missing.push("the evidence examined");
   if (!draft.outcome) missing.push("the result");
   if (draft.outcome === "exception" && !trimmed.finding) missing.push("what was found");
   if (!trimmed.done_by) missing.push("your name");
@@ -111,6 +118,26 @@ function ProcedureForm({
         max={5000}
         value={draft.work_done}
         onChange={(work_done) => set({ work_done })}
+      />
+      <div>
+        <label htmlFor={`${prefix}-date`} className="block text-sm">
+          Date of the test
+        </label>
+        <input
+          id={`${prefix}-date`}
+          type="date"
+          className={`${INPUT} max-w-xs`}
+          value={draft.test_date}
+          onChange={(e) => set({ test_date: e.target.value })}
+        />
+      </div>
+      <TextField
+        id={`${prefix}-evidence`}
+        label="Evidence examined"
+        rows={2}
+        max={5000}
+        value={draft.evidence_examined}
+        onChange={(evidence_examined) => set({ evidence_examined })}
       />
       <div>
         <label htmlFor={`${prefix}-outcome`} className="block text-sm">
@@ -249,6 +276,8 @@ function Card({
           [
             ["Objective", now.objective],
             ["Work done", now.work_done],
+            ["Date of the test", now.test_date ? formatDate(now.test_date) : "not recorded"],
+            ["Evidence examined", now.evidence_examined ?? "not recorded"],
             ["Finding", now.finding || "—"],
           ] as const
         ).map(([label, value]) => (
@@ -302,6 +331,8 @@ function Card({
             work_done: now.work_done,
             finding: now.finding,
             outcome: now.outcome,
+            test_date: now.test_date ?? "",
+            evidence_examined: now.evidence_examined ?? "",
             withdrawn: now.withdrawn,
             done_by: "",
           }}

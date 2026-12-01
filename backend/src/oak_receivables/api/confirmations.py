@@ -14,9 +14,15 @@ from oak_receivables.schemas.confirmations import (
     ConfirmationOut,
     ConfirmationPage,
     EntrySave,
+    SelectionSave,
     Show,
 )
-from oak_receivables.services.confirmations import add_confirmation, add_entry, confirmation_page
+from oak_receivables.services.confirmations import (
+    add_confirmation,
+    add_entry,
+    add_selection,
+    confirmation_page,
+)
 
 router = APIRouter()
 
@@ -37,6 +43,20 @@ def choose_customer(
     engagement_id: uuid.UUID, data: ConfirmationAdd, session: SessionDep
 ) -> ConfirmationOut:
     out = add_confirmation(session, engagement_id, data)
+    session.commit()
+    return out
+
+
+@router.post(
+    "/engagements/{engagement_id}/confirmations/{confirmation_id}/selection", status_code=201
+)
+def record_selection(
+    engagement_id: uuid.UUID,
+    confirmation_id: uuid.UUID,
+    data: SelectionSave,
+    session: SessionDep,
+) -> ConfirmationOut:
+    out = add_selection(session, engagement_id, confirmation_id, data)
     session.commit()
     return out
 

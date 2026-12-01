@@ -18,7 +18,12 @@ from sqlalchemy.orm import Session
 
 from oak_receivables.errors import Conflict, NotFound
 from oak_receivables.limits import MAX_CONFIRMATION_ENTRIES
-from oak_receivables.models import Confirmation, ConfirmationEntry, Period
+from oak_receivables.models import (
+    Confirmation,
+    ConfirmationEntry,
+    ConfirmationSelection,
+    Period,
+)
 from oak_receivables.schemas.confirmations import (
     ConfirmationAdd,
     ConfirmationOut,
@@ -27,6 +32,8 @@ from oak_receivables.schemas.confirmations import (
     CustomerConfirmation,
     EntryOut,
     EntrySave,
+    SelectionOut,
+    SelectionSave,
     Show,
 )
 from oak_receivables.services.confirmation_rules import Action, Step, evaluate
@@ -61,7 +68,21 @@ def _entries(
     return found
 
 
-def _out(row: Confirmation, entries: list[ConfirmationEntry]) -> ConfirmationOut:
+def _selections(
+    session: Session, confirmation_ids: Iterable[uuid.UUID]
+) -> dict[uuid.UUID, ConfirmationSelection]:
+    wanted = list(confirmation_ids)
+    if not wanted:
+        return {}
+    query = select(ConfirmationSelection).where(ConfirmationSelection.confirmation_id.in_(wanted))
+    return {row.confirmation_id: row for row in session.scalars(query)}
+
+
+def _out(
+    row: Confirmation,
+    entries: list[ConfirmationEntry],
+    selection: ConfirmationSelection | None,
+) -> ConfirmationOut:
     book = row.book_amount.quantize(PAISA)
     state = evaluate(
         book,
@@ -78,6 +99,13 @@ def _out(row: Confirmation, entries: list[ConfirmationEntry]) -> ConfirmationOut
     )
     return ConfirmationOut(
         id=row.id,
+        selection=None
+        if selection is None
+        else SelectionOut(
+            reason=selection.reason,
+            method=selection.method,
+            recorded_at=selection.created_at,
+        ),
         book_amount=book,
         status=state.status,
         needs_work=state.needs_work,
@@ -121,7 +149,8 @@ def current_confirmations(
         )
     )
     entries = _entries(session, [row.id for row in rows])
-    return [(row.party_code, _out(row, entries[row.id])) for row in rows]
+    chosen = _selections(session, [row.id for row in rows])
+    return [(row.party_code, _out(row, entries[row.id], chosen.get(row.id))) for row in rows]
 
 
 def confirmation_page(
@@ -139,7 +168,8 @@ def confirmation_page(
         for row in session.scalars(select(Confirmation).where(Confirmation.period_id == period.id))
     }
     entries = _entries(session, [row.id for row in rows.values()])
-    made = {code: _out(row, entries[row.id]) for code, row in rows.items()}
+    selections = _selections(session, [row.id for row in rows.values()])
+    made = {code: _out(row, entries[row.id], selections.get(row.id)) for code, row in rows.items()}
 
     chosen = {code: c for code, c in made.items() if c.status != "withdrawn"}
     positive_total = positive_net_total(a.net for _, a in customers.values())
@@ -211,7 +241,49 @@ def add_confirmation(
     )
     session.add(row)
     session.flush()
-    return _out(row, [])
+    selection = _add_selection(session, row.id, data)
+    return _out(row, [], selection)
+
+
+def _add_selection(
+    session: Session, confirmation_id: uuid.UUID, data: SelectionSave
+) -> ConfirmationSelection:
+    selection = ConfirmationSelection(
+        confirmation_id=confirmation_id,
+        reason=data.selection_reason,
+        method=data.selection_method,
+    )
+    session.add(selection)
+    session.flush()
+    return selection
+
+
+def _confirmation_of(
+    session: Session, engagement_id: uuid.UUID, confirmation_id: uuid.UUID
+) -> Confirmation:
+    row = session.scalars(
+        select(Confirmation).where(
+            Confirmation.id == confirmation_id, Confirmation.engagement_id == engagement_id
+        )
+    ).one_or_none()
+    if row is None:
+        raise NotFound("There is no such confirmation in this engagement.")
+    return row
+
+
+def add_selection(
+    session: Session,
+    engagement_id: uuid.UUID,
+    confirmation_id: uuid.UUID,
+    data: SelectionSave,
+) -> ConfirmationOut:
+    """For a choice made before reasons were recorded. Recorded once only."""
+    get_engagement(session, engagement_id, lock=True)
+    row = _confirmation_of(session, engagement_id, confirmation_id)
+    if row.id in _selections(session, [row.id]):
+        raise Conflict("Why and how this customer was chosen is already recorded.")
+    selection = _add_selection(session, row.id, data)
+    return _out(row, _entries(session, [row.id])[row.id], selection)
 
 
 def add_entry(
@@ -230,10 +302,11 @@ def add_entry(
     ).one_or_none()
     if row is None:
         raise NotFound("There is no such confirmation in this engagement.")
+    selection = _selections(session, [row.id]).get(row.id)
     entries = _entries(session, [row.id])[row.id]
     if len(entries) >= MAX_CONFIRMATION_ENTRIES:
         raise Conflict(f"This confirmation has reached {MAX_CONFIRMATION_ENTRIES} entries.")
-    if data.action not in _out(row, entries).allowed_actions:
+    if data.action not in _out(row, entries, selection).allowed_actions:
         raise Conflict(
             "This step does not fit where the confirmation stands now. Reload and try again."
         )
@@ -256,4 +329,4 @@ def add_entry(
         )
     )
     session.flush()
-    return _out(row, _entries(session, [row.id])[row.id])
+    return _out(row, _entries(session, [row.id])[row.id], selection)

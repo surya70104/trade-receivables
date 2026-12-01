@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import uuid
+from datetime import date
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -72,6 +73,8 @@ def _version_out(row: ProcedureVersion) -> ProcedureVersionOut:
             "outcome": row.outcome,
             "withdrawn": row.withdrawn,
             "done_by": row.done_by,
+            "test_date": row.test_date,
+            "evidence_examined": row.evidence_examined,
             "saved_at": row.created_at,
         }
     )
@@ -141,6 +144,9 @@ def _card_of(session: Session, engagement_id: uuid.UUID, card_id: uuid.UUID) -> 
 
 
 def _add_version(session: Session, card: ProcedureCard, data: ProcedureSave) -> None:
+    # "Today" is this computer's date.
+    if data.test_date > date.today():
+        raise BadRequest("The test date cannot be in the future.")
     session.add(ProcedureVersion(card_id=card.id, **data.model_dump()))
     session.flush()
 

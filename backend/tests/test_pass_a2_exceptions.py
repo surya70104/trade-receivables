@@ -9,7 +9,7 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from tests.test_api_operational import get
-from tests.test_api_paper import paper, pdf_text, url
+from tests.test_api_paper import CHOICE, paper, pdf_text, url
 from tests.test_api_statutory import customer, full, loaded
 from tests.test_api_upload import client  # noqa: F401  (client is a fixture)
 from tests.test_pass_a1_reconciliation import balance, engagement_with, explain
@@ -88,7 +88,9 @@ def test_an_uninvestigated_confirmation_difference_is_listed_then_cleared(
     client: TestClient,  # noqa: F811
 ) -> None:
     engagement = engagement_with(client, None)
-    item = client.post(url(engagement, "confirmations"), json={"party_code": "C001"}).json()["id"]
+    item = client.post(
+        url(engagement, "confirmations"), json={"party_code": "C001", **CHOICE}
+    ).json()["id"]
 
     def record(**body: Any) -> None:
         response = client.post(

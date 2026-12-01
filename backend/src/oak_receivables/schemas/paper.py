@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import (
@@ -56,6 +56,8 @@ class ProcedureSave(_Input):
     finding: OptionalLong = ""  # type: ignore[valid-type]
     outcome: Outcome
     done_by: PersonName  # type: ignore[valid-type]
+    test_date: date
+    evidence_examined: Long  # type: ignore[valid-type]
     withdrawn: StrictBool = False
 
     @model_validator(mode="after")
@@ -82,6 +84,9 @@ class ProcedureVersionOut(BaseModel):
     outcome: Outcome
     withdrawn: bool
     done_by: str
+    # None only on versions saved before these were recorded.
+    test_date: date | None
+    evidence_examined: str | None
     saved_at: datetime
 
 

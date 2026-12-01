@@ -10,10 +10,16 @@ export interface ProcedureInput {
   finding: string;
   outcome: Outcome;
   done_by: string;
+  test_date: string;
+  evidence_examined: string;
   withdrawn: boolean;
 }
 
-export interface ProcedureVersion extends ProcedureInput {
+export interface ProcedureVersion
+  extends Omit<ProcedureInput, "test_date" | "evidence_examined"> {
+  // Empty only on versions saved before these were recorded.
+  test_date: string | null;
+  evidence_examined: string | null;
   saved_at: string;
 }
 

@@ -305,6 +305,9 @@ def _procedures(out: _Writer, content: dict[str, Any]) -> None:
         out.add(f"Card {card['number']}: {now['title']}{removed}", "sub")
         out.add(f"Objective: {now['objective']}")
         out.add(f"Work done: {now['work_done']}")
+        # .get: a copy signed before these were recorded has neither.
+        out.add(f"Test date: {day(now['test_date']) if now.get('test_date') else 'not recorded'}")
+        out.add(f"Evidence examined: {now.get('evidence_examined') or 'not recorded'}")
         out.add(f"Finding: {now['finding'] or '-'}")
         out.add(
             f"Result: {words(now['outcome'])}. Recorded by {now['done_by']} ({NAME_NOTE}). "
@@ -499,6 +502,12 @@ def _confirmations(out: _Writer, content: dict[str, Any]) -> None:
             f"{money(made['difference'])}."
         )
         out.add(f"Books: {money(made['book_amount'])}.{replied}")
+        chosen = made.get("selection")
+        out.add(
+            "Why chosen: not recorded. Selection method: not recorded."
+            if chosen is None
+            else f"Why chosen: {chosen['reason']} Selection method: {chosen['method']}"
+        )
         for alert in made["alerts"]:
             out.add(f"Needs attention: {alert}")
         for entry in reversed(made["history"]):

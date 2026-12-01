@@ -9,6 +9,8 @@ import {
   type ConfirmationStatus,
   type NewEntry,
   type SavedEntry,
+  type SelectionInput,
+  addSelection,
   chooseCustomer,
   recordStep,
 } from "../api";
@@ -17,6 +19,7 @@ import { href } from "../router";
 import { useAction } from "../useAction";
 import { formatTime } from "./FlagCard";
 import { BUTTON, BUTTON_PLAIN, CARD, ErrorMessage, INPUT } from "./Messages";
+import { SelectionForm } from "./SelectionForm";
 
 const GREY = "bg-slate-200 text-slate-800";
 const GREEN = "bg-green-100 text-green-900";
@@ -233,6 +236,7 @@ export function ConfirmationCard({
   onSaved: (message: string) => Promise<void>;
 }) {
   const [writing, setWriting] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [form, setForm] = useState<Form>(EMPTY);
   const action = useAction();
@@ -244,11 +248,11 @@ export function ConfirmationCard({
   const step = form.action ? STEPS[form.action] : null;
   const outcome = form.action ? OUTCOMES[form.action] : undefined;
 
-  const choose = () =>
-    void action.run(async () => {
-      await chooseCustomer(engagementId, code);
-      await onSaved(`${code} added to the confirmation list.`);
-    });
+  const choose = async (selection: SelectionInput) => {
+    await chooseCustomer(engagementId, code, selection);
+    setChoosing(false);
+    await onSaved(`${code} added to the confirmation list.`);
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -308,8 +312,8 @@ export function ConfirmationCard({
         </ul>
       )}
       <div className="flex flex-wrap gap-2">
-        {!confirmation && (
-          <button type="button" className={BUTTON_PLAIN} disabled={action.busy} onClick={choose}>
+        {!confirmation && !choosing && (
+          <button type="button" className={BUTTON_PLAIN} onClick={() => setChoosing(true)}>
             Choose for confirmation
           </button>
         )}
@@ -329,6 +333,34 @@ export function ConfirmationCard({
           </button>
         )}
       </div>
+      {!confirmation && choosing && (
+        <SelectionForm
+          prefix={`choose-${key}`}
+          button="Add to the list"
+          onSave={choose}
+          onCancel={() => setChoosing(false)}
+        />
+      )}
+      {confirmation?.selection && (
+        <p className="text-sm whitespace-pre-wrap">
+          <span className="font-medium">Why chosen:</span> {confirmation.selection.reason}
+          {" · "}
+          <span className="font-medium">Selection method:</span> {confirmation.selection.method}
+        </p>
+      )}
+      {confirmation && !confirmation.selection && (
+        <div className="space-y-2">
+          <p className="text-sm text-amber-900">Why and how this customer was chosen: not recorded.</p>
+          <SelectionForm
+            prefix={`why-${key}`}
+            button="Record why and how"
+            onSave={async (selection) => {
+              await addSelection(engagementId, confirmation.id, selection);
+              await onSaved(`Selection recorded for ${code}.`);
+            }}
+          />
+        </div>
+      )}
       {!writing && <ErrorMessage error={action.error} />}
       {confirmation && writing && (
         <form onSubmit={submit} className="max-w-2xl space-y-2">

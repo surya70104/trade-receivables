@@ -36,6 +36,7 @@ TABLES = {
     "paper_text",
     "paper_signature",
     "reconciliation_reason",
+    "confirmation_selection",
 }
 
 

@@ -4,12 +4,13 @@ add and read these rows only. The database rules for them are in migration 0006.
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    Date,
     DateTime,
     ForeignKey,
     Identity,
@@ -75,6 +76,9 @@ class ProcedureVersion(Base):
     outcome: Mapped[str] = mapped_column(Text, nullable=False)
     withdrawn: Mapped[bool] = mapped_column(Boolean, nullable=False)
     done_by: Mapped[str] = mapped_column(Text, nullable=False)
+    # Empty only on versions saved before these were recorded.
+    test_date: Mapped[date | None] = mapped_column(Date)
+    evidence_examined: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = _clock()
 
 

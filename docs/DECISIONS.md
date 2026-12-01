@@ -471,3 +471,9 @@ fails) and E10 (current-year confirmation whose different amount is not investig
 shown apart from bill flags. They take no response of their own: a reason (A1) explains E09,
 and the investigation clears E10. No other flag from the review was added, because none has an
 agreed trigger.
+
+**A3.** Every new procedure card version needs the date of the test (not in the future) and
+the evidence examined. Choosing a customer needs why it was chosen and the selection method,
+both in the auditor's own words. A choice made earlier shows "not recorded" and can be
+recorded once. Missing ones are pending matters. **No conclusion box was added** to the card:
+the owner allowed it only if the original specification required it, and it does not.

@@ -12,6 +12,7 @@ const STEP = `POST /api/engagements/${ID}/confirmations/conf-1/entries`;
 
 const confirmation = (changes: Record<string, unknown> = {}) => ({
   id: "conf-1",
+  selection: { reason: "Largest balance", method: "By value", recorded_at: "2026-04-01" },
   book_amount: "40000.00",
   status: "selected",
   needs_work: true,
@@ -67,6 +68,18 @@ function open(routes: Record<string, Reply> = {}) {
 }
 
 const card = async () => within(await screen.findByRole("article"));
+
+/** Opens the choice form, says why and how, and sends it. */
+function chooseWithReason(inside: ReturnType<typeof within>) {
+  fireEvent.click(inside.getByRole("button", { name: "Choose for confirmation" }));
+  fireEvent.change(inside.getByLabelText("Why this customer was chosen"), {
+    target: { value: " Largest balance " },
+  });
+  fireEvent.change(inside.getByLabelText(/Selection method/), {
+    target: { value: "By value" },
+  });
+  fireEvent.click(inside.getByRole("button", { name: "Add to the list" }));
+}
 const set = (inside: ReturnType<typeof within>, label: string | RegExp, value: string) =>
   fireEvent.change(inside.getByLabelText(label), { target: { value } });
 
@@ -110,14 +123,18 @@ describe("confirmations screen", () => {
     });
     const inside = await card();
 
-    fireEvent.click(inside.getByRole("button", { name: "Choose for confirmation" }));
+    chooseWithReason(inside);
 
     expect(await screen.findByText("C001 added to the confirmation list.")).toBeInTheDocument();
     expect(await screen.findByText("Chosen, not sent")).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Confirmation summary" })).toHaveTextContent(
       "(100.00%)",
     );
-    expect(server.sent(CHOOSE)[0]?.init?.body).toBe('{"party_code":"C001"}');
+    expect(JSON.parse(String(server.sent(CHOOSE)[0]?.init?.body))).toEqual({
+      party_code: "C001",
+      selection_reason: "Largest balance",
+      selection_method: "By value",
+    });
   });
 
   it("offers only the steps the backend allows and chooses none", async () => {
@@ -269,7 +286,7 @@ describe("confirmations screen", () => {
     });
     const inside = await card();
 
-    fireEvent.click(inside.getByRole("button", { name: "Choose for confirmation" }));
+    chooseWithReason(inside);
 
     expect(await screen.findByRole("alert")).toHaveTextContent("database cannot be reached");
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
@@ -306,5 +323,37 @@ describe("confirmations screen", () => {
     fireEvent.click(await screen.findByRole("link", { name: "Confirmations" }));
 
     expect(await screen.findByRole("article")).toBeInTheDocument();
+  });
+});
+
+describe("selection reasons", () => {
+  it("will not choose a customer without saying why and how", async () => {
+    const server = open();
+    const inside = await card();
+    fireEvent.click(inside.getByRole("button", { name: "Choose for confirmation" }));
+
+    fireEvent.click(inside.getByRole("button", { name: "Add to the list" }));
+
+    expect(await inside.findByRole("alert")).toHaveTextContent("why this customer was chosen and how");
+    expect(server.sent(CHOOSE)).toHaveLength(0);
+  });
+
+  it("lets an earlier choice record them once", async () => {
+    const SELECTION = `POST /api/engagements/${ID}/confirmations/conf-1/selection`;
+    const server = open({
+      [list()]: () => page(confirmation({ selection: null })),
+      [SELECTION]: () => answer(confirmation(), 201),
+    });
+    const inside = await card();
+    expect(inside.getByText(/how this customer was chosen: not recorded/)).toBeInTheDocument();
+    set(inside, "Why this customer was chosen", "Old choice");
+    set(inside, /Selection method/, "Judgment");
+
+    fireEvent.click(inside.getByRole("button", { name: "Record why and how" }));
+
+    expect(await screen.findByText("Selection recorded for C001.")).toBeInTheDocument();
+    expect(server.sent(SELECTION)[0]?.init?.body).toBe(
+      '{"selection_reason":"Old choice","selection_method":"Judgment"}',
+    );
   });
 });

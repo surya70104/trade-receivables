@@ -87,3 +87,18 @@ class ConfirmationEntry(Base):
     reply_necessary: Mapped[bool | None] = mapped_column(Boolean)
     control_confirmed: Mapped[bool | None] = mapped_column(Boolean)
     created_at: Mapped[datetime] = _clock()
+
+
+class ConfirmationSelection(Base):
+    """Why a customer was chosen and how. Recorded once; the app can add and read only."""
+
+    __tablename__ = "confirmation_selection"
+    __table_args__ = (UniqueConstraint("confirmation_id"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    confirmation_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("confirmation.id", ondelete="RESTRICT"), nullable=False
+    )
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    method: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = _clock()

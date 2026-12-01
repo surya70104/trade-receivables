@@ -17,6 +17,8 @@ const version = {
   finding: "",
   outcome: "no_exception",
   done_by: "Asha",
+  test_date: "2026-04-05",
+  evidence_examined: "Ledger extract",
   withdrawn: false,
   saved_at: "2026-12-01T10:15:00+05:30",
 };
@@ -63,6 +65,8 @@ describe("procedure cards screen", () => {
     set("Test name", "Cut-off");
     set(/Objective/, "Check dates");
     set("Work done", "Looked at bills");
+    set("Date of the test", "2026-04-06");
+    set("Evidence examined", " Invoices ");
     set("Result", "exception");
     set("Your name (typed, not checked)", "Asha");
 
@@ -80,6 +84,8 @@ describe("procedure cards screen", () => {
     set("Test name", " Cut-off ");
     set(/Objective/, "Check dates");
     set("Work done", "Looked at bills");
+    set("Date of the test", "2026-04-06");
+    set("Evidence examined", " Invoices ");
     set("Result", "not_completed");
     set("Your name (typed, not checked)", "Asha");
 
@@ -92,6 +98,8 @@ describe("procedure cards screen", () => {
       work_done: "Looked at bills",
       finding: "",
       outcome: "not_completed",
+      test_date: "2026-04-06",
+      evidence_examined: "Invoices",
       done_by: "Asha",
       withdrawn: false,
     });
@@ -144,5 +152,34 @@ describe("procedure cards screen", () => {
 
     expect(link).toHaveAttribute("href", `/api/engagements/${ID}/evidence/file-1`);
     expect(link).toHaveAttribute("download");
+  });
+});
+
+describe("test date and evidence", () => {
+  it("will not save a card without them", async () => {
+    const server = open();
+    await screen.findByRole("article");
+    click("Add procedure card");
+    set("Test name", "Cut-off");
+    set(/Objective/, "Check dates");
+    set("Work done", "Looked at bills");
+    set("Result", "no_exception");
+    set("Your name (typed, not checked)", "Asha");
+
+    click("Save card");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Still needed: the test date, the evidence examined.",
+    );
+    expect(server.sent(ADD)).toHaveLength(0);
+  });
+
+  it("says when an earlier card did not record them", async () => {
+    const old = { ...version, test_date: null, evidence_examined: null };
+    open({ [LIST]: () => answer({ procedures: [card({ current: old, history: [old] })] }) });
+
+    const shown = within(await screen.findByRole("article"));
+
+    expect(shown.getAllByText("not recorded")).toHaveLength(2);
   });
 });

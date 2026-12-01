@@ -559,8 +559,20 @@ export interface SavedEntry {
   recorded_at: string;
 }
 
+export interface Selection {
+  reason: string;
+  method: string;
+  recorded_at: string;
+}
+
+export interface SelectionInput {
+  selection_reason: string;
+  selection_method: string;
+}
+
 export interface Confirmation {
   id: string;
+  selection: Selection | null;
   book_amount: string;
   status: ConfirmationStatus;
   needs_work: boolean;
@@ -619,9 +631,23 @@ function confirmation(body: unknown): Confirmation {
   return body as unknown as Confirmation;
 }
 
-export async function chooseCustomer(id: string, partyCode: string): Promise<Confirmation> {
+export async function chooseCustomer(
+  id: string,
+  partyCode: string,
+  selection: SelectionInput,
+): Promise<Confirmation> {
   const path = `${engagementPath(id)}/confirmations`;
-  return confirmation(await request(path, json("POST", { party_code: partyCode })));
+  const data = { party_code: partyCode, ...selection };
+  return confirmation(await request(path, json("POST", data)));
+}
+
+export async function addSelection(
+  id: string,
+  confirmationId: string,
+  selection: SelectionInput,
+): Promise<Confirmation> {
+  const path = `${engagementPath(id)}/confirmations/${encodeURIComponent(confirmationId)}/selection`;
+  return confirmation(await request(path, json("POST", selection)));
 }
 
 export async function recordStep(

@@ -47,7 +47,10 @@ CARD = {
     "work_done": "Compared totals",
     "outcome": "no_exception",
     "done_by": "Asha Made-up",
+    "test_date": "2026-04-05",
+    "evidence_examined": "Made-up ledger extract",
 }
+CHOICE = {"selection_reason": "Largest balance", "selection_method": "Picked by value"}
 
 
 def add_card(client: TestClient, engagement: str, **changes: Any) -> Any:  # noqa: F811
@@ -357,7 +360,7 @@ def test_the_pdf_draft_has_every_section_and_says_it_is_not_signed(
     engagement = engagement_with_bills(client)
     add_card(client, engagement)
     write(client, engagement, "Line one\nLine two")
-    client.post(url(engagement, "confirmations"), json={"party_code": "C001"})
+    client.post(url(engagement, "confirmations"), json={"party_code": "C001", **CHOICE})
 
     response = client.get(url(engagement, "paper/pdf"))
 
@@ -390,7 +393,7 @@ def test_the_signed_copy_prints_in_the_same_order_as_the_draft(
         [full(Amount=500), full(Amount=70, Bill_number="OLD", Period="prior")],
         [customer("C001")],
     )
-    item = client.post(url(engagement, "confirmations"), json={"party_code": "C001"})
+    item = client.post(url(engagement, "confirmations"), json={"party_code": "C001", **CHOICE})
     assert item.status_code == 201
     write(client, engagement)
     draft = pdf_text(client.get(url(engagement, "paper/pdf")).content)
@@ -512,7 +515,7 @@ def test_nothing_private_is_in_what_the_ai_would_get(client: TestClient) -> None
     add_card(client, engagement, title="SecretCard", finding="SecretFinding", outcome="exception")
     write(client, engagement, "SecretScope", kind="scope")
     write(client, engagement, "SecretConclusion")
-    client.post(url(engagement, "confirmations"), json={"party_code": "C001"})
+    client.post(url(engagement, "confirmations"), json={"party_code": "C001", **CHOICE})
     card = get(client, engagement, "procedures")["procedures"][0]["id"]
     attach(client, engagement, card, "SecretFile.txt", b"SecretBytes", "SecretPerson")
 

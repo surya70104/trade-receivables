@@ -21,6 +21,7 @@ from tests.excel import bill, workbook
 from tests.test_api_operational import get
 from tests.test_api_paper import (
     CARD,
+    CHOICE,
     add_card,
     answer,
     ask_ai,
@@ -127,7 +128,9 @@ def test_texts_responses_and_confirmation_steps_have_ceilings(
     posted = [client.post(url(engagement, "exception-responses"), json=body) for _ in range(2)]
     assert [r.status_code for r in posted] == [201, 409]
 
-    item = client.post(url(engagement, "confirmations"), json={"party_code": "C001"}).json()["id"]
+    item = client.post(
+        url(engagement, "confirmations"), json={"party_code": "C001", **CHOICE}
+    ).json()["id"]
     entries = url(engagement, f"confirmations/{item}/entries")
     step = {"happened_on": date.today().isoformat(), "note": "n"}
     sent = {"action": "sent", "reply_necessary": False, "control_confirmed": True}

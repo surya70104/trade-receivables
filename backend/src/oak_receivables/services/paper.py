@@ -142,6 +142,20 @@ def _open_items(content: dict[str, Any]) -> list[str]:
     cards = [c for c in content["procedures"] if not c["current"]["withdrawn"]]
     if not cards:
         items.append("No procedure card is recorded")
+    unrecorded = sum(
+        1
+        for c in cards
+        if c["current"]["test_date"] is None or c["current"]["evidence_examined"] is None
+    )
+    if unrecorded:
+        items.append(f"Procedure cards without a test date or evidence examined: {unrecorded}")
+    unexplained = sum(
+        1
+        for c in content["confirmations"]["customers"]
+        if c["confirmation"]["status"] != "withdrawn" and c["confirmation"]["selection"] is None
+    )
+    if unexplained:
+        items.append(f"Chosen customers with no selection reason recorded: {unexplained}")
     unfinished = sum(1 for c in cards if c["current"]["outcome"] == "not_completed")
     found = sum(1 for c in cards if c["current"]["outcome"] == "exception")
     if unfinished:

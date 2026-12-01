@@ -5,13 +5,14 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import (
     BaseModel,
     ConfigDict,
     StrictBool,
     StrictStr,
+    StringConstraints,
     field_validator,
     model_validator,
 )
@@ -34,10 +35,34 @@ CONFIRMATION_STATUS_NOTE = (
 Show = Literal["all", "selected", "needs_work"]
 
 
-class ConfirmationAdd(BaseModel):
+Method = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+class SelectionSave(BaseModel):
+    """Why the customer is confirmed and how it was picked. Both are the auditor's own
+    words: no list of methods is assumed."""
+
     model_config = ConfigDict(extra="forbid")
 
+    selection_reason: Note
+    selection_method: Method
+
+    @field_validator("selection_reason", "selection_method")
+    @classmethod
+    def _text_storable(cls, value: str) -> str:
+        if "\x00" in value:
+            raise ValueError("contains a character that cannot be stored")
+        return value
+
+
+class ConfirmationAdd(SelectionSave):
     party_code: Label
+
+
+class SelectionOut(BaseModel):
+    reason: str
+    method: str
+    recorded_at: datetime
 
 
 class EntrySave(BaseModel):
@@ -120,6 +145,8 @@ class EntryOut(BaseModel):
 
 class ConfirmationOut(BaseModel):
     id: uuid.UUID
+    # None only for a choice made before reasons were recorded.
+    selection: SelectionOut | None = None
     # The customer's net total of saved bills when chosen.
     book_amount: Decimal
     status: Status

@@ -1,7 +1,11 @@
 """Database tables. Importing this package registers every table on Base.metadata."""
 
 from oak_receivables.models.bill import Bill, BookBalance
-from oak_receivables.models.confirmation import Confirmation, ConfirmationEntry
+from oak_receivables.models.confirmation import (
+    Confirmation,
+    ConfirmationEntry,
+    ConfirmationSelection,
+)
 from oak_receivables.models.engagement import Engagement, Period
 from oak_receivables.models.exception_response import ExceptionResponse
 from oak_receivables.models.party import Party
@@ -21,6 +25,7 @@ __all__ = [
     "BookBalance",
     "Confirmation",
     "ConfirmationEntry",
+    "ConfirmationSelection",
     "Engagement",
     "EngagementSetting",
     "EvidenceFile",
