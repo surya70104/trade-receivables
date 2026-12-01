@@ -109,6 +109,11 @@ minutes. The draft has two parts:
 If the AI's overview fails the app's checks five times, nothing is saved: try again or write
 the conclusion yourself. Press **See what would be sent to the AI** to see what it is given.
 
+**For the reviewer (section 9):** the app lists matters it can see that need a look. It is
+not complete. Below it, record **significant matters and judgments**, **discussions** about
+them (what, with whom, when) and **information that disagrees with the conclusion**. Write
+"None" where there is nothing. On approval, the reviewer must write **what they reviewed**.
+
 ### 7. Sign and review
 
 - **Items that block signing** are listed first. They are: no bills or no conclusion; a book

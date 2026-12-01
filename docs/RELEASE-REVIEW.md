@@ -214,3 +214,35 @@ history, warning response, procedure card, attaching and downloading evidence, s
 date, conclusion, signing, returning, signing again, and refused uploads. No fault was found.
 Not tried by hand: adding a reason to a choice made before reasons were recorded (automated
 tests only). No file saved by Microsoft Excel has been tried.
+
+## 9. Lenses five and six (1 Dec 2026, DEC-39)
+
+The builder's own review, from ICAI study material. **It is not a review by a chartered
+accountant, partner, quality reviewer or NFRA.** The two lenses are this project's choice.
+
+### Lens 5: SA 230, would an experienced outsider understand the work?
+
+| Point | Result |
+|---|---|
+| Work done, results and evidence | Procedure cards and confirmation entries record them |
+| Which items were tested | **Added:** the card now asks; the app cannot check the answer |
+| Who did the work, and when | Cards: name and test date. **Open:** confirmation steps and warning responses record a time but no name, and changes to balances and settings record no name |
+| Who reviewed, when, how far | **Added:** what was reviewed, with name and time. Names are not checked |
+| Discussions of significant matters | **Added:** a typed record |
+| Information disagreeing with the conclusion | **Added:** a typed record |
+| Significant matters and judgments | **Added:** a typed record |
+| Assembling and locking the final file | **Open:** not built; signed copies are kept unchanged, but new entries stay possible |
+
+### Lens 6: could a quality reviewer judge the significant judgments?
+
+| Point | Result |
+|---|---|
+| Find the judgments and problem items | **Added:** a list for the reviewer and the auditor's own record |
+| Selected documentation behind them | The paper holds cards and confirmation history; evidence files are listed, not printed |
+| Record of discussion with the engagement partner | Can be typed under discussions; no field of its own |
+| A separate quality reviewer's sign-off | **Open:** the app has a preparer and one reviewer only, with no sign-in |
+| Financial statements, proposed audit report, independence, consultations | Outside this module |
+| Whether a quality review is required for an engagement | The firm's decision; the app does not ask |
+
+**Six lenses now applied by the builder:** the four named (sections 3, 7 and 8) and these two.
+Open points from all six remain open.

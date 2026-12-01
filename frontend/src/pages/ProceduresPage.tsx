@@ -133,7 +133,7 @@ function ProcedureForm({
       </div>
       <TextField
         id={`${prefix}-evidence`}
-        label="Evidence examined"
+        label="Evidence examined (name the bills or items tested)"
         rows={2}
         max={5000}
         value={draft.evidence_examined}

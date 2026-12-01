@@ -53,6 +53,8 @@ export interface Signature {
   name: string;
   identity: string;
   note: string;
+  // On a review: what the reviewer reviewed.
+  reviewed?: string | null;
   content_hash: string;
   prepared_id: number | null;
   signed_at: string;
@@ -80,6 +82,10 @@ export interface PaperContent {
   report_date: PaperText | null;
   // Absent from a copy signed before it existed.
   ageing_method?: string[];
+  review_attention?: string[];
+  significant_matters?: PaperText | null;
+  discussions?: PaperText | null;
+  inconsistencies?: PaperText | null;
   scope: PaperText | null;
   objective: { objective: string; standards: string[]; note: string };
   tie_out: { years: { kind: Year; checks: { result: string }[] }[] };
@@ -108,6 +114,8 @@ export interface PaperContent {
   not_decided: string;
   open_items: string[];
 }
+
+export type ReviewTextKind = "significant_matters" | "discussions" | "inconsistencies";
 
 export interface AiState {
   // "local": the AI on this computer.
@@ -198,7 +206,7 @@ async function post(id: string, path: string, data: unknown): Promise<Paper> {
 
 export const savePaperText = (
   id: string,
-  kind: "scope" | "conclusion" | "accounting_framework" | "report_date",
+  kind: "scope" | "conclusion" | "accounting_framework" | "report_date" | ReviewTextKind,
   body: string,
   savedBy: string,
 ) => post(id, "texts", { kind, body, saved_by: savedBy });
@@ -224,6 +232,7 @@ export const reviewPaper = (
     name: string;
     decision: "approved" | "returned";
     note: string;
+    reviewed: string;
     confirm: boolean;
   },
 ) => post(id, "review", data);

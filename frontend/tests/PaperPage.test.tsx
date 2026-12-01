@@ -229,6 +229,7 @@ describe("working paper screen", () => {
       name: "Ravi",
       decision: "returned",
       note: "Add scope",
+      reviewed: "",
       confirm: true,
     });
   });
@@ -301,6 +302,31 @@ describe("working paper screen", () => {
 
     expect(await screen.findByText("AI draft.")).toBeInTheDocument();
     expect(screen.getByLabelText("Conclusion")).toHaveValue("From local AI");
+  });
+
+  it("lists matters for the reviewer and has a place for each record", async () => {
+    open({
+      [PAPER]: () =>
+        answer(
+          paper({
+            content: content({
+              review_attention: ["Confirmation C001: a misstatement is recorded."],
+              significant_matters: text("Made-up judgment"),
+              discussions: null,
+              inconsistencies: null,
+            }),
+          }),
+        ),
+    });
+    await ready();
+
+    expect(screen.getByRole("list", { name: "Matters for the reviewer" })).toHaveTextContent(
+      "a misstatement is recorded",
+    );
+    expect(screen.getByLabelText("Significant matters and judgments")).toHaveValue("Made-up judgment");
+    expect(screen.getByLabelText(/Discussions of significant matters/)).toHaveValue("");
+    expect(screen.getByLabelText(/Information that disagrees/)).toHaveValue("");
+    expect(screen.getByText(/not a complete list of significant matters/)).toBeInTheDocument();
   });
 
   it("shows no paper when loading fails", async () => {
@@ -399,10 +425,23 @@ describe("sign-off controls", () => {
     expect(server.sent(SIGN)).toHaveLength(0);
   });
 
+  it("wants to know what was reviewed before approving", async () => {
+    const server = open({ [PAPER]: () => answer(SIGNED) });
+    await screen.findByRole("group", { name: "Review" });
+    type(/Reviewer's name/, "Ravi");
+    fireEvent.click(screen.getByLabelText("I have read the signed copy."));
+
+    click("Approve");
+
+    expect(await screen.findByText("Write what you reviewed before approving.")).toBeInTheDocument();
+    expect(server.sent(REVIEW)).toHaveLength(0);
+  });
+
   it("wants a review note to approve while matters are pending", async () => {
     const server = open({ [PAPER]: () => answer(SIGNED) });
     await screen.findByRole("group", { name: "Review" });
     type(/Reviewer's name/, "Ravi");
+    type(/What you reviewed/, "The signed PDF");
     fireEvent.click(screen.getByLabelText("I have read the signed copy."));
 
     click("Approve");

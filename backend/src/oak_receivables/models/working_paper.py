@@ -124,6 +124,8 @@ class PaperSignature(Base):
     note: Mapped[str] = mapped_column(Text, nullable=False)
     content_hash: Mapped[str] = mapped_column(Text, nullable=False)
     snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    # On a review: what the reviewer reviewed.
+    reviewed: Mapped[str | None] = mapped_column(Text)
     prepared_id: Mapped[int | None] = mapped_column(
         BigInteger, ForeignKey("paper_signature.id", ondelete="RESTRICT")
     )

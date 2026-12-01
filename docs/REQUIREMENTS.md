@@ -35,7 +35,7 @@ Source: the CORAA product page named in [SPECIFICATION.md](SPECIFICATION.md), in
 | L-13 | AI-drafted conclusion that the auditor signs | 7 | tested (provisional) | Q-04, Q-07 |
 | L-14 | Present ageing, concentration by party and balances over 3 years as evidence | 4, 5 | tested (provisional) | L-01, P-01 |
 | L-15 | The module does not decide provision, write-off or section 41(1) review; the auditor's judgment is recorded in the conclusion section | 7 | tested (provisional) | — |
-| L-16 | Six-lens review of the paper's shape and wording before it reaches an engagement. The page names: ICAI-standard wording, NFRA-inspection scrutiny, engagement-partner read, reviewer pass | 8 | open | Q-03 |
+| L-16 | Six-lens review of the paper's shape and wording before it reaches an engagement. The page names: ICAI-standard wording, NFRA-inspection scrutiny, engagement-partner read, reviewer pass. Lenses 5 and 6 chosen by research as asked (DEC-39): SA 230 documentation; engagement quality review | 8 | applied by the builder, not by experts; CORAA's two unpublished | — |
 | L-17 | The page says this paper and its AR Ageing paper share bill data and never disagree on a figure | — | open | Q-10 |
 
 Not module features, so not listed: the page's marketing claims (such as build time), offers,

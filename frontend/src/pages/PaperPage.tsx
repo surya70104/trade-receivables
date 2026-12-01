@@ -23,6 +23,7 @@ import {
   type Paper,
   type PaperState,
   type PaperText,
+  type ReviewTextKind,
   getAiPreview,
   getPaper,
   pdfUrl,
@@ -81,7 +82,7 @@ function TextEditor({
   onUpdate,
 }: {
   engagementId: string;
-  kind: "scope" | "conclusion";
+  kind: "scope" | "conclusion" | ReviewTextKind;
   label: string;
   saved: PaperText | null;
   text: string;
@@ -115,7 +116,7 @@ function TextEditor({
       <TextField
         id={`${kind}-text`}
         label={label}
-        rows={kind === "scope" ? 3 : 8}
+        rows={kind === "conclusion" ? 8 : 3}
         max={20000}
         value={text}
         onChange={onText}
@@ -196,6 +197,12 @@ function DetailEditor({
     </form>
   );
 }
+
+const REVIEW_TEXTS: [ReviewTextKind, string][] = [
+  ["significant_matters", "Significant matters and judgments"],
+  ["discussions", "Discussions of significant matters (what, with whom, when)"],
+  ["inconsistencies", "Information that disagrees with the conclusion, and how it was dealt with"],
+];
 
 function AiPanel({
   engagementId,
@@ -397,6 +404,7 @@ function ReviewForm({
 }) {
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
+  const [reviewed, setReviewed] = useState("");
   const [read, setRead] = useState(false);
   const action = useAction();
   const decide = (decision: "approved" | "returned") =>
@@ -404,6 +412,9 @@ function ReviewForm({
       if (!name.trim() || !read) throw new ApiError("Type your name and tick the box.", null);
       if (decision === "returned" && !note.trim()) {
         throw new ApiError("Say why you are returning the paper.", null);
+      }
+      if (decision === "approved" && !reviewed.trim()) {
+        throw new ApiError("Write what you reviewed before approving.", null);
       }
       if (decision === "approved" && pending && !note.trim()) {
         throw new ApiError("Matters are pending: write why the paper can be approved.", null);
@@ -413,6 +424,7 @@ function ReviewForm({
         name: name.trim(),
         decision,
         note: note.trim(),
+        reviewed: reviewed.trim(),
         confirm: read,
       });
       onUpdate(result, decision === "approved" ? "Paper approved." : "Paper returned.");
@@ -432,6 +444,14 @@ function ReviewForm({
       <Tick checked={read} onChange={setRead}>
         I have read the signed copy.
       </Tick>
+      <TextField
+        id="review-extent"
+        label="What you reviewed (needed to approve)"
+        rows={2}
+        max={2000}
+        value={reviewed}
+        onChange={setReviewed}
+      />
       <TextField
         id="review-note"
         label={
@@ -488,6 +508,11 @@ function Document({ id, first }: { id: string; first: Paper }) {
   const [reportDate, setReportDate] = useState(first.content.report_date?.body ?? "");
   const [scope, setScope] = useState(first.content.scope?.body ?? "");
   const [conclusion, setConclusion] = useState(first.content.conclusion?.body ?? "");
+  const [reviewTexts, setReviewTexts] = useState<Record<ReviewTextKind, string>>({
+    significant_matters: first.content.significant_matters?.body ?? "",
+    discussions: first.content.discussions?.body ?? "",
+    inconsistencies: first.content.inconsistencies?.body ?? "",
+  });
   const [message, setMessage] = useState("");
   const update: Update = (next, text) => {
     setPaper(next);
@@ -499,7 +524,8 @@ function Document({ id, first }: { id: string; first: Paper }) {
     framework !== (content.accounting_framework?.body ?? "") ||
     reportDate !== (content.report_date?.body ?? "") ||
     scope !== (content.scope?.body ?? "") ||
-    conclusion !== (content.conclusion?.body ?? "");
+    conclusion !== (content.conclusion?.body ?? "") ||
+    REVIEW_TEXTS.some(([kind]) => reviewTexts[kind] !== (content[kind]?.body ?? ""));
   // Signatures come newest first. The latest signed copy and any review of it.
   const prepared = signatures.find((s) => s.action === "prepared") ?? null;
   const reviewed = signatures.find((s) => prepared && s.prepared_id === prepared.id) ?? null;
@@ -681,6 +707,36 @@ function Document({ id, first }: { id: string; first: Paper }) {
       </Section>
       <Section number={9} title={title(8)}>
         <p className="text-sm text-slate-600">{content.not_decided}</p>
+        {content.review_attention && (
+          <div>
+            <h3 className="text-sm font-medium">For the reviewer: matters the app found</h3>
+            {content.review_attention.length === 0 ? (
+              <p className="text-sm">None.</p>
+            ) : (
+              <ul aria-label="Matters for the reviewer" className="list-disc pl-5 text-sm">
+                {content.review_attention.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+            <p className="text-xs text-slate-500">
+              This is not a complete list of significant matters or judgments. Write yours
+              below, or write None.
+            </p>
+          </div>
+        )}
+        {REVIEW_TEXTS.map(([kind, label]) => (
+          <TextEditor
+            key={kind}
+            engagementId={id}
+            kind={kind}
+            label={label}
+            saved={content[kind] ?? null}
+            text={reviewTexts[kind]}
+            onText={(text) => setReviewTexts((old) => ({ ...old, [kind]: text }))}
+            onUpdate={update}
+          />
+        ))}
         <TextEditor
           engagementId={id}
           kind="conclusion"
@@ -734,6 +790,9 @@ function Document({ id, first }: { id: string; first: Paper }) {
               <li key={signature.id}>
                 <span className="font-medium">{ACTION_TEXT[signature.action]}:</span>{" "}
                 {signature.name} ({signature.identity}), {formatTime(signature.signed_at)}
+                {signature.reviewed && (
+                  <span className="block whitespace-pre-wrap">Reviewed: {signature.reviewed}</span>
+                )}
                 {signature.note && (
                   <span className="block whitespace-pre-wrap">Note: {signature.note}</span>
                 )}

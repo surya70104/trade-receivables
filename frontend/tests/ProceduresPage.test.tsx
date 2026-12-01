@@ -66,7 +66,7 @@ describe("procedure cards screen", () => {
     set(/Objective/, "Check dates");
     set("Work done", "Looked at bills");
     set("Date of the test", "2026-04-06");
-    set("Evidence examined", " Invoices ");
+    set("Evidence examined (name the bills or items tested)", " Invoices ");
     set("Result", "exception");
     set("Your name (typed, not checked)", "Asha");
 
@@ -85,7 +85,7 @@ describe("procedure cards screen", () => {
     set(/Objective/, "Check dates");
     set("Work done", "Looked at bills");
     set("Date of the test", "2026-04-06");
-    set("Evidence examined", " Invoices ");
+    set("Evidence examined (name the bills or items tested)", " Invoices ");
     set("Result", "not_completed");
     set("Your name (typed, not checked)", "Asha");
 

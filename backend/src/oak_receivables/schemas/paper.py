@@ -44,7 +44,15 @@ OptionalShort = _words(2000, 0)
 Body = _words(20000)
 
 Outcome = Literal["no_exception", "exception", "not_completed"]
-TextKind = Literal["scope", "conclusion", "accounting_framework", "report_date"]
+TextKind = Literal[
+    "scope",
+    "conclusion",
+    "accounting_framework",
+    "report_date",
+    "significant_matters",
+    "discussions",
+    "inconsistencies",
+]
 MAX_FRAMEWORK_CHARACTERS = 200
 
 
@@ -146,6 +154,8 @@ class ReviewRequest(_Input):
     name: PersonName  # type: ignore[valid-type]
     decision: Literal["approved", "returned"]
     note: OptionalShort = ""  # type: ignore[valid-type]
+    # What the reviewer reviewed. Needed to approve.
+    reviewed: OptionalShort = ""  # type: ignore[valid-type]
     confirm: StrictBool
 
     @model_validator(mode="after")
@@ -161,6 +171,7 @@ class SignatureOut(BaseModel):
     name: str
     identity: str = NAME_NOTE
     note: str
+    reviewed: str | None = None
     content_hash: str
     prepared_id: int | None
     signed_at: datetime

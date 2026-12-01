@@ -638,6 +638,13 @@ def _register(out: _Writer, content: dict[str, Any]) -> None:
         )
 
 
+REVIEW_TEXTS = (
+    ("significant_matters", "Significant matters and judgments"),
+    ("discussions", "Discussions of significant matters"),
+    ("inconsistencies", "Information that disagrees with the conclusion"),
+)
+
+
 def _conclusion(out: _Writer, content: dict[str, Any], signed: bool) -> None:
     text = content["conclusion"]
     if text is None:
@@ -655,6 +662,20 @@ def _conclusion(out: _Writer, content: dict[str, Any], signed: bool) -> None:
         out.add(text["body"])
     out.gap()
     out.add(content["not_decided"])
+    # .get: a copy signed before these existed has none of them.
+    if "review_attention" in content:
+        out.add("For the reviewer: matters the app found", "sub")
+        for item in content["review_attention"]:
+            out.add(f"- {item}")
+        if not content["review_attention"]:
+            out.add("None.")
+        out.add("This is not a complete list of significant matters or judgments.", "small")
+        for kind, heading in REVIEW_TEXTS:
+            out.add(heading, "sub")
+            saved = content[kind]
+            out.add(saved["body"] if saved else "Not recorded.")
+            if saved:
+                out.add(f"Saved by {saved['saved_by']} ({NAME_NOTE}).", "small")
     out.add("Unfinished items shown by this paper", "sub")
     if not content["open_items"]:
         out.add("None found by the module. This does not show that the work is complete.")
@@ -686,6 +707,8 @@ def build_pdf(
     for signature in signatures:
         label = "Evaluation of pending matters" if signature.action == "prepared" else "Note"
         note = f" {label}: {signature.note}" if signature.note else ""
+        if signature.reviewed:
+            note = f" Reviewed: {signature.reviewed}.{note}"
         out.add(
             f"{words(signature.action)}: {signature.name} ({NAME_NOTE}) on "
             f"{signature.signed_at.astimezone().strftime('%d %b %Y %H:%M %z')}.{note}"

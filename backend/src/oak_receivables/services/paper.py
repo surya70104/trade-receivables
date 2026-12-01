@@ -44,6 +44,7 @@ from oak_receivables.services.other_exceptions import other_exceptions
 from oak_receivables.services.party_summary import party_summary
 from oak_receivables.services.procedures import list_procedures
 from oak_receivables.services.register import bills_read_once
+from oak_receivables.services.review_attention import review_attention
 from oak_receivables.services.signoff_blocks import blockers
 from oak_receivables.services.statutory import AGE_METHOD
 from oak_receivables.services.statutory_report import statutory_ageing
@@ -51,7 +52,7 @@ from oak_receivables.services.statutory_report import statutory_ageing
 # More rows than the upload limit allows, so every row is included.
 EVERY_ROW = 1_000_000
 TOP_CUSTOMERS = 10
-FORMAT = 4
+FORMAT = 5
 
 PROVISIONAL_NOTE = (
     "PROVISIONAL TEST VERSION. The rules and wording are not confirmed by a CA. Not for a real "
@@ -173,6 +174,13 @@ def _open_items(content: dict[str, Any]) -> list[str]:
         items.append("No accounting framework is recorded")
     if content["report_date"] is None:
         items.append("No report date is recorded")
+    # SA 230: these have a place of their own. The auditor writes None where there are none.
+    if content["significant_matters"] is None:
+        items.append("No significant matters and judgments are recorded")
+    if content["discussions"] is None:
+        items.append("No discussions of significant matters are recorded")
+    if content["inconsistencies"] is None:
+        items.append("Nothing is recorded about information that disagrees with the conclusion")
     return items
 
 
@@ -252,8 +260,14 @@ def _build(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
         },
         "register": register,
         "conclusion": conclusion,
+        # For section 9, in the auditor's own words.
+        **{
+            kind: _text_out(latest_text(session, engagement_id, kind))
+            for kind in ("significant_matters", "discussions", "inconsistencies")
+        },
         "not_decided": NOT_DECIDED,
     }
+    content["review_attention"] = review_attention(content)
     content["automatic_procedures"] = automatic_procedures(content)
     content["open_items"] = _open_items(content)
     return content
@@ -283,6 +297,7 @@ def signature_out(row: PaperSignature) -> SignatureOut:
             "name": row.name,
             "identity": NAME_NOTE,
             "note": row.note,
+            "reviewed": row.reviewed,
             "content_hash": row.content_hash,
             "prepared_id": row.prepared_id,
             "signed_at": row.created_at,
@@ -391,6 +406,9 @@ def review(session: Session, engagement_id: uuid.UUID, data: ReviewRequest) -> N
             raise Conflict(
                 "The paper has changed since it was signed. The preparer must sign it again."
             )
+    # SA 230: who reviewed, when, and how far. The first two are recorded anyway.
+    if data.decision == "approved" and not data.reviewed:
+        raise Conflict("Write what you reviewed before approving.")
     pending = (prepared.snapshot or {}).get("open_items")
     if data.decision == "approved" and pending and not data.note:
         raise Conflict(
@@ -402,6 +420,7 @@ def review(session: Session, engagement_id: uuid.UUID, data: ReviewRequest) -> N
             action=data.decision,
             name=data.name,
             note=data.note,
+            reviewed=data.reviewed or None,
             content_hash=prepared.content_hash,
             prepared_id=prepared.id,
         )

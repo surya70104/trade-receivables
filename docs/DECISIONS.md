@@ -677,3 +677,41 @@ read the bills seven times, ran the total checks twice and repeated the same dat
 bills are now read once while a paper is built (the engagement is held still meanwhile, and
 they are forgotten afterwards), the checks run once, and date sums are remembered. On a
 made-up engagement of 20,000 bills the content fingerprint was identical before and after.
+
+## DEC-39: The fifth and sixth review lenses (1 Dec 2026)
+
+**Source:** the owner asked the people who sent the link about the two unnamed lenses; their
+reply, passed on by the owner: research and implement the remaining two. **So the two below are
+this project's researched choice. They are not CORAA's own two, which remain unpublished.**
+
+**Research.** The Trade Receivables page, including its page code, names four. 18 other CORAA
+working-paper pages do not use the word "lens". CORAA's SA 230 page and its engagement
+quality review page stress those two subjects.
+
+**Lens 5: SA 230, audit documentation.** Could an experienced auditor with no previous
+connection understand the work, results, evidence, significant matters and judgments from the
+paper? **Lens 6: engagement quality control review (SA 220).** Can an independent reviewer
+evaluate the significant judgments and the conclusions?
+
+Both differ from the four named lenses (ICAI wording, NFRA-style scrutiny, engagement
+partner, reviewer pass).
+
+**Sources, and their limit.** The requirements were read from ICAI Board of Studies study
+chapters: <https://resource.cdn.icai.org/66599bos53774-cp3.pdf> (documentation) and
+<https://resource.cdn.icai.org/74934bos60526-cp1.pdf> (quality control). They are study
+material, **not the text of the standards**, which could not be retrieved. Whether a revised
+SA 220 or the quality management standards now apply was not checked.
+
+**Built from the findings** (migration 0013):
+
+- Section 9 has three typed records: significant matters and judgments; discussions of
+  significant matters (what, with whom, when); information that disagrees with the conclusion
+  and how it was dealt with. Each is a pending matter until written ("None" is an answer).
+  They are not given to any AI.
+- Section 9 lists, for the reviewer, matters the app can see: failed checks, book differences
+  resting on a reason, confirmations needing judgment, procedure cards with an exception, and
+  warnings marked follow-up. It says it is not a complete list.
+- Approval needs what the reviewer reviewed; it is saved with the review.
+- The procedure card asks for evidence examined to name the bills or items tested.
+
+No new sign-off block was added. Paper layout 5; copies signed earlier still print.

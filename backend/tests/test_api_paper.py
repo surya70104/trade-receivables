@@ -106,6 +106,7 @@ def do_review(client: TestClient, engagement: str, **changes: Any) -> Any:  # no
         "decision": "approved",
         "confirm": True,
         "note": "Pending matters reviewed (made-up)",
+        "reviewed": "The signed PDF and the cards (made-up)",
     }
     return client.post(url(engagement, "paper/review"), json={**body, **changes})
 
