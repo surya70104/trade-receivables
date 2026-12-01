@@ -161,6 +161,6 @@ materiality and assessed risk are not recorded; page 1 of the PDF lists pending 
 (the summary and section 1). The stress test was not repeated after these changes.
 
 Open after Pass A: loss-allowance and related-party fields (no agreed list); other proposed
-flags (no agreed triggers); blocks without an approved rule (listed in DEC-31); the age
-boundaries and their conflict (DEC-31); currency of the standards; role permissions; AR Ageing
+flags (no agreed triggers); blocks without an approved rule (listed in DEC-31); CA
+confirmation of the age boundaries (set by the owner's instruction, DEC-32); currency of the standards; role permissions; AR Ageing
 sharing; two review lenses; a history of earlier book balances and settings.

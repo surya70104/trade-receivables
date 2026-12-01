@@ -206,6 +206,7 @@ Built under DEC-19. Not CA-approved.
   after the year-end gives Undated.
 - Due on or after the year-end: Not due. Less than 6 months; exactly 6 months to exactly 12
   months is "6 months to 1 year"; exactly 24 and 36 months stay in the younger column.
+  (The limits at exactly 1 and 2 years are replaced by DEC-32.)
 - Columns include Undated and "Unbilled status not given". Rows are the six statutory rows and
   one for dispute status or credit quality not given. Separate tables for current,
   non-current and not given.
@@ -459,6 +460,7 @@ exactly 2 years stays in "1-2 years"; exactly 3 years stays in "2-3 years" (owne
 instruction). An earlier review answer put exactly 1, 2 and 3 years in the older column; the
 later instruction did not adopt that, and the conflict is open. A CA should confirm against
 the column headings, including "More than 3 years".
+**Replaced for exactly 1 and 2 years by DEC-32.**
 
 **Limitation: no sign-in and no role enforcement.** The review asks for separate preparer,
 reviewer and signing-authority permissions. They are **not enforced**: names are typed and
@@ -511,3 +513,37 @@ flags, a recorded misstatement, paragraphs 9 and 13, unfinished procedure cards 
 information. **Consequences to decide:** recording a follow-up after "no reply" returns the
 request to "waiting", and recording other procedures as "not enough" also ends the paragraph
 12 block, although the evidence is still missing; both then rest on the written evaluation.
+
+## DEC-32: Schedule III age boundaries (1 Dec 2026)
+
+**Owner's instruction (in chat), applied to the Schedule III ageing only.** It names no CA
+reviewer or date, so the ageing stays **provisional**.
+
+| Age at the reporting date | Column |
+|---|---|
+| Less than 6 months | Less than 6 months |
+| Exactly 6 months, up to the day before 1 year | 6 months to 1 year |
+| Exactly 1 year, up to the day before 2 years | 1-2 years |
+| Exactly 2 years, up to the day before 3 years | 2-3 years |
+| Exactly 3 years | 2-3 years |
+| More than 3 years | More than 3 years |
+
+**What changed:** exactly 1 year moves from "6 months to 1 year" to "1-2 years", and exactly
+2 years moves from "1-2 years" to "2-3 years". The other limits are unchanged. This replaces
+those two limits in DEC-20, DEC-31 and proposal P-03, and settles the conflict DEC-31 recorded:
+exactly 1 and 2 years follow the earlier review answer, and exactly 3 years stays in "2-3
+years".
+
+**Calendar anniversaries, never a count of days.** An age is reached on the same day of the
+month, that many months after the starting date. Where that month is shorter, its last day is
+the anniversary: from 29 Feb 2024, one year is reached on 28 Feb 2025; from 31 Aug 2025, six
+months on 28 Feb 2026. So 365 days is not always one year. This month-end reading is the
+module's interpretation.
+
+**Not changed:** the starting date (due date, or transaction date when no due date was agreed,
+question Q-01); "Not due" for a bill due on or after the reporting date; Undated and Unbilled;
+the operational ageing (its own limits, P-01); and flag E06 (bill date more than 3 years
+before the year-end). The backend alone places bills; the screens and the PDF show its result.
+
+No saved data changes: columns are worked out each time a report is made. A copy of the paper
+signed before this change keeps the figures it was signed with.

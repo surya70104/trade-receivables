@@ -45,6 +45,12 @@ accepts **one successful upload**; replacing it is not supported. One file can h
 | Exceptions | Items to look into. A flag is not by itself an error |
 | Total checks | Whether totals agree: Passed, Failed or Not checked |
 
+**Schedule III age groups** go by calendar dates, not by counting days. A bill that is exactly
+6 months old is in "6 months to 1 year"; exactly 1 year, in "1-2 years"; exactly 2 years, in
+"2-3 years". Exactly 3 years stays in "2-3 years"; one day later it is "More than 3 years".
+Where a month is shorter, its last day counts (from 29 Feb 2024, one year is 28 Feb 2025).
+These groups are provisional.
+
 **Book difference:** the standard allowed difference is Rs 0.00. You can save your own for
 an engagement. Under the book balance comparison you can record **why** the figures differ.
 The check still shows Failed; the difference is then also shown as explained. If either

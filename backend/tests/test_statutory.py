@@ -29,17 +29,48 @@ def by_transaction(transaction: date) -> str:
         (date(2026, 3, 30), "under_6_months"),
         (date(2025, 10, 1), "under_6_months"),
         (date(2025, 9, 30), "months_6_to_1_year"),  # exactly 6 months
-        (date(2025, 5, 15), "months_6_to_1_year"),
-        (date(2025, 3, 31), "months_6_to_1_year"),  # exactly 12 months
+        (date(2025, 9, 29), "months_6_to_1_year"),
+        (date(2025, 4, 1), "months_6_to_1_year"),  # one day short of 1 year
+        (date(2025, 3, 31), "years_1_to_2"),  # exactly 1 year
         (date(2025, 3, 30), "years_1_to_2"),
-        (date(2024, 3, 31), "years_1_to_2"),  # exactly 24 months
+        (date(2024, 4, 1), "years_1_to_2"),  # one day short of 2 years
+        (date(2024, 3, 31), "years_2_to_3"),  # exactly 2 years
         (date(2024, 3, 30), "years_2_to_3"),
-        (date(2023, 3, 31), "years_2_to_3"),  # exactly 36 months
-        (date(2023, 3, 30), "over_3_years"),
+        (date(2023, 4, 1), "years_2_to_3"),
+        (date(2023, 3, 31), "years_2_to_3"),  # exactly 3 years
+        (date(2023, 3, 30), "over_3_years"),  # one day more than 3 years
     ],
 )
 def test_boundaries_from_the_due_date(due: date, column: str) -> None:
     assert by_due(due) == column
+
+
+@pytest.mark.parametrize(
+    ("due", "reporting", "column"),
+    [
+        # 365 days across a leap day is still one day short of the anniversary.
+        (date(2023, 4, 1), date(2024, 3, 31), "months_6_to_1_year"),
+        (date(2023, 3, 31), date(2024, 3, 31), "years_1_to_2"),  # 366 days, exactly 1 year
+        # 730 days across a leap day is one day short of 2 years.
+        (date(2022, 4, 1), date(2024, 3, 31), "years_1_to_2"),
+        (date(2022, 3, 31), date(2024, 3, 31), "years_2_to_3"),
+        # 1095 days across a leap day is one day short of 3 years; 1096 is exactly 3.
+        (date(2021, 3, 31), date(2024, 3, 31), "years_2_to_3"),
+        (date(2021, 3, 30), date(2024, 3, 31), "over_3_years"),
+        # Where the later month is shorter, its last day is the anniversary.
+        (date(2024, 2, 29), date(2025, 2, 27), "months_6_to_1_year"),
+        (date(2024, 2, 29), date(2025, 2, 28), "years_1_to_2"),
+        (date(2025, 8, 31), date(2026, 2, 27), "under_6_months"),
+        (date(2025, 8, 31), date(2026, 2, 28), "months_6_to_1_year"),
+        (date(2024, 2, 29), date(2027, 2, 28), "years_2_to_3"),  # exactly 3 years
+        (date(2024, 2, 29), date(2027, 3, 1), "over_3_years"),
+    ],
+)
+def test_anniversaries_follow_the_calendar_not_a_count_of_days(
+    due: date, reporting: date, column: str
+) -> None:
+    assert column_for(False, Dates(due, None, None), reporting) == column
+    assert column_for(False, Dates(None, True, due), reporting) == column
 
 
 @pytest.mark.parametrize(

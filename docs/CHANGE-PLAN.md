@@ -182,3 +182,6 @@ box unless the specification required it.
 - **A6:** the blocks marked **choice** in the table above were not built: unreliable reply with
   no further procedure; other procedures recorded as not enough; chosen but not sent or still
   waiting; failure of checks C1, C2, C4, C5 or C6.
+
+**Later change:** the age limits in sections 1 and 2 describe the module at the time of this
+plan. Exactly 1 and 2 years were changed afterwards (decision DEC-32).

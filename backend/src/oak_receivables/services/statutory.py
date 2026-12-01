@@ -65,13 +65,14 @@ def row_for(disputed: bool | None, credit_quality: str | None) -> str:
 
 
 def _age_column(start: date, reporting_date: date) -> str:
-    """Exactly 6 months is "6 months to 1 year". Exactly 12, 24 or 36 months stays in the
-    younger column."""
-    if reporting_date < add_months(start, 6):
-        return UNDER_6M
-    for months, column in ((12, TO_1Y), (24, TO_2Y), (36, TO_3Y)):
-        if reporting_date <= add_months(start, months):
+    """Calendar anniversaries, never a count of days (decision DEC-32). Exactly 6 months, 1 year
+    or 2 years moves to the older column. Exactly 3 years stays in "2-3 years"; only later is
+    "More than 3 years"."""
+    for months, column in ((6, UNDER_6M), (12, TO_1Y), (24, TO_2Y)):
+        if reporting_date < add_months(start, months):
             return column
+    if reporting_date <= add_months(start, 36):
+        return TO_3Y
     return OVER_3Y
 
 

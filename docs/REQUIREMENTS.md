@@ -88,7 +88,7 @@ beginning on or after 1 April 2010, copy hosted by CAalley:
 |---|---|---|---|---|
 | P-01 | Operational bands in days: 0-30, 31-60, 61-90, 91-180, 181-365, 366 days to 2 years, 2-3 years, over 3 years; exactly 2 or 3 years stays in the younger band | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 | P-02 | Age = reporting date minus bill date; the 2-year and 3-year limits are calendar years | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
-| P-03 | Statutory limits: exactly 6 months is 6 months to 1 year; exactly 12, 24 or 36 months stays in the younger column | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
+| P-03 | Statutory limits by calendar anniversary: exactly 6 months is 6 months to 1 year; exactly 1 year is 1-2 years; exactly 2 years is 2-3 years; exactly 3 years stays in 2-3 years | Owner (DEC-32); CA to confirm | 4 | tested (provisional) |
 | P-04 | A balance due on or after the reporting date is Not due | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 | P-05 | Items that cannot be placed show in visible columns (Undated; Unbilled status not given; Dated after year-end in the operational view) so no amount disappears | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
 | P-06 | Checks: each view and the customer summary agree with a separate database total; each bill is counted once in each view; current, non-current and not-given tables add up; positive bills agree with the gross book balance within an adjustable difference starting at 1.00, with the difference always shown. No comparison with a separate sub-classification note | Owner for testing (DEC-19); CA to confirm | 4 | tested (provisional) |
