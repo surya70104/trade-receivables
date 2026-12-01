@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from oak_receivables.schemas.ageing import Cell, ColumnOut
 from oak_receivables.schemas.statutory import (
+    ComparisonRow,
     StatutoryAgeing,
     StatutoryRow,
     StatutoryTable,
@@ -134,6 +135,28 @@ def missing_information(debits: list[Entry], year: Year) -> list[str]:
     return result
 
 
+def bill_date_comparison(debits: list[Entry], year: Year) -> list[ComparisonRow]:
+    """Both ways of counting, over exactly the bills in the tables."""
+    keys = [c.key for c in statutory.COLUMNS]
+    disclosed = _split(debits, keys, lambda e: column_of(e, year))
+    by_bill_date = _split(
+        debits,
+        keys,
+        lambda e: statutory.bill_date_column(
+            e.bill.unbilled, e.bill.bill_date, year.period.reporting_date
+        ),
+    )
+    return [
+        ComparisonRow(
+            key=c.key,
+            label=c.label,
+            for_disclosure=cell(disclosed[c.key]),
+            from_bill_date=cell(by_bill_date[c.key]),
+        )
+        for c in statutory.COLUMNS
+    ]
+
+
 def year_report(year: Year) -> StatutoryYear:
     debits = [e for e in year.entries if not is_credit(e)]
     credits = [e for e in year.entries if is_credit(e)]
@@ -161,6 +184,7 @@ def year_report(year: Year) -> StatutoryYear:
             else "No missing information found. Still provisional: not confirmed by a CA."
         ),
         missing_information=missing,
+        bill_date_comparison=bill_date_comparison(debits, year),
     )
 
 

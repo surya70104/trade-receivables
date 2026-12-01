@@ -715,3 +715,44 @@ SA 220 or the quality management standards now apply was not checked.
 - The procedure card asks for evidence examined to name the bills or items tested.
 
 No new sign-off block was added. Paper layout 5; copies signed earlier still print.
+
+## DEC-40: Research on the three open points, and what was built (2 Dec 2026)
+
+**Owner's instruction (in chat):** research AR Ageing sharing, the ageing date difference and
+the two chosen review lenses, and build.
+
+**Found on coraa.ai** (2,594 addresses in the site map; those with related words were read):
+
+- `/products/ai-agents/working-papers/ar-ageing` redirects to the Trade Receivables page (a
+  made-up address gives "not found"). No separate AR Ageing page or connection details were
+  found. That it was merged is not stated. The Trade Receivables page still says the two share
+  bill data.
+- A blog post, "What a Modern Working Papers File Actually Needs"
+  (<https://coraa.ai/blog/working-papers-repeatable-architecture-nine-balance-sheet-captions>,
+  dated 27 June 2026), describes the six-lens review. **It still describes only four:** an
+  ICAI-standard lens (does each procedure map to the standard it cites, and does the paper meet
+  what that standard needs as evidence), an NFRA lens (is the conclusion supported, is the
+  population complete, are exceptions visible), and reviewer and partner views. **Earlier
+  searches missed this page.** The other two remain unpublished, so lenses 5 and 6 (DEC-39)
+  cannot be confirmed as CORAA's.
+- The same post describes the paper's shape: header, **conclusion stated early**, procedure
+  cards that **each name their standard**, exceptions, register, AI-assisted conclusion. It
+  names six sections and does not mention nine, unlike the product page.
+
+**Ageing date.** The saved ICAI Guidance Note on Division II (revised January 2022) says
+ageing runs from the due date, or from the transaction date where no due date is agreed. The
+disclosure tables keep that rule. The link's "bill-date ageing in both views" is met by a
+second, separate count of the same bills from the bill date, **marked as not for disclosure**.
+It uses the same calendar limits; a bill with no date or dated after the year-end is not
+guessed.
+
+**AR Ageing.** Only this module's side is built: a read-only download of the shared bill data
+(every bill, the paper's totals, and a SHA-256 fingerprint). No other module was changed or
+read. Whether another paper agrees cannot be checked from here, so the sharing is not
+complete.
+
+**From the blog post's description:** each recorded test must name the standard it follows
+(the auditor's words, "None" if none; not checked by the app); the module's own tests name one
+only where one is followed (SA 505 for confirmations); a card naming none is a pending matter;
+the conclusion is also printed and shown in section 1. The nine sections are unchanged.
+Migration 0014; paper layout 6; copies signed earlier still print.

@@ -52,7 +52,7 @@ from oak_receivables.services.statutory_report import statutory_ageing
 # More rows than the upload limit allows, so every row is included.
 EVERY_ROW = 1_000_000
 TOP_CUSTOMERS = 10
-FORMAT = 5
+FORMAT = 6
 
 PROVISIONAL_NOTE = (
     "PROVISIONAL TEST VERSION. The rules and wording are not confirmed by a CA. Not for a real "
@@ -153,6 +153,10 @@ def _open_items(content: dict[str, Any]) -> list[str]:
     )
     if unrecorded:
         items.append(f"Procedure cards without a test date or evidence examined: {unrecorded}")
+    # .get: absent from versions saved before it was asked.
+    unnamed = sum(1 for c in cards if c["current"].get("standard") is None)
+    if unnamed:
+        items.append(f"Procedure cards that name no standard: {unnamed}")
     unexplained = sum(
         1
         for c in content["confirmations"]["customers"]

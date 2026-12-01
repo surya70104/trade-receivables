@@ -68,6 +68,30 @@ function open(routes: Record<string, Reply> = {}, engagement = ENGAGEMENT, query
 }
 
 describe("Schedule III screen", () => {
+  it("shows the bill-date comparison, clearly marked as not for disclosure", async () => {
+    const compared = ageing();
+    Object.assign(compared.years[0] as object, {
+      bill_date_comparison: [
+        {
+          key: "not_due",
+          label: "Not due",
+          for_disclosure: cell(1, "175950.85"),
+          from_bill_date: NONE,
+        },
+      ],
+    });
+    open({ [AGEING]: () => answer(compared) });
+
+    const table = await screen.findByRole("table", {
+      name: "Comparison only: counted from the bill date",
+    });
+
+    expect(within(table).getByRole("row", { name: /Not due/ })).toHaveTextContent(
+      "₹1,75,950.85—",
+    );
+    expect(screen.getByText(/Not for disclosure. Schedule III counts from the due date/)).toBeInTheDocument();
+  });
+
   it("shows the tables, credits outside them and the net figure", async () => {
     open();
 

@@ -268,6 +268,14 @@ def _header(out: _Writer, content: dict[str, Any], signatures: Sequence[Signatur
         out.add(f"- {item}")
     if not content["open_items"]:
         out.add("None found by the module. This does not show that the work is complete.")
+    out.add("Conclusion, stated early (also in section 9)", "sub")
+    conclusion = content["conclusion"]
+    if conclusion is None:
+        out.add("No conclusion has been saved.")
+    else:
+        if conclusion["source"] == "ai":
+            out.add("Drafted with AI. Section 9 says whether the auditor signed it.", "small")
+        out.add(conclusion["body"])
     if content.get("ageing_method"):
         out.add("How Schedule III ages are counted", "sub")
         for line in content["ageing_method"]:
@@ -327,6 +335,8 @@ def _procedures(out: _Writer, content: dict[str, Any]) -> None:
         out.add("Tests run by the module", "sub")
     for card in automatic:
         out.add(card["title"], "sub")
+        if card.get("standard"):
+            out.add(f"Standard: {card['standard']}")
         out.add(f"Performed: {card['performed']}")
         for line in card["results"]:
             out.add(f"Result: {line}")
@@ -337,6 +347,7 @@ def _procedures(out: _Writer, content: dict[str, Any]) -> None:
         now = card["current"]
         removed = " (removed)" if now["withdrawn"] else ""
         out.add(f"Card {card['number']}: {now['title']}{removed}", "sub")
+        out.add(f"Standard followed: {now.get('standard') or 'not recorded'}")
         out.add(f"Objective: {now['objective']}")
         out.add(f"Work done: {now['work_done']}")
         # .get: a copy signed before these were recorded has neither.
@@ -435,6 +446,26 @@ def _ageing(out: _Writer, content: dict[str, Any]) -> None:
     columns = statutory["columns"]
     for year in statutory["years"]:
         out.add(f"{words(year['kind'])}: {year['disclosure_status']}", "sub")
+        if year.get("bill_date_comparison"):
+            out.add(
+                "Comparison only, not for disclosure: the same bills counted from the bill date. "
+                "Schedule III counts from the due date, or the transaction date where none was "
+                "agreed.",
+                "small",
+            )
+            out.table(
+                ["Group", "For disclosure", "From bill date (comparison)"],
+                [
+                    [
+                        row["label"],
+                        money(row["for_disclosure"]["amount"]),
+                        money(row["from_bill_date"]["amount"]),
+                    ]
+                    for row in year["bill_date_comparison"]
+                ],
+                [3, 2, 2],
+                [1, 2],
+            )
         for line in year["missing_information"]:
             out.add(f"Missing or conflicting: {line}", "small")
         for table in year["tables"]:

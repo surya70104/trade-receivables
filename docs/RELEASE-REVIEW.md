@@ -246,3 +246,12 @@ accountant, partner, quality reviewer or NFRA.** The two lenses are this project
 
 **Six lenses now applied by the builder:** the four named (sections 3, 7 and 8) and these two.
 Open points from all six remain open.
+
+## 10. After the research on the open points (DEC-40)
+
+- **Link item "bill-date ageing in both views":** met as a marked comparison; the disclosure
+  tables still count from the due date or transaction date.
+- **AR Ageing sharing:** only this side is built (a download). Not complete: there is no other
+  paper to connect to or test against.
+- **Six lenses:** CORAA publishes four. Two remain this project's choice.
+- Cards now name their standard and the conclusion appears early, as CORAA's post describes.

@@ -566,6 +566,15 @@ function Document({ id, first }: { id: string; first: Paper }) {
             .join(". ")}
           .
         </p>
+        <div>
+          <h3 className="text-sm font-medium">Conclusion, stated early (also in section 9)</h3>
+          <p className="max-h-40 overflow-auto text-sm whitespace-pre-wrap" data-testid="early-conclusion">
+            {content.conclusion?.body ?? "No conclusion has been saved."}
+          </p>
+          {content.conclusion?.source === "ai" && (
+            <p className="text-xs text-amber-900">AI draft, not yet saved by the auditor as their own.</p>
+          )}
+        </div>
         {content.ageing_method && (
           <div>
             <h3 className="text-sm font-medium">How Schedule III ages are counted</h3>
@@ -646,7 +655,9 @@ function Document({ id, first }: { id: string; first: Paper }) {
         <ul aria-label="Tests run by the module" className="space-y-1 text-sm">
           {content.automatic_procedures.map((card) => (
             <li key={card.title}>
-              <span className="font-medium">{card.title}.</span> {card.performed}{" "}
+              <span className="font-medium">{card.title}.</span>{" "}
+              {card.standard && <span>Standard: {card.standard} </span>}
+              {card.performed}{" "}
               {card.results.join(" ")}
             </li>
           ))}

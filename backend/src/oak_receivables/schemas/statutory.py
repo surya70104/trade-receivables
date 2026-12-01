@@ -24,6 +24,15 @@ class StatutoryTable(BaseModel):
     total: Cell
 
 
+class ComparisonRow(BaseModel):
+    key: str
+    label: str
+    # As in the tables for disclosure: from the due date, else the transaction date.
+    for_disclosure: Cell
+    # The same bills counted from the bill date. Not for disclosure.
+    from_bill_date: Cell
+
+
 class StatutoryYear(BaseModel):
     kind: PeriodKind
     reporting_date: date
@@ -37,6 +46,7 @@ class StatutoryYear(BaseModel):
     information_complete: bool
     disclosure_status: str
     missing_information: list[str]
+    bill_date_comparison: list[ComparisonRow]
 
 
 class StatutoryAgeing(BaseModel):

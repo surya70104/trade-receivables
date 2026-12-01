@@ -48,6 +48,12 @@ accepts **one successful upload**; replacing it is not supported. One file can h
 **Change history** (on the engagement screen, press **Show change history**) lists earlier
 book balances and settings with the time each was saved. No name is recorded.
 
+**Comparison from the bill date:** below the Schedule III tables, the same bills are also
+counted from the bill date. It is **not for disclosure**.
+
+**Download shared bill data** (engagement screen) saves a file with every bill, the totals
+and a fingerprint, for another paper to read. It is not connected to any other module.
+
 **Schedule III age groups** go by calendar dates, not by counting days. A bill that is exactly
 6 months old is in "6 months to 1 year"; exactly 1 year, in "1-2 years"; exactly 2 years, in
 "2-3 years". Exactly 3 years stays in "2-3 years"; one day later it is "More than 3 years".
@@ -87,7 +93,7 @@ request yourself and record what happens.
 ### 5. Procedure cards
 
 Make one card for each audit test: its name, objective, work done, **date of the test**,
-**evidence examined**, result, finding (required for an exception) and your name. You can attach proof files (PDF, PNG, JPG, XLSX, DOCX, CSV or
+**evidence examined**, the **standard the test follows** (write None if none), result, finding (required for an exception) and your name. You can attach proof files (PDF, PNG, JPG, XLSX, DOCX, CSV or
 TXT, up to 5 MB each, 20 per card). Files are **not scanned for viruses** and cannot be
 removed. A card can be marked as removed; it stays in the history and the paper.
 

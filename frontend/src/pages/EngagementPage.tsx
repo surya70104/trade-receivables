@@ -121,6 +121,13 @@ export function EngagementPage({ id }: { id: string }) {
               <a className={BUTTON_PLAIN} href={href({ name: "paper", id: engagement.id })}>
                 Working paper
               </a>
+              <a
+                className={BUTTON_PLAIN}
+                href={`/api/engagements/${engagement.id}/shared-bill-data`}
+                download
+              >
+                Download shared bill data
+              </a>
             </div>
           </nav>
           <ChangeHistoryCard

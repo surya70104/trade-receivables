@@ -88,6 +88,16 @@ def _age_column(start: date, reporting_date: date) -> str:
     return OVER_3Y
 
 
+def bill_date_column(unbilled: bool | None, billed: date | None, reporting_date: date) -> str:
+    """For comparison only, never for disclosure (DEC-40): the same groups counted from the
+    bill date. A bill with no date, or dated after the year-end, is not guessed."""
+    if unbilled is True:
+        return UNBILLED
+    if billed is None or billed > reporting_date:
+        return UNDATED
+    return _age_column(billed, reporting_date)
+
+
 def column_for(unbilled: bool | None, dates: Dates, reporting_date: date) -> str:
     """The one column a bill belongs in."""
     if unbilled is True:

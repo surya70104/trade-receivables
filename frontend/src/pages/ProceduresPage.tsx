@@ -46,6 +46,7 @@ const BLANK: Draft = {
   done_by: "",
   test_date: "",
   evidence_examined: "",
+  standard: "",
   withdrawn: false,
 };
 
@@ -58,9 +59,11 @@ export function toProcedure(draft: Draft): ProcedureInput {
     done_by: draft.done_by.trim(),
     test_date: draft.test_date,
     evidence_examined: draft.evidence_examined.trim(),
+    standard: draft.standard.trim(),
   };
   const missing: string[] = [];
   if (!trimmed.title) missing.push("the test name");
+  if (!trimmed.standard) missing.push("the standard the test follows");
   if (!trimmed.objective) missing.push("the objective");
   if (!trimmed.work_done) missing.push("the work done");
   if (!trimmed.test_date) missing.push("the test date");
@@ -102,6 +105,13 @@ function ProcedureForm({
         max={200}
         value={draft.title}
         onChange={(title) => set({ title })}
+      />
+      <TextField
+        id={`${prefix}-standard`}
+        label="Standard this test follows (for example SA 505; write None if none)"
+        max={200}
+        value={draft.standard}
+        onChange={(standard) => set({ standard })}
       />
       <TextField
         id={`${prefix}-objective`}
@@ -278,6 +288,7 @@ function Card({
             ["Work done", now.work_done],
             ["Date of the test", now.test_date ? formatDate(now.test_date) : "not recorded"],
             ["Evidence examined", now.evidence_examined ?? "not recorded"],
+            ["Standard followed", now.standard ?? "not recorded"],
             ["Finding", now.finding || "—"],
           ] as const
         ).map(([label, value]) => (
@@ -333,6 +344,7 @@ function Card({
             outcome: now.outcome,
             test_date: now.test_date ?? "",
             evidence_examined: now.evidence_examined ?? "",
+            standard: now.standard ?? "",
             withdrawn: now.withdrawn,
             done_by: "",
           }}

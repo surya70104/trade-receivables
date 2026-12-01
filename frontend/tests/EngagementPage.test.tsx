@@ -41,6 +41,10 @@ describe("engagement home", () => {
     expect(currentYear().getByText("not entered")).toBeInTheDocument();
     const prior = within(screen.getByRole("region", { name: "Previous year" }));
     expect(prior.getByText("₹12,34,567.50")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Download shared bill data" })).toHaveAttribute(
+      "href",
+      `/api/engagements/${ID}/shared-bill-data`,
+    );
     expect(screen.getByRole("link", { name: "Download Excel template" })).toHaveAttribute(
       "href",
       "/api/upload-template",

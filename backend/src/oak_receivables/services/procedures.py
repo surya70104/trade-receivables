@@ -75,6 +75,7 @@ def _version_out(row: ProcedureVersion) -> ProcedureVersionOut:
             "done_by": row.done_by,
             "test_date": row.test_date,
             "evidence_examined": row.evidence_examined,
+            "standard": row.standard,
             "saved_at": row.created_at,
         }
     )

@@ -309,6 +309,13 @@ export interface StatutoryAgeing {
     information_complete: boolean;
     disclosure_status: string;
     missing_information: string[];
+    // The same bills counted from the bill date: for comparison, not for disclosure.
+    bill_date_comparison?: {
+      key: string;
+      label: string;
+      for_disclosure: Cell;
+      from_bill_date: Cell;
+    }[];
   }[];
 }
 

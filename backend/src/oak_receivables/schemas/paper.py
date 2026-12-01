@@ -69,6 +69,8 @@ class ProcedureSave(_Input):
     done_by: PersonName  # type: ignore[valid-type]
     test_date: date
     evidence_examined: Long  # type: ignore[valid-type]
+    # The standard the test follows, in the auditor's words. The app does not check it.
+    standard: Title  # type: ignore[valid-type]
     withdrawn: StrictBool = False
 
     @model_validator(mode="after")
@@ -98,6 +100,7 @@ class ProcedureVersionOut(BaseModel):
     # None only on versions saved before these were recorded.
     test_date: date | None
     evidence_examined: str | None
+    standard: str | None = None
     saved_at: datetime
 
 

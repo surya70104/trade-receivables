@@ -16,8 +16,13 @@ def _count(number: int, thing: str) -> str:
     return f"{number} {thing}" if number == 1 else f"{number} {thing}s"
 
 
-def _card(title: str, performed: str, results: list[str]) -> dict[str, Any]:
-    return {"title": title, "performed": performed, "results": results}
+NO_STANDARD = "No Standard on Auditing is claimed for this module test."
+
+
+def _card(
+    title: str, performed: str, results: list[str], standard: str = NO_STANDARD
+) -> dict[str, Any]:
+    return {"title": title, "performed": performed, "results": results, "standard": standard}
 
 
 def automatic_procedures(content: dict[str, Any]) -> list[dict[str, Any]]:
@@ -69,6 +74,7 @@ def automatic_procedures(content: dict[str, Any]) -> list[dict[str, Any]]:
             "Positive and zero bills were placed in the Schedule III tables; credits were "
             "kept outside them.",
             [f"{YEAR[y['kind']].capitalize()}: {y['disclosure_status']}" for y in statutory],
+            "Schedule III Division II (a disclosure requirement, not a Standard on Auditing).",
         ),
         _card(
             "Customer-wise summary",
@@ -99,5 +105,6 @@ def automatic_procedures(content: dict[str, Any]) -> list[dict[str, Any]]:
                 f"{_count(confirmations['customers'], 'customer')} chosen; "
                 f"{confirmations['needs_work']} still needing work."
             ],
+            "SA 505, External Confirmations: the record of the auditor's confirmation work.",
         ),
     ]

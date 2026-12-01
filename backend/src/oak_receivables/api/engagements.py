@@ -4,6 +4,7 @@ Routes that change data call ``session.commit()`` only after everything has succ
 
 from __future__ import annotations
 
+import json
 import uuid
 from typing import Annotated
 
@@ -23,6 +24,7 @@ from oak_receivables.schemas.party_summary import PartySummary
 from oak_receivables.services import engagements as service
 from oak_receivables.services.history import read_history
 from oak_receivables.services.party_summary import party_summary
+from oak_receivables.services.shared_data import shared_bill_data
 from oak_receivables.services.template import build_template
 from oak_receivables.services.uploads import save_upload
 from oak_receivables.services.workbook import MAX_FILE_BYTES
@@ -56,6 +58,16 @@ def list_engagements(session: SessionDep) -> list[EngagementOut]:
 @router.get("/engagements/{engagement_id}")
 def get_engagement(engagement_id: uuid.UUID, session: SessionDep) -> EngagementOut:
     return service.describe(session, service.get_engagement(session, engagement_id))
+
+
+@router.get("/engagements/{engagement_id}/shared-bill-data", response_class=Response)
+def get_shared_bill_data(engagement_id: uuid.UUID, session: SessionDep) -> Response:
+    data = shared_bill_data(session, engagement_id)
+    return Response(
+        json.dumps(data, ensure_ascii=False, indent=1).encode("utf-8"),
+        media_type="application/json",
+        headers={"Content-Disposition": 'attachment; filename="shared-bill-data.json"'},
+    )
 
 
 @router.get("/engagements/{engagement_id}/history")

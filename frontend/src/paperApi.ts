@@ -12,11 +12,14 @@ export interface ProcedureInput {
   done_by: string;
   test_date: string;
   evidence_examined: string;
+  standard: string;
   withdrawn: boolean;
 }
 
 export interface ProcedureVersion
-  extends Omit<ProcedureInput, "test_date" | "evidence_examined"> {
+  extends Omit<ProcedureInput, "test_date" | "evidence_examined" | "standard"> {
+  // Absent or empty on versions saved before it was asked.
+  standard?: string | null;
   // Empty only on versions saved before these were recorded.
   test_date: string | null;
   evidence_examined: string | null;
@@ -90,7 +93,12 @@ export interface PaperContent {
   objective: { objective: string; standards: string[]; note: string };
   tie_out: { years: { kind: Year; checks: { result: string }[] }[] };
   procedures: Procedure[];
-  automatic_procedures: { title: string; performed: string; results: string[] }[];
+  automatic_procedures: {
+    title: string;
+    standard?: string;
+    performed: string;
+    results: string[];
+  }[];
   ageing: {
     citation: string;
     statutory: {

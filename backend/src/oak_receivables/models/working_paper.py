@@ -79,6 +79,7 @@ class ProcedureVersion(Base):
     # Empty only on versions saved before these were recorded.
     test_date: Mapped[date | None] = mapped_column(Date)
     evidence_examined: Mapped[str | None] = mapped_column(Text)
+    standard: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = _clock()
 
 

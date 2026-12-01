@@ -19,6 +19,7 @@ const version = {
   done_by: "Asha",
   test_date: "2026-04-05",
   evidence_examined: "Ledger extract",
+  standard: "SA 500 (made-up)",
   withdrawn: false,
   saved_at: "2026-12-01T10:15:00+05:30",
 };
@@ -67,6 +68,7 @@ describe("procedure cards screen", () => {
     set("Work done", "Looked at bills");
     set("Date of the test", "2026-04-06");
     set("Evidence examined (name the bills or items tested)", " Invoices ");
+    set(/Standard this test follows/, "SA 505");
     set("Result", "exception");
     set("Your name (typed, not checked)", "Asha");
 
@@ -86,6 +88,7 @@ describe("procedure cards screen", () => {
     set("Work done", "Looked at bills");
     set("Date of the test", "2026-04-06");
     set("Evidence examined (name the bills or items tested)", " Invoices ");
+    set(/Standard this test follows/, " SA 505 ");
     set("Result", "not_completed");
     set("Your name (typed, not checked)", "Asha");
 
@@ -100,6 +103,7 @@ describe("procedure cards screen", () => {
       outcome: "not_completed",
       test_date: "2026-04-06",
       evidence_examined: "Invoices",
+      standard: "SA 505",
       done_by: "Asha",
       withdrawn: false,
     });
@@ -163,6 +167,7 @@ describe("test date and evidence", () => {
     set("Test name", "Cut-off");
     set(/Objective/, "Check dates");
     set("Work done", "Looked at bills");
+    set(/Standard this test follows/, "SA 505");
     set("Result", "no_exception");
     set("Your name (typed, not checked)", "Asha");
 

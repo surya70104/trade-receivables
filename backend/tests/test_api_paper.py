@@ -49,6 +49,7 @@ CARD = {
     "done_by": "Asha Made-up",
     "test_date": "2026-04-05",
     "evidence_examined": "Made-up ledger extract",
+    "standard": "SA 500 (made-up)",
 }
 CHOICE = {"selection_reason": "Largest balance", "selection_method": "Picked by value"}
 

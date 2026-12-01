@@ -239,6 +239,38 @@ export function StatutoryAgeingPage({ view }: { view: View }) {
           {year.tables.map((table) => (
             <AgeTable key={table.key} table={table} columns={ageing.data?.columns ?? []} />
           ))}
+          {year.bill_date_comparison && (
+            <section aria-labelledby="comparison" className={`${CARD} max-w-3xl overflow-x-auto`}>
+              <h2 id="comparison" className="font-medium">
+                Comparison only: counted from the bill date
+              </h2>
+              <p className="mt-1 text-sm text-amber-900">
+                Not for disclosure. Schedule III counts from the due date, or the transaction date
+                where none was agreed; the tables above do that. This shows the same bills counted
+                from the bill date.
+              </p>
+              <table aria-labelledby="comparison" className="mt-2 w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-300">
+                    <th className={TH}>Age group</th>
+                    <th className={`${TH} text-right`}>For disclosure</th>
+                    <th className={`${TH} text-right`}>From bill date (comparison)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {year.bill_date_comparison.map((row) => (
+                    <tr key={row.key} className="border-b border-slate-200">
+                      <th scope="row" className={`${TD} font-normal`}>
+                        {row.label}
+                      </th>
+                      <td className={NUMBER}>{amountText(row.for_disclosure)}</td>
+                      <td className={NUMBER}>{amountText(row.from_bill_date)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
           <section aria-labelledby="outside" className={`${CARD} max-w-2xl`}>
             <h2 id="outside" className="font-medium">
               How the tables relate to all bills
