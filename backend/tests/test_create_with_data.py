@@ -1,0 +1,113 @@
+"""Creating an engagement with its book balances and bills in one step: all or nothing."""
+
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+from fastapi.testclient import TestClient
+from sqlalchemy import Connection, text
+
+from tests.excel import bill, workbook
+from tests.test_api_upload import client  # noqa: F401  (client is a fixture)
+
+
+def create(client: TestClient, reference: str, data: bytes | None = None, **fields: str) -> Any:  # noqa: F811
+    form = {
+        "reference": reference,
+        "client_name": "Made-up Client",
+        "current_reporting_date": "2026-03-31",
+        "prior_reporting_date": "2025-03-31",
+        "current_book_balance": "100.50",
+        "prior_book_balance": "40.00",
+        "recorded_by": "Asha Made-up",
+        **fields,
+    }
+    files = {"file": ("bills.xlsx", data, "application/octet-stream")} if data else None
+    return client.post("/api/engagements/with-data", data=form, files=files)
+
+
+def count(connection: Connection, reference: str) -> int:
+    return int(
+        connection.execute(
+            text("SELECT count(*) FROM engagement WHERE reference = :r"), {"r": reference}
+        ).scalar_one()
+    )
+
+
+def test_everything_is_saved_together_with_the_typed_name(
+    client: TestClient,  # noqa: F811
+    app_connection: Connection,
+) -> None:
+    reference = f"ONE-{uuid.uuid4()}"
+
+    response = create(client, reference, workbook([bill(Amount=100.5)]))
+
+    assert response.status_code == 201, response.text
+    made = response.json()
+    assert {p["kind"]: p["book_balance"] for p in made["periods"]} == {
+        "current": "100.50",
+        "prior": "40.00",
+    }
+    page = client.get(f"/api/engagements/{made['id']}/bills").json()
+    assert page["total"] == 1
+    history = client.get(f"/api/engagements/{made['id']}/history").json()
+    assert {row["recorded_by"] for row in history["book_balances"]} == {"Asha Made-up"}
+
+
+def test_the_balances_and_the_file_are_both_optional(client: TestClient) -> None:  # noqa: F811
+    response = create(
+        client,
+        f"ONE-{uuid.uuid4()}",
+        current_book_balance="",
+        prior_book_balance="",
+    )
+
+    assert response.status_code == 201, response.text
+    assert [p["book_balance"] for p in response.json()["periods"]] == [None, None]
+
+
+def test_one_bad_row_creates_nothing_at_all(
+    client: TestClient,  # noqa: F811
+    app_connection: Connection,
+) -> None:
+    reference = f"ONE-{uuid.uuid4()}"
+
+    response = create(client, reference, workbook([bill(), bill(Amount=1.005)]))
+
+    assert response.status_code == 422
+    assert response.json()["problem_count"] == 1
+    assert count(app_connection, reference) == 0
+
+
+def test_a_bad_balance_creates_nothing_at_all(
+    client: TestClient,  # noqa: F811
+    app_connection: Connection,
+) -> None:
+    reference = f"ONE-{uuid.uuid4()}"
+
+    response = create(client, reference, current_book_balance="1.005")
+
+    assert response.status_code in (400, 422)
+    assert count(app_connection, reference) == 0
+
+
+def test_a_prior_balance_needs_a_prior_year(
+    client: TestClient,  # noqa: F811
+    app_connection: Connection,
+) -> None:
+    reference = f"ONE-{uuid.uuid4()}"
+
+    response = create(client, reference, prior_reporting_date="")
+
+    assert response.status_code in (400, 422)
+    assert count(app_connection, reference) == 0
+
+
+def test_a_balance_needs_a_name(client: TestClient, app_connection: Connection) -> None:  # noqa: F811
+    reference = f"ONE-{uuid.uuid4()}"
+
+    response = create(client, reference, recorded_by=" ")
+
+    assert response.status_code in (400, 422)
+    assert count(app_connection, reference) == 0

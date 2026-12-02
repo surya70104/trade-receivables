@@ -56,7 +56,7 @@ describe("new engagement", () => {
   it("sends what was typed and opens the new engagement", async () => {
     const server = backend({
       "GET /api/engagements": () => answer([]),
-      "POST /api/engagements": () => answer(ENGAGEMENT, 201),
+      "POST /api/engagements/with-data": () => answer(ENGAGEMENT, 201),
     });
     render(<EngagementsPage />);
     fillForm();
@@ -64,18 +64,21 @@ describe("new engagement", () => {
     submit();
 
     await waitFor(() => expect(window.location.hash).toBe(`#/engagements/${ID}`));
-    expect(JSON.parse(String(server.sent("POST /api/engagements")[0]?.init?.body))).toEqual({
+    const form = server.sent("POST /api/engagements/with-data")[0]?.init?.body as FormData;
+    expect(Object.fromEntries(form.entries())).toEqual({
       reference: "DEMO-2",
       client_name: "Another Made-up Client",
       current_reporting_date: "2026-03-31",
-      prior_reporting_date: null,
+      current_book_balance: "",
+      prior_book_balance: "",
+      recorded_by: "unused",
     });
   });
 
   it("sends the previous year-end when given", async () => {
     const server = backend({
       "GET /api/engagements": () => answer([]),
-      "POST /api/engagements": () => answer(ENGAGEMENT, 201),
+      "POST /api/engagements/with-data": () => answer(ENGAGEMENT, 201),
     });
     render(<EngagementsPage />);
     fillForm();
@@ -83,10 +86,33 @@ describe("new engagement", () => {
 
     submit();
 
-    await waitFor(() => expect(server.sent("POST /api/engagements")).toHaveLength(1));
-    expect(String(server.sent("POST /api/engagements")[0]?.init?.body)).toContain(
-      '"prior_reporting_date":"2025-03-31"',
-    );
+    await waitFor(() => expect(server.sent("POST /api/engagements/with-data")).toHaveLength(1));
+    const form = server.sent("POST /api/engagements/with-data")[0]?.init?.body as FormData;
+    expect(form.get("prior_reporting_date")).toBe("2025-03-31");
+  });
+
+  it("sends the typed book balances with the typed name, and the chosen file", async () => {
+    window.localStorage.setItem("oak_actor", "Asha Made-up");
+    const server = backend({
+      "GET /api/engagements": () => answer([]),
+      "POST /api/engagements/with-data": () => answer(ENGAGEMENT, 201),
+    });
+    render(<EngagementsPage />);
+    fillForm();
+    fill(/Previous year-end/, "2025-03-31");
+    fill(/Current year book balance/, "150000.00");
+    fill(/Previous year book balance/, "90000.50");
+    const file = new File(["x"], "bills.xlsx");
+    fireEvent.change(screen.getByLabelText(/Filled template/), { target: { files: [file] } });
+
+    submit();
+
+    await waitFor(() => expect(server.sent("POST /api/engagements/with-data")).toHaveLength(1));
+    const form = server.sent("POST /api/engagements/with-data")[0]?.init?.body as FormData;
+    expect(form.get("current_book_balance")).toBe("150000.00");
+    expect(form.get("prior_book_balance")).toBe("90000.50");
+    expect(form.get("recorded_by")).toBe("Asha Made-up");
+    expect((form.get("file") as File).name).toBe("bills.xlsx");
   });
 
   it.each([
@@ -108,7 +134,7 @@ describe("new engagement", () => {
   ])("shows why it was refused and keeps what was typed", async (reply, shown) => {
     backend({
       "GET /api/engagements": () => answer([]),
-      "POST /api/engagements": () => reply,
+      "POST /api/engagements/with-data": () => reply,
     });
     render(<EngagementsPage />);
     fillForm();
@@ -124,7 +150,7 @@ describe("new engagement", () => {
     let finish: (r: Response) => void = () => {};
     const server = backend({
       "GET /api/engagements": () => answer([]),
-      "POST /api/engagements": () => new Promise<Response>((resolve) => (finish = resolve)),
+      "POST /api/engagements/with-data": () => new Promise<Response>((resolve) => (finish = resolve)),
     });
     render(<EngagementsPage />);
     fillForm();
@@ -134,7 +160,7 @@ describe("new engagement", () => {
     fireEvent.submit(form as HTMLFormElement);
 
     expect(screen.getByRole("button", { name: "Creating…" })).toBeDisabled();
-    expect(server.sent("POST /api/engagements")).toHaveLength(1);
+    expect(server.sent("POST /api/engagements/with-data")).toHaveLength(1);
     finish(answer(ENGAGEMENT, 201));
     await waitFor(() => expect(window.location.hash).toBe(`#/engagements/${ID}`));
   });

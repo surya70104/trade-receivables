@@ -6,11 +6,13 @@ from __future__ import annotations
 
 import json
 import uuid
+from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, File, Query, Response, UploadFile
+from fastapi import APIRouter, File, Form, Query, Response, UploadFile
 
 from oak_receivables.api.deps import SessionDep
+from oak_receivables.errors import BadRequest
 from oak_receivables.schemas.engagements import (
     BillPage,
     BookBalanceSet,
@@ -47,6 +49,52 @@ def upload_template() -> Response:
 @router.post("/engagements", status_code=201)
 def create_engagement(data: EngagementCreate, session: SessionDep) -> EngagementOut:
     out = service.describe(session, service.create_engagement(session, data))
+    session.commit()
+    return out
+
+
+@router.post("/engagements/with-data", status_code=201)
+def create_engagement_with_data(
+    session: SessionDep,
+    reference: Annotated[str, Form()],
+    client_name: Annotated[str, Form()],
+    current_reporting_date: Annotated[date, Form()],
+    recorded_by: Annotated[str, Form()],
+    prior_reporting_date: Annotated[date | None, Form()] = None,
+    current_book_balance: Annotated[str, Form()] = "",
+    prior_book_balance: Annotated[str, Form()] = "",
+    file: Annotated[UploadFile | None, File()] = None,
+) -> EngagementOut:
+    """Creates the engagement, the book balances and the bills in ONE transaction. If anything
+    is wrong, including one row of the file, nothing at all is saved."""
+    try:
+        data = EngagementCreate(
+            reference=reference,
+            client_name=client_name,
+            current_reporting_date=current_reporting_date,
+            prior_reporting_date=prior_reporting_date,
+        )
+        current = current_book_balance.strip()
+        prior = prior_book_balance.strip()
+        if prior and prior_reporting_date is None:
+            raise ValueError("a previous year book balance needs a previous year-end")
+        current_set = BookBalanceSet(amount=current, recorded_by=recorded_by) if current else None
+        prior_set = BookBalanceSet(amount=prior, recorded_by=recorded_by) if prior else None
+    except ValueError as problem:  # pydantic's ValidationError is one
+        raise BadRequest(f"Nothing was saved. {problem}") from None
+    engagement = service.create_engagement(session, data)
+    if current_set is not None:
+        service.set_book_balance(
+            session, engagement.id, "current", current_set.decimal(), current_set.recorded_by
+        )
+    if prior_set is not None:
+        service.set_book_balance(
+            session, engagement.id, "prior", prior_set.decimal(), prior_set.recorded_by
+        )
+    if file is not None and file.filename:
+        content = file.file.read(MAX_FILE_BYTES + 1)
+        save_upload(session, engagement.id, file.filename, content)
+    out = service.describe(session, engagement)
     session.commit()
     return out
 

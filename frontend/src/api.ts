@@ -134,6 +134,30 @@ export async function getEngagement(id: string): Promise<Engagement> {
   return (await request(engagementPath(id))) as Engagement;
 }
 
+export interface NewEngagementWithData extends NewEngagement {
+  current_book_balance: string;
+  prior_book_balance: string;
+  file: File | null;
+}
+
+/** Creates the engagement, its book balances and its bills in one step. If anything is
+ * wrong, including one row of the file, nothing is saved. */
+export async function createEngagementWithData(
+  data: NewEngagementWithData,
+): Promise<Engagement> {
+  const form = new FormData();
+  form.append("reference", data.reference);
+  form.append("client_name", data.client_name);
+  form.append("current_reporting_date", data.current_reporting_date);
+  if (data.prior_reporting_date) form.append("prior_reporting_date", data.prior_reporting_date);
+  form.append("current_book_balance", data.current_book_balance.trim());
+  form.append("prior_book_balance", data.prior_book_balance.trim());
+  const typed = data.current_book_balance.trim() || data.prior_book_balance.trim();
+  form.append("recorded_by", typed ? requireActor() : "unused");
+  if (data.file) form.append("file", data.file);
+  return (await request("/api/engagements/with-data", { method: "POST", body: form })) as Engagement;
+}
+
 export async function createEngagement(data: NewEngagement): Promise<Engagement> {
   return (await request("/api/engagements", json("POST", data))) as Engagement;
 }

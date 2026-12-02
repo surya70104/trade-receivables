@@ -1,13 +1,25 @@
 // Screen 1: the engagements, and a form to create one.
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 
-import { type Engagement, createEngagement, listEngagements } from "../api";
+import {
+  type Engagement,
+  TEMPLATE_URL,
+  createEngagementWithData,
+  listEngagements,
+} from "../api";
 import { BUTTON_PLAIN, ErrorMessage, Loading } from "../components/Messages";
 import { formatDate } from "../format";
 import { href } from "../router";
 import { useAction } from "../useAction";
 
-const EMPTY = { reference: "", client_name: "", current: "", prior: "" };
+const EMPTY = {
+  reference: "",
+  client_name: "",
+  current: "",
+  prior: "",
+  current_balance: "",
+  prior_balance: "",
+};
 
 // These styles belong to this screen only.
 const PANEL = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
@@ -18,18 +30,23 @@ const CREATE =
 
 function CreateForm() {
   const [values, setValues] = useState(EMPTY);
+  const [file, setFile] = useState<File | null>(null);
   const { run, busy, error } = useAction();
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     await run(async () => {
-      const made = await createEngagement({
+      const made = await createEngagementWithData({
         reference: values.reference,
         client_name: values.client_name,
         current_reporting_date: values.current,
         prior_reporting_date: values.prior || null,
+        current_book_balance: values.current_balance,
+        prior_book_balance: values.prior_balance,
+        file,
       });
       setValues(EMPTY);
+      setFile(null);
       window.location.hash = href({ name: "engagement", id: made.id });
     });
   };
@@ -39,6 +56,7 @@ function CreateForm() {
     label: string,
     type: "text" | "date",
     required: boolean,
+    hint?: string,
   ) => (
     <div>
       <label htmlFor={key} className="block text-sm font-medium text-slate-700">
@@ -54,6 +72,7 @@ function CreateForm() {
         value={values[key]}
         onChange={(e) => setValues({ ...values, [key]: e.target.value })}
       />
+      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );
 
@@ -67,6 +86,32 @@ function CreateForm() {
         {field("client_name", "Client name", "text", true)}
         {field("current", "Current year-end", "date", true)}
         {field("prior", "Previous year-end (optional)", "date", false)}
+        {field(
+          "current_balance",
+          "Current year book balance in ₹ (optional)",
+          "text",
+          false,
+          "Numbers only, up to 2 decimals. Saved with the name typed at the top.",
+        )}
+        {field("prior_balance", "Previous year book balance in ₹ (optional)", "text", false)}
+        <div>
+          <label htmlFor="bills-file" className="block text-sm font-medium text-slate-700">
+            Filled template, .xlsx (optional)
+          </label>
+          <input
+            id="bills-file"
+            type="file"
+            accept=".xlsx"
+            className="mt-1.5 block w-full text-sm"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          />
+          <p className="mt-1 text-xs text-slate-500">
+            If any row has an error, nothing is created. Fix the file and try again.{" "}
+            <a className="underline" href={TEMPLATE_URL}>
+              Download the template
+            </a>
+          </p>
+        </div>
         <div className="space-y-3 sm:col-span-2 lg:col-span-1">
           <button type="submit" className={CREATE} disabled={busy}>
             {busy ? "Creating…" : "Create engagement"}
