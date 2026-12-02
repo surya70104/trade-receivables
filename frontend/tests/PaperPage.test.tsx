@@ -141,6 +141,14 @@ describe("working paper screen", () => {
     expect(screen.queryByRole("link", { name: "Download signed PDF" })).not.toBeInTheDocument();
   });
 
+  it("fills each name box with the name typed at the top", async () => {
+    open();
+    await ready();
+
+    expect(screen.getByLabelText("Your name, to save the conclusion")).toHaveValue("Asha Made-up");
+    expect(screen.getByLabelText("Your name, to save the scope")).toHaveValue("Asha Made-up");
+  });
+
   it("saves the conclusion with a name", async () => {
     const server = open({
       [TEXTS]: () => answer(paper({ content: content({ conclusion: text("New words") }) }), 201),

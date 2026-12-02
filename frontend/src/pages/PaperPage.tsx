@@ -1,5 +1,6 @@
 // The working paper: the nine sections in short, the scope and conclusion, sign-off by typed
 // name, and the PDF. The PDF is the full paper.
+import { getActor } from "../actor";
 import { type FormEvent, type ReactNode, useState } from "react";
 
 import { ApiError, getEngagement } from "../api";
@@ -97,7 +98,7 @@ function TextEditor({
   onText: (text: string) => void;
   onUpdate: Update;
 }) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(getActor);
   const action = useAction();
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -162,7 +163,7 @@ function DetailEditor({
   onText: (text: string) => void;
   onUpdate: Update;
 }) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(getActor);
   const action = useAction();
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -226,7 +227,7 @@ function AiPanel({
   onUpdate: Update;
 }) {
   const [preview, setPreview] = useState<AiPreview | null>(null);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(getActor);
   const [agreed, setAgreed] = useState(false);
   const reading = useAction();
   const drafting = useAction();
@@ -323,7 +324,7 @@ function SignForm({
   unsaved: boolean;
   onUpdate: Update;
 }) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(getActor);
   const [read, setRead] = useState(false);
   const [seen, setSeen] = useState(false);
   const [evaluation, setEvaluation] = useState("");
@@ -416,7 +417,7 @@ function ReviewForm({
   pending: boolean;
   onUpdate: Update;
 }) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(getActor);
   const [note, setNote] = useState("");
   const [reviewed, setReviewed] = useState("");
   const [read, setRead] = useState(false);
@@ -517,7 +518,7 @@ function QualityForm({
   approvedId: number;
   onUpdate: Update;
 }) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(getActor);
   const [note, setNote] = useState("");
   const [reviewed, setReviewed] = useState("");
   const [read, setRead] = useState(false);
@@ -588,7 +589,7 @@ function QualityForm({
 }
 
 function UnlockForm({ engagementId, onUpdate }: { engagementId: string; onUpdate: Update }) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(getActor);
   const [reason, setReason] = useState("");
   const [sure, setSure] = useState(false);
   const action = useAction();
