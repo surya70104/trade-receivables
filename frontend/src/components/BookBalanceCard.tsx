@@ -5,7 +5,7 @@ import { type Engagement, type Period, setBookBalance } from "../api";
 import { requireActor } from "../actor";
 import { YEAR_NAME, formatDate, formatMoney } from "../format";
 import { useAction } from "../useAction";
-import { BUTTON, BUTTON_PLAIN, CARD, ErrorMessage, INPUT, Success } from "./Messages";
+import { BUTTON, BUTTON_PLAIN, PANEL, ErrorMessage, INPUT, Success } from "./Messages";
 
 export function BookBalanceCard({
   engagementId,
@@ -53,7 +53,7 @@ export function BookBalanceCard({
   };
 
   return (
-    <section className={CARD} aria-label={YEAR_NAME[period.kind]}>
+    <section className={PANEL} aria-label={YEAR_NAME[period.kind]}>
       <h3 className="font-medium">{YEAR_NAME[period.kind]}</h3>
       <p className="text-sm text-slate-600">Year ended {formatDate(period.reporting_date)}</p>
       <p className="mt-2">

@@ -4,7 +4,7 @@ import { type FormEvent, useRef, useState } from "react";
 import { TEMPLATE_URL, type UploadResult, uploadFile } from "../api";
 import { YEAR_NAME, formatMoney } from "../format";
 import { useAction } from "../useAction";
-import { BUTTON, BUTTON_PLAIN, CARD, ErrorMessage, Success } from "./Messages";
+import { BUTTON, BUTTON_PLAIN, PANEL, ErrorMessage, Success } from "./Messages";
 
 function Result({ result }: { result: UploadResult }) {
   return (
@@ -58,7 +58,7 @@ export function UploadCard({
   const loaded = result?.file_name ?? uploadedFileName;
   if (loaded) {
     return (
-      <section className={CARD} aria-labelledby="upload-heading">
+      <section className={PANEL} aria-labelledby="upload-heading">
         <h2 id="upload-heading" className="text-lg font-medium">
           Bills and customers
         </h2>
@@ -77,7 +77,7 @@ export function UploadCard({
   }
 
   return (
-    <section className={CARD} aria-labelledby="upload-heading">
+    <section className={PANEL} aria-labelledby="upload-heading">
       <h2 id="upload-heading" className="text-lg font-medium">
         Bills and customers
       </h2>

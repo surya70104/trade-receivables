@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { ApiError } from "../api";
 
 export const CARD = "rounded-lg border border-slate-200 bg-white p-4";
+// The look of the engagement screen, the same as the engagements list.
+export const PANEL = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
 export const INPUT = "mt-1 block w-full rounded border border-slate-300 px-3 py-1.5";
 export const BUTTON =
   "rounded bg-slate-800 px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50";

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { type ChangeHistory, getChangeHistory } from "../api";
 import { YEAR_NAME, formatMoney } from "../format";
 import { formatTime } from "./FlagCard";
-import { BUTTON_PLAIN, CARD, ErrorMessage, Loading } from "./Messages";
+import { BUTTON_PLAIN, PANEL, ErrorMessage, Loading } from "./Messages";
 
 const when = (recordedAt: string | null, by?: string | null) => {
   const time =
@@ -76,7 +76,7 @@ export function ChangeHistoryCard({
   }, [engagementId, version, open]);
 
   return (
-    <section className={`${CARD} space-y-2`} aria-labelledby="history-heading">
+    <section className={`${PANEL} space-y-2`} aria-labelledby="history-heading">
       <h2 id="history-heading" className="text-lg font-medium">
         Change history
       </h2>
