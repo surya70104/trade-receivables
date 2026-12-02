@@ -3,7 +3,7 @@ import type { Cell, Engagement, PeriodKind } from "../api";
 import { YEAR_NAME, formatMoney } from "../format";
 import { BUTTON, BUTTON_PLAIN, ErrorMessage } from "./Messages";
 
-export const TH = "px-3 py-2 align-bottom";
+export const TH = "px-3 py-2.5 align-bottom";
 export const TD = "px-3 py-2 align-top";
 export const NUMBER = `${TD} text-right whitespace-nowrap tabular-nums`;
 

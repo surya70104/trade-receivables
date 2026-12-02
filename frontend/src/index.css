@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+/* Table headings look the same on every screen. */
+@layer base {
+  thead th {
+    background-color: var(--color-slate-50);
+    color: var(--color-slate-600);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+}

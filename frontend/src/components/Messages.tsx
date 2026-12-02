@@ -3,14 +3,15 @@ import type { ReactNode } from "react";
 
 import { ApiError } from "../api";
 
-export const CARD = "rounded-lg border border-slate-200 bg-white p-4";
+export const CARD = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
 // The look of the engagement screen, the same as the engagements list.
 export const PANEL = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
-export const INPUT = "mt-1 block w-full rounded border border-slate-300 px-3 py-1.5";
+export const INPUT =
+  "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs focus:border-green-500 focus:outline-2 focus:outline-green-200";
 export const BUTTON =
-  "rounded bg-slate-800 px-4 py-1.5 text-sm font-medium text-white disabled:opacity-50";
+  "cursor-pointer rounded-lg bg-green-300 px-4 py-2 text-sm font-semibold text-green-950 shadow-sm transition-colors hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-50";
 export const BUTTON_PLAIN =
-  "rounded border border-slate-300 bg-white px-3 py-1 text-sm disabled:opacity-50";
+  "cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Loading({ what }: { what: string }) {
   return (
