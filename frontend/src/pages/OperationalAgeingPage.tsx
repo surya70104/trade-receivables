@@ -13,7 +13,6 @@ import { DayRangesCard } from "../components/DayRangesCard";
 import { EngagementHeading } from "../components/EngagementHeading";
 import { CARD, Loading } from "../components/Messages";
 import { Pager } from "../components/Pager";
-import { ProvisionalBanner } from "../components/ProvisionalBanner";
 import { YEAR_NAME, formatDate, formatMoney } from "../format";
 import { type Route, href } from "../router";
 import { useLoad } from "../useLoad";
@@ -203,7 +202,6 @@ export function OperationalAgeingPage({ view }: { view: View }) {
   return (
     <div className="space-y-5">
       <EngagementHeading engagement={engagement.data} title="Operational ageing" />
-      <ProvisionalBanner what="These age ranges are test rules. This is not the Schedule III ageing." />
       <YearButtons
         engagement={engagement.data}
         year={view.year}

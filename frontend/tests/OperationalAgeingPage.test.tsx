@@ -66,7 +66,7 @@ describe("operational ageing screen", () => {
       "Ageing totals, all customers",
       "Each customer by age",
     ]);
-    expect(screen.getByText("Provisional: not confirmed by a CA.")).toBeInTheDocument();
+    expect(screen.queryByText("Provisional: not confirmed by a CA.")).not.toBeInTheDocument();
     const totals = within(screen.getByRole("table", { name: "Ageing totals, all customers" }));
     expect(totals.getByRole("row", { name: /0-30 days/ })).toHaveTextContent("₹1,74,450.85");
     // no bills is a dash; bills adding up to nothing show zero
