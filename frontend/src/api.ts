@@ -150,10 +150,16 @@ export async function setBookBalance(
 
 export interface ChangeHistory {
   // Newest first. A missing time means the value was saved before history began.
-  book_balances: { period: PeriodKind; amount: string; recorded_at: string | null }[];
+  book_balances: {
+    period: PeriodKind;
+    amount: string;
+    recorded_by?: string | null;
+    recorded_at: string | null;
+  }[];
   settings: {
     operational_day_limits: number[] | null;
     book_tolerance: string | null;
+    recorded_by?: string | null;
     recorded_at: string | null;
   }[];
 }

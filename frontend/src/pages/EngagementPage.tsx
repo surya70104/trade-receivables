@@ -124,6 +124,9 @@ export function EngagementPage({ id }: { id: string }) {
               <a className={BUTTON_PLAIN} href={href({ name: "procedures", id: engagement.id })}>
                 Procedure cards
               </a>
+              <a className={BUTTON_PLAIN} href={href({ name: "disclosures", id: engagement.id })}>
+                Loss allowance and related parties
+              </a>
               <a className={BUTTON_PLAIN} href={href({ name: "paper", id: engagement.id })}>
                 Working paper
               </a>

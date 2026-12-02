@@ -7,6 +7,7 @@ import { EngagementsPage } from "./pages/EngagementsPage";
 import { ExceptionsPage } from "./pages/ExceptionsPage";
 import { OperationalAgeingPage } from "./pages/OperationalAgeingPage";
 import { PaperPage } from "./pages/PaperPage";
+import { DisclosuresPage } from "./pages/DisclosuresPage";
 import { ProceduresPage } from "./pages/ProceduresPage";
 import { StatutoryAgeingPage } from "./pages/StatutoryAgeingPage";
 import { useRoute } from "./router";
@@ -87,6 +88,7 @@ export function App() {
         {route.name === "exceptions" && <ExceptionsPage key={route.id} view={route} />}
         {route.name === "checks" && <ChecksPage key={route.id} id={route.id} />}
         {route.name === "procedures" && <ProceduresPage key={route.id} id={route.id} />}
+        {route.name === "disclosures" && <DisclosuresPage key={route.id} id={route.id} />}
         {route.name === "paper" && <PaperPage key={route.id} id={route.id} />}
         {route.name === "confirmations" && <ConfirmationsPage key={route.id} view={route} />}
         {route.name === "not-found" && (

@@ -6,8 +6,11 @@ import { YEAR_NAME, formatMoney } from "../format";
 import { formatTime } from "./FlagCard";
 import { BUTTON_PLAIN, CARD, ErrorMessage, Loading } from "./Messages";
 
-const when = (recordedAt: string | null) =>
-  recordedAt === null ? "saved before history began, time not recorded" : formatTime(recordedAt);
+const when = (recordedAt: string | null, by?: string | null) => {
+  const time =
+    recordedAt === null ? "saved before history began, time not recorded" : formatTime(recordedAt);
+  return `${time}, ${by ? `by ${by}` : "name not recorded"}`;
+};
 
 function Lists({ history }: { history: ChangeHistory }) {
   if (history.book_balances.length === 0 && history.settings.length === 0) {
@@ -20,13 +23,13 @@ function Lists({ history }: { history: ChangeHistory }) {
   return (
     <>
       <p className="text-sm text-slate-600">
-        Newest first. No name is recorded, because there is no sign-in.
+        Newest first. Names are typed by the person working and are not checked, because there is no sign-in.
       </p>
       {history.book_balances.length > 0 && (
         <ul aria-label="Book balance history" className="list-disc pl-5 text-sm">
           {history.book_balances.map((row, index) => (
             <li key={history.book_balances.length - index}>
-              {YEAR_NAME[row.period]} book balance {formatMoney(row.amount)}: {when(row.recorded_at)}
+              {YEAR_NAME[row.period]} book balance {formatMoney(row.amount)}: {when(row.recorded_at, row.recorded_by)}
             </li>
           ))}
         </ul>
@@ -37,7 +40,7 @@ function Lists({ history }: { history: ChangeHistory }) {
             <li key={history.settings.length - index}>
               Day ranges {row.operational_day_limits?.join(", ") ?? "standard"}; allowed difference{" "}
               {row.book_tolerance === null ? "standard" : formatMoney(row.book_tolerance)}:{" "}
-              {when(row.recorded_at)}
+              {when(row.recorded_at, row.recorded_by)}
             </li>
           ))}
         </ul>

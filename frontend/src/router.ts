@@ -10,6 +10,7 @@
 //   #/engagements/<id>/confirmations    SA 505 tracking  (?show=needs_work&page=2)
 //   #/engagements/<id>/procedures       procedure cards and evidence
 //   #/engagements/<id>/paper            working paper, sign-off and PDF
+//   #/engagements/<id>/disclosures      loss allowance, related parties, director interest
 // Filters live in the address, so the browser's Back button returns to the same view.
 import { useEffect, useState } from "react";
 
@@ -27,6 +28,7 @@ export type Route =
   | { name: "checks"; id: string }
   | { name: "procedures"; id: string }
   | { name: "paper"; id: string }
+  | { name: "disclosures"; id: string }
   | { name: "confirmations"; id: string; show: ConfirmationShow; page: number }
   | { name: "not-found" };
 
@@ -43,7 +45,7 @@ export function parseRoute(hash: string): Route {
   if (path === "" || path === "/") return { name: "engagements" };
   // Only a well-formed id reaches a backend address.
   const found =
-    /^\/engagements\/([0-9a-fA-F-]{36})(\/bills|\/customers|\/operational-ageing|\/schedule-iii|\/exceptions|\/checks|\/confirmations|\/procedures|\/paper)?$/.exec(
+    /^\/engagements\/([0-9a-fA-F-]{36})(\/bills|\/customers|\/operational-ageing|\/schedule-iii|\/exceptions|\/checks|\/confirmations|\/procedures|\/paper|\/disclosures)?$/.exec(
       path,
     );
   const id = found?.[1];
@@ -57,6 +59,7 @@ export function parseRoute(hash: string): Route {
   if (found[2] === "/checks") return { name: "checks", id };
   if (found[2] === "/procedures") return { name: "procedures", id };
   if (found[2] === "/paper") return { name: "paper", id };
+  if (found[2] === "/disclosures") return { name: "disclosures", id };
   if (found[2] === "/confirmations") {
     const wanted = values.get("show");
     const show = wanted === "selected" || wanted === "needs_work" ? wanted : "all";

@@ -251,6 +251,10 @@ function AiPanel({
     <div className="max-w-3xl space-y-2 border-t pt-2">
       <h3 className="text-sm font-medium">AI draft (optional)</h3>
       {!paper.ai.available && <p className="text-sm text-slate-600">{paper.ai.reason}</p>}
+      <p className="text-xs text-slate-600">
+        Live testing of the optional outside AI service (an API key) is pending. Only the AI on this computer has been tested.
+        With no key or no local AI running, this draft is off and the rest of the paper works as normal.
+      </p>
       <button
         type="button"
         className={BUTTON_PLAIN}
