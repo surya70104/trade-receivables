@@ -56,11 +56,13 @@ export function BookBalanceCard({
     <section className={PANEL} aria-label={YEAR_NAME[period.kind]}>
       <h3 className="font-medium">{YEAR_NAME[period.kind]}</h3>
       <p className="text-sm text-slate-600">Year ended {formatDate(period.reporting_date)}</p>
-      <p className="mt-2">
-        Book balance:{" "}
-        <strong>
-          {period.book_balance === null ? "not entered" : formatMoney(period.book_balance)}
-        </strong>
+      <p className="mt-3 text-sm text-slate-600">Book balance</p>
+      <p className="text-3xl font-semibold tracking-tight">
+        {period.book_balance === null ? (
+          <span className="text-xl text-amber-700">not entered</span>
+        ) : (
+          formatMoney(period.book_balance)
+        )}
       </p>
       {saved && period.book_balance !== null && <Success>Book balance saved.</Success>}
       {period.book_balance === null && (
