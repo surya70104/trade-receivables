@@ -2,6 +2,7 @@
 import { type FormEvent, useState } from "react";
 
 import { type Engagement, type Period, setBookBalance } from "../api";
+import { requireActor } from "../actor";
 import { YEAR_NAME, formatDate, formatMoney } from "../format";
 import { useAction } from "../useAction";
 import { BUTTON, BUTTON_PLAIN, CARD, ErrorMessage, INPUT, Success } from "./Messages";
@@ -17,20 +18,38 @@ export function BookBalanceCard({
 }) {
   const [amount, setAmount] = useState(period.book_balance ?? "");
   const [saved, setSaved] = useState(false);
-  // A balance already entered is shown as it is. Changing it is a deliberate step.
-  const [changing, setChanging] = useState(false);
+  // The amount being asked about, until the auditor confirms it.
+  const [asking, setAsking] = useState<string | null>(null);
   const { run, busy, error } = useAction();
   const fieldId = `balance-${period.kind}`;
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const save = async (typed: string) => {
     setSaved(false);
     const ok = await run(async () => {
       // Sent exactly as typed; the backend refuses anything it cannot read exactly.
-      onSaved(await setBookBalance(engagementId, period.kind, amount.trim()));
+      onSaved(await setBookBalance(engagementId, period.kind, typed));
     });
     setSaved(ok);
-    if (ok) setChanging(false);
+    setAsking(null);
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const typed = amount.trim();
+    // Ask first, so a slip of the finger is not saved. Anything odd goes straight to the
+    // backend, which says what is wrong with it.
+    if (/^-?\d+(\.\d{1,2})?$/.test(typed)) {
+      try {
+        requireActor();
+      } catch {
+        await save(typed);
+        return;
+      }
+      setSaved(false);
+      setAsking(typed);
+      return;
+    }
+    await save(typed);
   };
 
   return (
@@ -43,15 +62,8 @@ export function BookBalanceCard({
           {period.book_balance === null ? "not entered" : formatMoney(period.book_balance)}
         </strong>
       </p>
-      {period.book_balance !== null && !changing && (
-        <div className="mt-2 space-y-2">
-          <button type="button" className={BUTTON_PLAIN} onClick={() => setChanging(true)}>
-            Change balance
-          </button>
-          {saved && <Success>Book balance saved.</Success>}
-        </div>
-      )}
-      {(period.book_balance === null || changing) && (
+      {saved && period.book_balance !== null && <Success>Book balance saved.</Success>}
+      {period.book_balance === null && (
       <form onSubmit={(e) => void submit(e)} className="mt-2 space-y-2">
         <label htmlFor={fieldId} className="block text-sm">
           {YEAR_NAME[period.kind]} book balance in ₹
@@ -66,17 +78,34 @@ export function BookBalanceCard({
           onChange={(e) => {
             setAmount(e.target.value);
             setSaved(false);
+            setAsking(null);
           }}
           required
         />
         <p className="text-xs text-slate-500">
           Numbers only, up to 2 decimals. No commas or ₹ sign.
         </p>
-        <button type="submit" className={BUTTON} disabled={busy}>
-          {busy ? "Saving…" : "Save balance"}
-        </button>
+        {asking === null ? (
+          <button type="submit" className={BUTTON} disabled={busy}>
+            {busy ? "Saving…" : "Save balance"}
+          </button>
+        ) : (
+          <div role="alertdialog" aria-label="Confirm the book balance" className="space-y-2">
+            <p className="text-sm font-medium">
+              Are you sure the {YEAR_NAME[period.kind].toLowerCase()} book balance is{" "}
+              {formatMoney(asking)}?
+            </p>
+            <div className="flex gap-2">
+              <button type="button" className={BUTTON} disabled={busy} onClick={() => void save(asking)}>
+                Yes, save
+              </button>
+              <button type="button" className={BUTTON_PLAIN} disabled={busy} onClick={() => setAsking(null)}>
+                No, go back
+              </button>
+            </div>
+          </div>
+        )}
         <ErrorMessage error={error} />
-        {saved && <Success>Book balance saved.</Success>}
       </form>
       )}
     </section>

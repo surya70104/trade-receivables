@@ -89,14 +89,13 @@ describe("engagement home", () => {
     expect(screen.queryByRole("button", { name: "Upload" })).not.toBeInTheDocument();
   });
 
-  it("shows an entered balance as it is, and the box only after Change balance", async () => {
+  it("shows an entered balance as plain text, with no box and no way to change it", async () => {
     const server = await open();
     const prior = within(screen.getByRole("region", { name: "Previous year" }));
 
+    expect(prior.getByText("₹12,34,567.50")).toBeInTheDocument();
     expect(prior.queryByLabelText(/book balance in/)).not.toBeInTheDocument();
-    fireEvent.click(prior.getByRole("button", { name: "Change balance" }));
-
-    expect(prior.getByLabelText(/book balance in/)).toHaveValue("1234567.50");
+    expect(prior.queryByRole("button", { name: /balance/ })).not.toBeInTheDocument();
     expect(server.sent(BALANCE)).toHaveLength(0);
   });
 
@@ -120,11 +119,26 @@ describe("book balance", () => {
 
     typeBalance(" 9999999999999999.99 ");
 
+    expect(await currentYear().findByText(/Are you sure the current year book balance is/)).toBeInTheDocument();
+    expect(server.sent(BALANCE)).toHaveLength(0);
+    fireEvent.click(currentYear().getByRole("button", { name: "Yes, save" }));
+
     expect(await screen.findByText("Book balance saved.")).toBeInTheDocument();
     expect(server.sent(BALANCE)[0]?.init?.body).toBe(
       '{"amount":"9999999999999999.99","recorded_by":"Asha Made-up"}',
     );
     expect(screen.getByText("₹9,99,99,99,99,99,99,999.99")).toBeInTheDocument();
+  });
+
+  it("asks first, and saves nothing when the answer is to go back", async () => {
+    const server = await open();
+
+    typeBalance("150000.00");
+    fireEvent.click(await currentYear().findByRole("button", { name: "No, go back" }));
+
+    expect(currentYear().getByRole("button", { name: "Save balance" })).toBeInTheDocument();
+    expect(currentYear().getByLabelText(/book balance in/)).toHaveValue("150000.00");
+    expect(server.sent(BALANCE)).toHaveLength(0);
   });
 
   it("shows why an amount was refused", async () => {
