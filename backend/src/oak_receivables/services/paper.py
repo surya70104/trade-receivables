@@ -34,6 +34,7 @@ from oak_receivables.schemas.paper import (
 from oak_receivables.services.automatic_procedures import automatic_procedures
 from oak_receivables.services.checks import tie_out_checks
 from oak_receivables.services.confirmations import confirmation_page
+from oak_receivables.services.disclosures import pending_items, read_disclosures
 from oak_receivables.services.engagements import (
     LOCKING_ACTIONS,
     describe,
@@ -55,7 +56,7 @@ from oak_receivables.services.statutory_report import statutory_ageing
 # More rows than the upload limit allows, so every row is included.
 EVERY_ROW = 1_000_000
 TOP_CUSTOMERS = 10
-FORMAT = 7
+FORMAT = 8
 
 PROVISIONAL_NOTE = (
     "PROVISIONAL TEST VERSION. The rules and wording are not confirmed by a CA. Not for a real "
@@ -181,6 +182,7 @@ def _open_items(content: dict[str, Any]) -> list[str]:
         items.append("No accounting framework is recorded")
     if content["report_date"] is None:
         items.append("No report date is recorded")
+    items.extend(pending_items(content["disclosures"]))
     if content["materiality"] is None:
         items.append("No materiality is recorded")
     if content["performance_materiality"] is None:
@@ -252,6 +254,7 @@ def _build(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
         "scope": _text_out(latest_text(session, engagement_id, "scope")),
         "objective": {"objective": OBJECTIVE, "standards": STANDARDS, "note": STANDARDS_NOTE},
         "tie_out": checks,
+        "disclosures": read_disclosures(session, engagement_id).model_dump(mode="json"),
         "procedures": cards,
         "ageing": {
             "citation": AGEING_CITATION,

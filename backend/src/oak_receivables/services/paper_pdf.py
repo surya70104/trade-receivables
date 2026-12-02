@@ -558,6 +558,64 @@ def _ageing(out: _Writer, content: dict[str, Any]) -> None:
     )
 
 
+RELATED = {
+    "holding": "Holding company",
+    "subsidiary": "Subsidiary",
+    "associate": "Associate",
+    "joint_venture": "Joint venture",
+    "key_management_personnel": "Key management personnel",
+    "other": "Other related party",
+}
+
+
+def _disclosures(out: _Writer, content: dict[str, Any]) -> None:
+    """Loss allowance, related parties and director interest, as the auditor entered them."""
+    part = content.get("disclosures")
+    if not part:
+        return
+    out.add("Loss allowance, related parties and director interest", "sub")
+    out.add(part["note"], "small")
+    for year in part["years"]:
+        name = words(year["kind"])
+        allowance = year["allowance"]
+        if allowance is None:
+            out.add(f"{name}: no loss allowance is recorded.")
+            continue
+        out.add(
+            f"{name}: gross receivables {money(year['gross_receivables'])}; loss allowance entered "
+            f"{money(allowance['amount'])}; gross less the allowance entered "
+            f"{money(year['after_allowance'])}. Source given: {allowance['basis']} (entered by "
+            f"{allowance['recorded_by']}, {NAME_NOTE})."
+        )
+    totals = part["totals"]
+    out.add(
+        f"Current-year balances of customers recorded as related parties: "
+        f"{money(totals['related_party_net'])}. Of customers recorded as having a director's or "
+        f"officer's interest: {money(totals['director_interest_net'])}. Customers with no record: "
+        f"{totals['customers_without_record']}."
+    )
+    recorded = [c for c in part["customers"] if c["record"]]
+    out.table(
+        ["Customer", "Related party", "Director interest", "Entered by"],
+        [
+            [
+                f"{c['party_code']} {c['party_name'] or ''}".strip(),
+                RELATED[c["record"]["related_category"]] if c["record"]["related_party"] else "No",
+                "Yes" if c["record"]["director_interest"] else "No",
+                c["record"]["recorded_by"],
+            ]
+            for c in recorded
+        ],
+        [4, 3, 2, 3],
+        [],
+    )
+
+
+def _ageing_and_disclosures(out: _Writer, content: dict[str, Any]) -> None:
+    _ageing(out, content)
+    _disclosures(out, content)
+
+
 def _confirmations(out: _Writer, content: dict[str, Any]) -> None:
     part = content["confirmations"]
     summary = part["summary"]
@@ -782,7 +840,7 @@ def build_pdf(
         lambda: _objective(out, content),
         lambda: _tie_out(out, content),
         lambda: _procedures(out, content),
-        lambda: _ageing(out, content),
+        lambda: _ageing_and_disclosures(out, content),
         lambda: _confirmations(out, content),
         lambda: _exceptions(out, content),
         lambda: _register(out, content),
