@@ -4,7 +4,7 @@ import { type FormEvent, useState } from "react";
 import { type Engagement, type Period, setBookBalance } from "../api";
 import { YEAR_NAME, formatDate, formatMoney } from "../format";
 import { useAction } from "../useAction";
-import { BUTTON, CARD, ErrorMessage, INPUT, Success } from "./Messages";
+import { BUTTON, BUTTON_PLAIN, CARD, ErrorMessage, INPUT, Success } from "./Messages";
 
 export function BookBalanceCard({
   engagementId,
@@ -17,6 +17,8 @@ export function BookBalanceCard({
 }) {
   const [amount, setAmount] = useState(period.book_balance ?? "");
   const [saved, setSaved] = useState(false);
+  // A balance already entered is shown as it is. Changing it is a deliberate step.
+  const [changing, setChanging] = useState(false);
   const { run, busy, error } = useAction();
   const fieldId = `balance-${period.kind}`;
 
@@ -28,6 +30,7 @@ export function BookBalanceCard({
       onSaved(await setBookBalance(engagementId, period.kind, amount.trim()));
     });
     setSaved(ok);
+    if (ok) setChanging(false);
   };
 
   return (
@@ -40,6 +43,15 @@ export function BookBalanceCard({
           {period.book_balance === null ? "not entered" : formatMoney(period.book_balance)}
         </strong>
       </p>
+      {period.book_balance !== null && !changing && (
+        <div className="mt-2 space-y-2">
+          <button type="button" className={BUTTON_PLAIN} onClick={() => setChanging(true)}>
+            Change balance
+          </button>
+          {saved && <Success>Book balance saved.</Success>}
+        </div>
+      )}
+      {(period.book_balance === null || changing) && (
       <form onSubmit={(e) => void submit(e)} className="mt-2 space-y-2">
         <label htmlFor={fieldId} className="block text-sm">
           {YEAR_NAME[period.kind]} book balance in ₹
@@ -66,6 +78,7 @@ export function BookBalanceCard({
         <ErrorMessage error={error} />
         {saved && <Success>Book balance saved.</Success>}
       </form>
+      )}
     </section>
   );
 }

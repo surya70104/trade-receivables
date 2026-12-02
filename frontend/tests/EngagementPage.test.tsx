@@ -89,6 +89,17 @@ describe("engagement home", () => {
     expect(screen.queryByRole("button", { name: "Upload" })).not.toBeInTheDocument();
   });
 
+  it("shows an entered balance as it is, and the box only after Change balance", async () => {
+    const server = await open();
+    const prior = within(screen.getByRole("region", { name: "Previous year" }));
+
+    expect(prior.queryByLabelText(/book balance in/)).not.toBeInTheDocument();
+    fireEvent.click(prior.getByRole("button", { name: "Change balance" }));
+
+    expect(prior.getByLabelText(/book balance in/)).toHaveValue("1234567.50");
+    expect(server.sent(BALANCE)).toHaveLength(0);
+  });
+
   it("says when the engagement does not exist", async () => {
     backend({ [GET]: () => answer({ detail: "There is no engagement with that id." }, 404) });
 
