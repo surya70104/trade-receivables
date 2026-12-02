@@ -43,6 +43,20 @@ describe("engagement list", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("stops future year-ends and a previous year-end less than a year before", async () => {
+    backend({ "GET /api/engagements": () => answer([]) });
+    render(<EngagementsPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Create engagement" }));
+    const today = new Date();
+    const text = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+    expect(screen.getByLabelText("Current year-end")).toHaveAttribute("max", text);
+    fill("Current year-end", "2026-03-31");
+    expect(screen.getByLabelText(/Previous year-end/)).toHaveAttribute("max", "2025-03-31");
+    fill("Current year-end", "2024-02-29");
+    expect(screen.getByLabelText(/Previous year-end/)).toHaveAttribute("max", "2023-02-28");
+  });
+
   it("says when there are none", async () => {
     backend({ "GET /api/engagements": () => answer([]) });
 

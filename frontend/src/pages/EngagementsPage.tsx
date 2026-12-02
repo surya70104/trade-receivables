@@ -28,6 +28,17 @@ const FIELD =
 const CREATE =
   "w-full cursor-pointer rounded-lg bg-green-300 px-4 py-2.5 text-sm font-semibold text-green-950 shadow-sm transition-colors hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-50";
 
+const pad = (n: number) => String(n).padStart(2, "0");
+const toText = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+/** The same day a year earlier. 29 February becomes 28 February. */
+export function oneYearBefore(text: string): string | undefined {
+  const [year, month, day] = text.split("-").map(Number);
+  if (!year || !month || !day) return undefined;
+  const earlier = new Date(year - 1, month - 1, day);
+  if (earlier.getMonth() !== month - 1) earlier.setDate(0);
+  return toText(earlier);
+}
+
 function CreateForm({ onClose }: { onClose: () => void }) {
   const [values, setValues] = useState(EMPTY);
   const [file, setFile] = useState<File | null>(null);
@@ -57,6 +68,7 @@ function CreateForm({ onClose }: { onClose: () => void }) {
     type: "text" | "date",
     required: boolean,
     hint?: string,
+    max?: string,
   ) => (
     <div>
       <label htmlFor={key} className="block text-sm font-medium text-slate-700">
@@ -67,6 +79,7 @@ function CreateForm({ onClose }: { onClose: () => void }) {
         type={type}
         className={FIELD}
         required={required}
+        max={max}
         maxLength={type === "text" ? 200 : undefined}
         autoComplete="off"
         value={values[key]}
@@ -89,8 +102,15 @@ function CreateForm({ onClose }: { onClose: () => void }) {
       <form onSubmit={(e) => void submit(e)} className="mt-4 grid gap-4 sm:grid-cols-2">
         {field("reference", "Engagement reference", "text", true)}
         {field("client_name", "Client name", "text", true)}
-        {field("current", "Current year-end", "date", true)}
-        {field("prior", "Previous year-end (optional)", "date", false)}
+        {field("current", "Current year-end", "date", true, undefined, toText(new Date()))}
+        {field(
+          "prior",
+          "Previous year-end (optional)",
+          "date",
+          false,
+          "At least one year before the current year-end.",
+          oneYearBefore(values.current) ?? toText(new Date()),
+        )}
         {field(
           "current_balance",
           "Current year book balance in ₹ (optional)",

@@ -25,6 +25,14 @@ PeriodKind = Literal["current", "prior"]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
+def one_year_before(day: date) -> date:
+    """The same calendar day a year earlier (29 February becomes 28 February)."""
+    try:
+        return day.replace(year=day.year - 1)
+    except ValueError:
+        return day.replace(year=day.year - 1, day=28)
+
+
 class EngagementCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -45,15 +53,20 @@ class EngagementCreate(BaseModel):
     def _sensible_year(cls, value: date | None) -> date | None:
         if value is not None and not FIRST_YEAR <= value.year <= LAST_YEAR:
             raise ValueError(f"the year must be from {FIRST_YEAR} to {LAST_YEAR}")
+        if value is not None and value > date.today():
+            raise ValueError("a year-end that has not happened yet cannot be used")
         return value
 
     @model_validator(mode="after")
     def _prior_is_earlier(self) -> EngagementCreate:
-        if (
-            self.prior_reporting_date is not None
-            and self.prior_reporting_date >= self.current_reporting_date
-        ):
+        if self.prior_reporting_date is None:
+            return self
+        if self.prior_reporting_date >= self.current_reporting_date:
             raise ValueError("the prior year must end before the current year")
+        if self.prior_reporting_date > one_year_before(self.current_reporting_date):
+            raise ValueError(
+                "the previous year-end must be at least one year before the current year-end"
+            )
         return self
 
 

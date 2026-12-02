@@ -127,3 +127,51 @@ def test_a_refusal_is_in_plain_words(client: TestClient) -> None:  # noqa: F811
     message = response.json()["detail"]
     assert message == "Nothing was saved. The prior year must end before the current year."
     assert "pydantic" not in message and "input_value" not in message
+
+
+def test_the_year_ends_must_be_at_least_one_year_apart(
+    client: TestClient,  # noqa: F811
+    app_connection: Connection,
+) -> None:
+    reference = f"ONE-{uuid.uuid4()}"
+
+    response = create(
+        client,
+        reference,
+        current_reporting_date="2026-03-31",
+        prior_reporting_date="2026-03-30",
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == (
+        "Nothing was saved. The previous year-end must be at least one year before "
+        "the current year-end."
+    )
+    assert count(app_connection, reference) == 0
+    exactly_a_year = create(
+        client,
+        reference,
+        current_reporting_date="2026-03-31",
+        prior_reporting_date="2025-03-31",
+        current_book_balance="",
+        prior_book_balance="",
+    )
+    assert exactly_a_year.status_code == 201, exactly_a_year.text
+
+
+def test_a_year_end_that_has_not_happened_yet_is_refused(
+    client: TestClient,  # noqa: F811
+    app_connection: Connection,
+) -> None:
+    reference = f"ONE-{uuid.uuid4()}"
+
+    response = create(
+        client,
+        reference,
+        current_reporting_date="2100-03-31",
+        prior_reporting_date="2099-03-31",
+    )
+
+    assert response.status_code == 400
+    assert "has not happened yet" in response.json()["detail"]
+    assert count(app_connection, reference) == 0
