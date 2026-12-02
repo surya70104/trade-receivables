@@ -79,8 +79,8 @@ export function ExceptionsPage({ view }: { view: View }) {
       <EngagementHeading engagement={engagement.data} title="Exceptions" />
       <p className="text-sm text-slate-600">
         A response records your note. It does not remove the flag or change any amount, check or
-        Schedule III result. Earlier responses are kept. No name is recorded, because there is no
-        sign-in.
+        Schedule III result. Earlier responses are kept. Each one is saved with the name typed at the top, which
+        is not checked because there is no sign-in.
       </p>
       <div className="flex flex-wrap gap-4">
         <div>

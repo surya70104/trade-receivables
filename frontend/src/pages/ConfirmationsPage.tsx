@@ -64,8 +64,8 @@ export function ConfirmationsPage({ view }: { view: View }) {
       <p className="text-sm text-slate-600">
         This screen records what you did. It does not send anything. It records positive requests (a
         reply in every case) and negative requests (a reply only if the customer disagrees). It changes no amount,
-        ageing, flag or check. Entries cannot be edited or deleted. No name is recorded, because
-        there is no sign-in.
+        ageing, flag or check. Entries cannot be edited or deleted. Each is saved with the name typed at the
+        top, which is not checked because there is no sign-in.
       </p>
       <div className="max-w-xs">
         <label htmlFor="confirmation-show" className="block text-sm">
