@@ -17,6 +17,7 @@ from oak_receivables.models import (
     PaperSignature,
     Party,
     Period,
+    Upload,
 )
 from oak_receivables.schemas.engagements import (
     BillOut,
@@ -34,6 +35,13 @@ LOCKED = (
 )
 # The newest signature, if it is one of these, locks the engagement.
 LOCKING_ACTIONS = ("approved", "quality_approved")
+
+
+def has_upload(session: Session, engagement_id: uuid.UUID) -> bool:
+    return (
+        session.scalar(select(Upload.id).where(Upload.engagement_id == engagement_id).limit(1))
+        is not None
+    )
 
 
 def is_locked(session: Session, engagement_id: uuid.UUID) -> bool:

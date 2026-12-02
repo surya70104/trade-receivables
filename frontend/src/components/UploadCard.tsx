@@ -29,7 +29,13 @@ function Result({ result }: { result: UploadResult }) {
   );
 }
 
-export function UploadCard({ engagementId }: { engagementId: string }) {
+export function UploadCard({
+  engagementId,
+  uploaded = false,
+}: {
+  engagementId: string;
+  uploaded?: boolean;
+}) {
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<UploadResult | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -46,6 +52,20 @@ export function UploadCard({ engagementId }: { engagementId: string }) {
     setFile(null);
     if (input.current) input.current.value = "";
   };
+
+  // A file is already saved, and no upload was made on this screen: nothing is left to do here.
+  if (uploaded && !result) {
+    return (
+      <section className={CARD} aria-labelledby="upload-heading">
+        <h2 id="upload-heading" className="text-lg font-medium">
+          Bills and customers
+        </h2>
+        <p className="mt-1 text-sm text-slate-600">
+          The bills file is already saved. An engagement accepts only one upload.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section className={CARD} aria-labelledby="upload-heading">

@@ -51,6 +51,7 @@ def test_everything_is_saved_together_with_the_typed_name(
     }
     page = client.get(f"/api/engagements/{made['id']}/bills").json()
     assert page["total"] == 1
+    assert client.get(f"/api/engagements/{made['id']}").json()["uploaded"] is True
     history = client.get(f"/api/engagements/{made['id']}/history").json()
     assert {row["recorded_by"] for row in history["book_balances"]} == {"Asha Made-up"}
 
@@ -65,6 +66,7 @@ def test_the_balances_and_the_file_are_both_optional(client: TestClient) -> None
 
     assert response.status_code == 201, response.text
     assert [p["book_balance"] for p in response.json()["periods"]] == [None, None]
+    assert client.get(f"/api/engagements/{response.json()['id']}").json()["uploaded"] is False
 
 
 def test_one_bad_row_creates_nothing_at_all(

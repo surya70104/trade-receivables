@@ -70,7 +70,7 @@ def test_engagement_with_both_years(client: TestClient) -> None:
 
     fetched = client.get(f"/api/engagements/{created['id']}").json()
 
-    assert fetched == {**created, "locked": False}
+    assert fetched == {**created, "locked": False, "uploaded": False}
     assert [p["kind"] for p in fetched["periods"]] == ["current", "prior"]
     assert created["id"] in [e["id"] for e in client.get("/api/engagements").json()]
 

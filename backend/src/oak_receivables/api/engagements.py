@@ -107,7 +107,11 @@ def list_engagements(session: SessionDep) -> list[EngagementOut]:
 @router.get("/engagements/{engagement_id}")
 def get_engagement(engagement_id: uuid.UUID, session: SessionDep) -> EngagementDetail:
     found = service.describe(session, service.get_engagement(session, engagement_id))
-    return EngagementDetail(**found.model_dump(), locked=service.is_locked(session, engagement_id))
+    return EngagementDetail(
+        **found.model_dump(),
+        locked=service.is_locked(session, engagement_id),
+        uploaded=service.has_upload(session, engagement_id),
+    )
 
 
 @router.get("/engagements/{engagement_id}/shared-bill-data", response_class=Response)

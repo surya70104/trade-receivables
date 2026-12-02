@@ -80,6 +80,15 @@ describe("engagement home", () => {
     expect(screen.queryByRole("region", { name: "Previous year" })).not.toBeInTheDocument();
   });
 
+  it("hides the upload box once a bills file is already saved", async () => {
+    backend({ [GET]: () => answer({ ...ENGAGEMENT, uploaded: true }) });
+
+    render(<EngagementPage id={ID} />);
+
+    expect(await screen.findByText(/bills file is already saved/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Upload" })).not.toBeInTheDocument();
+  });
+
   it("says when the engagement does not exist", async () => {
     backend({ [GET]: () => answer({ detail: "There is no engagement with that id." }, 404) });
 

@@ -61,7 +61,7 @@ export function EngagementPage({ id }: { id: string }) {
               />
             ))}
           </div>
-          <UploadCard engagementId={engagement.id} />
+          <UploadCard engagementId={engagement.id} uploaded={engagement.uploaded} />
           <nav aria-label="Saved data" className={`${CARD} space-y-2`}>
             <h2 className="text-lg font-medium">Saved data</h2>
             <div className="flex flex-wrap gap-3">

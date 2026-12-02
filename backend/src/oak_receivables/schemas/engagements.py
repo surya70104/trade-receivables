@@ -92,6 +92,8 @@ class EngagementDetail(EngagementOut):
     because the paper holds that, and the paper must not change when it is locked."""
 
     locked: bool = False
+    # True once a bills file has been saved. The screen then hides the upload box.
+    uploaded: bool = False
 
 
 class PeriodTotal(BaseModel):
