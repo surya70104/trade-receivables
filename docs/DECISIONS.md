@@ -756,3 +756,44 @@ complete.
 only where one is followed (SA 505 for confirmations); a card naming none is a pending matter;
 the conclusion is also printed and shown in section 1. The nine sections are unchanged.
 Migration 0014; paper layout 6; copies signed earlier still print.
+
+## DEC-41: A typed name and a time on every saved action (2 Dec 2026)
+
+Every confirmation step, selection, exception response, book-balance change and setting
+change now keeps the **typed name** of the person and the time. The name is typed once in a
+box at the top of the screen and sent with each save. There is **no sign-in**, so the app
+cannot check the name; the screens say so. Rows saved before this change show "name not
+recorded". The change history card lists the name beside each entry. Migration 0015 (nullable
+`recorded_by`; old rows stay valid).
+
+## DEC-42: Materiality, risk assessment, SA 705 impact, hard reconciliation block (2 Dec 2026)
+
+Materiality and performance materiality are typed rupee amounts, and the risk assessment is
+typed text, all in the paper header and the PDF. They are pending matters until entered. The
+app calculates none of them. A required **SA 705 audit report impact** text is needed when a
+necessary confirmation has no reply and the alternative procedures are not enough. Sign-off is
+**blocked, with no reason override**, whenever the bill total does not agree to the book
+balance (the earlier rule that a written reason clears the difference is removed). A book
+balance not yet entered stays a pending matter, not a block.
+
+## DEC-43: Quality reviewer sign-off and file lock (2 Dec 2026)
+
+After preparer and reviewer, a third and different typed name signs as quality reviewer, with
+what was reviewed. Once the reviewer (or quality reviewer) has approved, the engagement is
+**read-only**: balances, settings, confirmations, cards, scope, conclusion and materiality are
+refused. Unlocking needs a name, a tick and a reason, is kept in the signature history, and
+sends the paper back to the preparer. Signed copies stay.
+
+## DEC-44: Loss allowance, related party and director interest (2 Dec 2026)
+
+The auditor types the loss allowance per year (amount and source) and, per customer, whether
+it is a related party (holding, subsidiary, associate, joint venture, key management
+personnel, other) and whether a director is interested (Schedule III Division II). The app
+**calculates no loss allowance and decides no related-party matter**. It shows the allowance
+against the positive bills, totals the net of flagged customers, keeps every earlier entry,
+and lists missing records as pending matters. None of this is sent to an AI. Layout 8.
+Migration 0015 adds `loss_allowance` and `party_disclosure` (add-only).
+
+The AI panel now says that live testing of the outside AI service is pending; only the local
+AI has been tested. With no key or no local AI running, the draft is off and nothing else
+changes.

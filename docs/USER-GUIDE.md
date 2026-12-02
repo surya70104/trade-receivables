@@ -162,9 +162,17 @@ and 100 signature records. 200 MB of evidence per engagement. With very large fi
 
 ## What the module does not do
 
-- Calculate a loss allowance, or decide a provision, write-off or tax matter.
+- Calculate a loss allowance, or decide a provision, write-off or tax matter. (You can type a loss allowance and related-party records; the app only shows them.)
 - Send confirmation requests, or record "reply only if you disagree" requests.
 - Check who is using it, or enforce preparer, reviewer or signing-authority permissions.
-  Anyone using this computer can do every action. This needs a future security decision.
+  Names are typed in the box at the top and kept with every action, but not checked. Anyone using this computer can do every action. This needs a future security decision.
 - Connect to any other module or application.
 - Print Indian scripts such as Devanagari correctly in the PDF.
+
+## Sign-off, locking and records added in migration 0015
+
+- Type your name in the box at the top. It is kept with each save.
+- Sign-off is blocked while the bill total does not agree to the book balance.
+- After the reviewer approves, a different quality reviewer signs. The engagement is then read-only until unlocked with a name and a reason.
+- Materiality, performance materiality, risk assessment and SA 705 impact are typed in the paper.
+- "Loss allowance and related parties" records what management's records show. Nothing is calculated.
