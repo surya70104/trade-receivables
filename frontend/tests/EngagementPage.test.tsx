@@ -80,12 +80,13 @@ describe("engagement home", () => {
     expect(screen.queryByRole("region", { name: "Previous year" })).not.toBeInTheDocument();
   });
 
-  it("hides the upload box once a bills file is already saved", async () => {
-    backend({ [GET]: () => answer({ ...ENGAGEMENT, uploaded: true }) });
+  it("shows the name of a saved bills file as loaded, with no upload box", async () => {
+    backend({ [GET]: () => answer({ ...ENGAGEMENT, uploaded_file_name: "march-bills.xlsx" }) });
 
     render(<EngagementPage id={ID} />);
 
-    expect(await screen.findByText(/bills file is already saved/)).toBeInTheDocument();
+    expect(await screen.findByText("march-bills.xlsx")).toBeInTheDocument();
+    expect(screen.getByText("Loaded")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Upload" })).not.toBeInTheDocument();
   });
 
@@ -192,7 +193,10 @@ describe("upload", () => {
     expect(screen.getByText("Previous year: 1 bill, net ₹99,000.00")).toBeInTheDocument();
     const body = server.sent(UPLOAD)[0]?.init?.body as FormData;
     expect((body.get("file") as File).name).toBe("bills.xlsx");
-    expect(screen.getByRole("button", { name: "Upload" })).toBeDisabled();
+    // The file's name is shown as loaded, and nothing more can be chosen.
+    expect(screen.getByText("bills.xlsx", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText("Loaded")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Upload" })).not.toBeInTheDocument();
   });
 
   it("lists each problem of a refused file", async () => {
@@ -218,28 +222,6 @@ describe("upload", () => {
     expect(alert).toHaveTextContent("Nothing was saved");
     expect(alert).toHaveTextContent("250 problems; the first 2 are shown");
     expect(within(alert).getByRole("row", { name: /Bills 3 Amount has more than 2/ })).toBeTruthy();
-    expect(screen.queryByText("bills.xlsx was saved.")).not.toBeInTheDocument();
-  });
-
-  it("explains a second upload and clears an earlier result", async () => {
-    let first = true;
-    await open({
-      [UPLOAD]: () => {
-        const reply = first
-          ? answer(RESULT, 201)
-          : answer({ detail: "This engagement already has uploaded data." }, 409);
-        first = false;
-        return reply;
-      },
-    });
-    choose();
-    press();
-    await screen.findByText("bills.xlsx was saved.");
-
-    choose();
-    press();
-
-    expect(await screen.findByRole("alert")).toHaveTextContent("already has uploaded data");
     expect(screen.queryByText("bills.xlsx was saved.")).not.toBeInTheDocument();
   });
 

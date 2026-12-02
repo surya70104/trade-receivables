@@ -133,7 +133,7 @@ def get_engagement(engagement_id: uuid.UUID, session: SessionDep) -> EngagementD
     return EngagementDetail(
         **found.model_dump(),
         locked=service.is_locked(session, engagement_id),
-        uploaded=service.has_upload(session, engagement_id),
+        uploaded_file_name=service.uploaded_file_name(session, engagement_id),
     )
 
 

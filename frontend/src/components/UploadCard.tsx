@@ -31,10 +31,10 @@ function Result({ result }: { result: UploadResult }) {
 
 export function UploadCard({
   engagementId,
-  uploaded = false,
+  uploadedFileName = null,
 }: {
   engagementId: string;
-  uploaded?: boolean;
+  uploadedFileName?: string | null;
 }) {
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<UploadResult | null>(null);
@@ -53,16 +53,25 @@ export function UploadCard({
     if (input.current) input.current.value = "";
   };
 
-  // A file is already saved, and no upload was made on this screen: nothing is left to do here.
-  if (uploaded && !result) {
+  // A file is saved: show its name, as the filled template that was loaded. An engagement
+  // accepts only one upload, so there is nothing more to choose.
+  const loaded = result?.file_name ?? uploadedFileName;
+  if (loaded) {
     return (
       <section className={CARD} aria-labelledby="upload-heading">
         <h2 id="upload-heading" className="text-lg font-medium">
           Bills and customers
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          The bills file is already saved. An engagement accepts only one upload.
+        <p className="mt-2 text-sm">
+          Filled template (.xlsx): <strong>{loaded}</strong>{" "}
+          <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-900">
+            Loaded
+          </span>
         </p>
+        <p className="mt-1 text-sm text-slate-600">
+          The bills and customers are saved. An engagement accepts only one upload.
+        </p>
+        {result && <div className="mt-3"><Result result={result} /></div>}
       </section>
     );
   }

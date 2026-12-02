@@ -17,8 +17,8 @@ export interface Engagement {
   periods: Period[];
   // True while the approved paper is read-only. Only the engagement screen gets it.
   locked?: boolean;
-  // True once a bills file has been saved. Only the engagement screen gets it.
-  uploaded?: boolean;
+  // The name of the saved bills file. Only the engagement screen gets it.
+  uploaded_file_name?: string | null;
 }
 
 export interface NewEngagement {

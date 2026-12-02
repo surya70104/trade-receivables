@@ -37,10 +37,10 @@ LOCKED = (
 LOCKING_ACTIONS = ("approved", "quality_approved")
 
 
-def has_upload(session: Session, engagement_id: uuid.UUID) -> bool:
-    return (
-        session.scalar(select(Upload.id).where(Upload.engagement_id == engagement_id).limit(1))
-        is not None
+def uploaded_file_name(session: Session, engagement_id: uuid.UUID) -> str | None:
+    """The name of the saved bills file, or None when nothing has been uploaded."""
+    return session.scalar(
+        select(Upload.file_name).where(Upload.engagement_id == engagement_id).limit(1)
     )
 
 
