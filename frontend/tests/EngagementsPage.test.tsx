@@ -8,12 +8,13 @@ const fill = (label: string | RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 function fillForm() {
+  fireEvent.click(screen.getByRole("button", { name: "Create engagement" }));
   fill("Engagement reference", "DEMO-2");
   fill("Client name", "Another Made-up Client");
   fill("Current year-end", "2026-03-31");
 }
 
-const submit = () => fireEvent.click(screen.getByRole("button", { name: "Create engagement" }));
+const submit = () => fireEvent.click(screen.getByRole("button", { name: "Create" }));
 
 describe("engagement list", () => {
   it("shows loading and then each engagement with its year-end", async () => {
@@ -25,6 +26,21 @@ describe("engagement list", () => {
     const link = await screen.findByRole("link", { name: /DEMO-1/ });
     expect(link).toHaveAttribute("href", `#/engagements/${ID}`);
     expect(link).toHaveTextContent("Year ended 31 Mar 2026");
+  });
+
+  it("shows only the list and a Create engagement button until it is pressed", async () => {
+    backend({ "GET /api/engagements": () => answer([ENGAGEMENT]) });
+
+    render(<EngagementsPage />);
+    await screen.findByRole("link", { name: /DEMO-1/ });
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Client name")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create engagement" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByLabelText("Client name")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("says when there are none", async () => {
@@ -154,7 +170,7 @@ describe("new engagement", () => {
     });
     render(<EngagementsPage />);
     fillForm();
-    const form = screen.getByRole("button", { name: "Create engagement" }).closest("form");
+    const form = screen.getByRole("button", { name: "Create" }).closest("form");
 
     fireEvent.submit(form as HTMLFormElement);
     fireEvent.submit(form as HTMLFormElement);

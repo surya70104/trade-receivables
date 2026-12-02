@@ -28,7 +28,7 @@ const FIELD =
 const CREATE =
   "w-full cursor-pointer rounded-lg bg-green-300 px-4 py-2.5 text-sm font-semibold text-green-950 shadow-sm transition-colors hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-50";
 
-function CreateForm() {
+function CreateForm({ onClose }: { onClose: () => void }) {
   const [values, setValues] = useState(EMPTY);
   const [file, setFile] = useState<File | null>(null);
   const { run, busy, error } = useAction();
@@ -78,10 +78,15 @@ function CreateForm() {
 
   return (
     <section className={PANEL} aria-labelledby="create-heading">
-      <h2 id="create-heading" className="text-lg font-semibold">
-        New engagement
-      </h2>
-      <form onSubmit={(e) => void submit(e)} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="flex items-start justify-between gap-3">
+        <h2 id="create-heading" className="text-lg font-semibold">
+          New engagement
+        </h2>
+        <button type="button" className={BUTTON_PLAIN} onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+      <form onSubmit={(e) => void submit(e)} className="mt-4 grid gap-4 sm:grid-cols-2">
         {field("reference", "Engagement reference", "text", true)}
         {field("client_name", "Client name", "text", true)}
         {field("current", "Current year-end", "date", true)}
@@ -112,9 +117,9 @@ function CreateForm() {
             </a>
           </p>
         </div>
-        <div className="space-y-3 sm:col-span-2 lg:col-span-1">
+        <div className="space-y-3 sm:col-span-2">
           <button type="submit" className={CREATE} disabled={busy}>
-            {busy ? "Creating…" : "Create engagement"}
+            {busy ? "Creating…" : "Create"}
           </button>
           <ErrorMessage error={error} />
         </div>
@@ -124,6 +129,7 @@ function CreateForm() {
 }
 
 export function EngagementsPage() {
+  const [creating, setCreating] = useState(false);
   const [engagements, setEngagements] = useState<Engagement[] | null>(null);
   const [error, setError] = useState<unknown>(null);
 
@@ -142,15 +148,22 @@ export function EngagementsPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 id="list-heading" className="text-3xl font-semibold tracking-tight">
-          Engagements
-        </h1>
-        <p className="mt-1 text-slate-600">
-          Open a client to work on its trade receivables, or create a new engagement.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 id="list-heading" className="text-3xl font-semibold tracking-tight">
+            Engagements
+          </h1>
+          <p className="mt-1 text-slate-600">Open a client to work on its trade receivables.</p>
+        </div>
+        <button
+          type="button"
+          className="cursor-pointer rounded-lg bg-green-300 px-4 py-2.5 text-sm font-semibold text-green-950 shadow-sm transition-colors hover:bg-green-400"
+          onClick={() => setCreating(true)}
+        >
+          Create engagement
+        </button>
       </header>
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+      <div>
         <section aria-labelledby="list-heading" className="space-y-3">
           {error !== null && (
             <>
@@ -163,7 +176,7 @@ export function EngagementsPage() {
           {error === null && engagements === null && <Loading what="engagements" />}
           {engagements?.length === 0 && (
             <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-600">
-              No engagements yet. Create the first one with the New engagement form.
+              No engagements yet. Press Create engagement to add the first one.
             </p>
           )}
           {engagements && engagements.length > 0 && (
@@ -204,8 +217,19 @@ export function EngagementsPage() {
             </ul>
           )}
         </section>
-        <CreateForm />
       </div>
+      {creating && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-heading"
+          className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4"
+        >
+          <div className="my-8 w-full max-w-2xl">
+            <CreateForm onClose={() => setCreating(false)} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
