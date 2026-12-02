@@ -6,6 +6,7 @@ from oak_receivables.models.confirmation import (
     ConfirmationEntry,
     ConfirmationSelection,
 )
+from oak_receivables.models.disclosure import LossAllowance, PartyDisclosure
 from oak_receivables.models.engagement import Engagement, Period
 from oak_receivables.models.exception_response import ExceptionResponse
 from oak_receivables.models.history import BookBalanceChange, SettingChange
@@ -32,6 +33,8 @@ __all__ = [
     "EngagementSetting",
     "EvidenceFile",
     "ExceptionResponse",
+    "LossAllowance",
+    "PartyDisclosure",
     "PaperSignature",
     "PaperText",
     "ProcedureCard",

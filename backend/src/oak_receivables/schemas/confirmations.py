@@ -19,6 +19,7 @@ from pydantic import (
 
 from oak_receivables.schemas.checks import Note
 from oak_receivables.schemas.engagements import Label
+from oak_receivables.schemas.names import RecorderName
 from oak_receivables.services.confirmation_rules import (
     ASKS_NECESSARY,
     NEGATIVE_CONDITIONS,
@@ -48,6 +49,7 @@ class SelectionSave(BaseModel):
 
     selection_reason: Note
     selection_method: Method
+    recorded_by: RecorderName
 
     @field_validator("selection_reason", "selection_method")
     @classmethod
@@ -64,6 +66,7 @@ class ConfirmationAdd(SelectionSave):
 class SelectionOut(BaseModel):
     reason: str
     method: str
+    recorded_by: str | None = None
     recorded_at: datetime
 
 
@@ -73,6 +76,7 @@ class EntrySave(BaseModel):
     action: Action
     happened_on: date
     note: Note
+    recorded_by: RecorderName
     outcome: str | None = None
     # The balance as the customer gives it. Text only, so paise cannot be lost.
     amount: StrictStr | None = None
@@ -177,6 +181,7 @@ class EntryOut(BaseModel):
     reply_necessary: bool | None
     request_type: RequestType | None = None
     only_substantive: bool | None = None
+    recorded_by: str | None = None
     recorded_at: datetime
 
 

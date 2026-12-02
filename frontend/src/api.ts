@@ -1,5 +1,7 @@
 // Every call to the backend goes through this file. Money stays text in both directions.
 
+import { requireActor } from "./actor";
+
 export type PeriodKind = "current" | "prior";
 
 export interface Period {
@@ -13,6 +15,8 @@ export interface Engagement {
   reference: string;
   client_name: string;
   periods: Period[];
+  // True while the approved paper is read-only. Only the engagement screen gets it.
+  locked?: boolean;
 }
 
 export interface NewEngagement {
@@ -140,7 +144,8 @@ export async function setBookBalance(
   amount: string,
 ): Promise<Engagement> {
   const path = `${engagementPath(id)}/periods/${kind}/book-balance`;
-  return (await request(path, json("PUT", { amount }))) as Engagement;
+  const data = { amount, recorded_by: requireActor() };
+  return (await request(path, json("PUT", data))) as Engagement;
 }
 
 export interface ChangeHistory {
@@ -360,6 +365,7 @@ export async function saveDayLimits(
   const data = {
     ...(dayLimits ? { operational_day_limits: dayLimits } : {}),
     ...(bookTolerance === null ? {} : { book_tolerance: bookTolerance }),
+    recorded_by: requireActor(),
   };
   return (await request(`${engagementPath(id)}/settings`, json("PUT", data))) as Settings;
 }
@@ -498,7 +504,8 @@ export async function addResponse(
   id: string,
   data: { bill_id: string; code: string; status: ResponseStatus; note: string },
 ): Promise<ResponseHistory> {
-  return history(await request(`${engagementPath(id)}/exception-responses`, json("POST", data)));
+  const named = { ...data, recorded_by: requireActor() };
+  return history(await request(`${engagementPath(id)}/exception-responses`, json("POST", named)));
 }
 
 export async function getResponses(
@@ -526,6 +533,7 @@ export async function saveTolerance(
   const data = {
     operational_day_limits: dayLimits,
     ...(bookTolerance === null ? {} : { book_tolerance: bookTolerance }),
+    recorded_by: requireActor(),
   };
   return (await request(`${engagementPath(id)}/settings`, json("PUT", data))) as Settings;
 }
@@ -672,7 +680,7 @@ export async function chooseCustomer(
   selection: SelectionInput,
 ): Promise<Confirmation> {
   const path = `${engagementPath(id)}/confirmations`;
-  const data = { party_code: partyCode, ...selection };
+  const data = { party_code: partyCode, ...selection, recorded_by: requireActor() };
   return confirmation(await request(path, json("POST", data)));
 }
 
@@ -682,7 +690,8 @@ export async function addSelection(
   selection: SelectionInput,
 ): Promise<Confirmation> {
   const path = `${engagementPath(id)}/confirmations/${encodeURIComponent(confirmationId)}/selection`;
-  return confirmation(await request(path, json("POST", selection)));
+  const named = { ...selection, recorded_by: requireActor() };
+  return confirmation(await request(path, json("POST", named)));
 }
 
 export async function recordStep(
@@ -691,5 +700,6 @@ export async function recordStep(
   entry: NewEntry,
 ): Promise<Confirmation> {
   const path = `${engagementPath(id)}/confirmations/${encodeURIComponent(confirmationId)}/entries`;
-  return confirmation(await request(path, json("POST", entry)));
+  const named = { ...entry, recorded_by: requireActor() };
+  return confirmation(await request(path, json("POST", named)));
 }

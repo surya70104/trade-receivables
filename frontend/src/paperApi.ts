@@ -52,7 +52,13 @@ export interface PaperText {
 
 export interface Signature {
   id: number;
-  action: "prepared" | "approved" | "returned";
+  action:
+    | "prepared"
+    | "approved"
+    | "returned"
+    | "quality_approved"
+    | "quality_returned"
+    | "unlocked";
   name: string;
   identity: string;
   note: string;
@@ -68,6 +74,9 @@ export type PaperState =
   | "signed"
   | "approved"
   | "returned"
+  | "quality_approved"
+  | "quality_returned"
+  | "unlocked"
   | "changed_since_signed"
   | "changed_since_approved";
 
@@ -87,6 +96,10 @@ export interface PaperContent {
   ageing_method?: string[];
   review_attention?: string[];
   significant_matters?: PaperText | null;
+  materiality?: PaperText | null;
+  performance_materiality?: PaperText | null;
+  risk_assessment?: PaperText | null;
+  sa705_impact?: PaperText | null;
   discussions?: PaperText | null;
   inconsistencies?: PaperText | null;
   scope: PaperText | null;
@@ -123,7 +136,13 @@ export interface PaperContent {
   open_items: string[];
 }
 
-export type ReviewTextKind = "significant_matters" | "discussions" | "inconsistencies";
+export type ReviewTextKind =
+  | "significant_matters"
+  | "discussions"
+  | "inconsistencies"
+  | "risk_assessment"
+  | "sa705_impact";
+export type AmountKind = "materiality" | "performance_materiality";
 
 export interface AiState {
   // "local": the AI on this computer.
@@ -214,7 +233,13 @@ async function post(id: string, path: string, data: unknown): Promise<Paper> {
 
 export const savePaperText = (
   id: string,
-  kind: "scope" | "conclusion" | "accounting_framework" | "report_date" | ReviewTextKind,
+  kind:
+    | "scope"
+    | "conclusion"
+    | "accounting_framework"
+    | "report_date"
+    | AmountKind
+    | ReviewTextKind,
   body: string,
   savedBy: string,
 ) => post(id, "texts", { kind, body, saved_by: savedBy });
@@ -232,6 +257,23 @@ export const signPaper = (
     evaluation: string;
   },
 ) => post(id, "sign", data);
+
+export const qualityReview = (
+  id: string,
+  data: {
+    approved_id: number;
+    name: string;
+    decision: "approved" | "returned";
+    note: string;
+    reviewed: string;
+    confirm: boolean;
+  },
+) => post(id, "quality-review", data);
+
+export const unlockPaper = (
+  id: string,
+  data: { name: string; reason: string; confirm: boolean },
+) => post(id, "unlock", data);
 
 export const reviewPaper = (
   id: string,

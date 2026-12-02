@@ -45,6 +45,12 @@ export function EngagementPage({ id }: { id: string }) {
             <h1 className="text-2xl font-semibold">{engagement.client_name}</h1>
             <p className="text-slate-600">Engagement {engagement.reference}</p>
           </header>
+          {engagement.locked && (
+            <p role="status" className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <strong>Approved and locked.</strong> Nothing here can be changed until the paper is
+              unlocked on the working paper screen.
+            </p>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             {engagement.periods.map((period) => (
               <BookBalanceCard

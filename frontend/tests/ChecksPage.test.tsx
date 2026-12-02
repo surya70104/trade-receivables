@@ -128,7 +128,7 @@ describe("total checks screen", () => {
 
     expect(await screen.findByText("Allowed difference saved.")).toBeInTheDocument();
     expect(server.sent(PUT)[0]?.init?.body).toBe(
-      '{"operational_day_limits":[45,365],"book_tolerance":"2"}',
+      '{"operational_day_limits":[45,365],"book_tolerance":"2","recorded_by":"Asha Made-up"}',
     );
     await waitFor(() => expect(server.sent(CHECKS)).toHaveLength(2));
     const row = (await table()).getByRole("row", { name: /C3/ });
@@ -142,7 +142,9 @@ describe("total checks screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use standard ₹0.00" }));
 
     expect(await screen.findByText("Allowed difference saved.")).toBeInTheDocument();
-    expect(server.sent(PUT)[0]?.init?.body).toBe('{"operational_day_limits":[45,365]}');
+    expect(server.sent(PUT)[0]?.init?.body).toBe(
+      '{"operational_day_limits":[45,365],"recorded_by":"Asha Made-up"}',
+    );
   });
 
   it("shows why a difference was refused", async () => {

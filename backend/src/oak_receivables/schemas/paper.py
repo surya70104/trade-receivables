@@ -15,7 +15,7 @@ from pydantic import (
     model_validator,
 )
 
-from oak_receivables.services.values import FIRST_YEAR, LAST_YEAR
+from oak_receivables.services.values import FIRST_YEAR, LAST_YEAR, read_amount
 
 NAME_NOTE = "Name typed, identity not checked"
 
@@ -52,6 +52,10 @@ TextKind = Literal[
     "significant_matters",
     "discussions",
     "inconsistencies",
+    "materiality",
+    "performance_materiality",
+    "risk_assessment",
+    "sa705_impact",
 ]
 MAX_FRAMEWORK_CHARACTERS = 200
 
@@ -126,6 +130,13 @@ class TextSave(_Input):
     def _fits_its_kind(self) -> TextSave:
         if self.kind == "accounting_framework" and len(self.body) > MAX_FRAMEWORK_CHARACTERS:
             raise ValueError(f"use up to {MAX_FRAMEWORK_CHARACTERS} characters")
+        if self.kind in ("materiality", "performance_materiality"):
+            try:
+                amount = read_amount(self.body)
+            except ValueError:
+                raise ValueError("give an amount in rupees, with up to 2 decimals") from None
+            if amount <= 0:
+                raise ValueError("the amount must be more than zero")
         if self.kind == "report_date":
             try:
                 given = date.fromisoformat(self.body)
@@ -168,9 +179,44 @@ class ReviewRequest(_Input):
         return self
 
 
+class QualityRequest(_Input):
+    """The quality reviewer, after the reviewer has approved."""
+
+    # The reviewer's approval this acts on.
+    approved_id: int
+    name: PersonName  # type: ignore[valid-type]
+    decision: Literal["approved", "returned"]
+    note: OptionalShort = ""  # type: ignore[valid-type]
+    # What the quality reviewer reviewed. Needed to approve.
+    reviewed: OptionalShort = ""  # type: ignore[valid-type]
+    confirm: StrictBool
+
+    @model_validator(mode="after")
+    def _return_needs_note(self) -> QualityRequest:
+        if self.decision == "returned" and not self.note:
+            raise ValueError("say why you are returning the paper")
+        return self
+
+
+class UnlockRequest(_Input):
+    """Reopening an approved paper. The reason is kept with the name and the time."""
+
+    name: PersonName  # type: ignore[valid-type]
+    reason: OptionalShort  # type: ignore[valid-type]
+    confirm: StrictBool
+
+    @model_validator(mode="after")
+    def _needs_a_reason(self) -> UnlockRequest:
+        if not self.reason:
+            raise ValueError("say why the paper is being unlocked")
+        return self
+
+
 class SignatureOut(BaseModel):
     id: int
-    action: Literal["prepared", "approved", "returned"]
+    action: Literal[
+        "prepared", "approved", "returned", "quality_approved", "quality_returned", "unlocked"
+    ]
     name: str
     identity: str = NAME_NOTE
     note: str
@@ -181,7 +227,15 @@ class SignatureOut(BaseModel):
 
 
 PaperState = Literal[
-    "draft", "signed", "approved", "returned", "changed_since_signed", "changed_since_approved"
+    "draft",
+    "signed",
+    "approved",
+    "returned",
+    "quality_approved",
+    "quality_returned",
+    "unlocked",
+    "changed_since_signed",
+    "changed_since_approved",
 ]
 
 

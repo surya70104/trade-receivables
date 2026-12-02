@@ -10,6 +10,24 @@ import { PaperPage } from "./pages/PaperPage";
 import { ProceduresPage } from "./pages/ProceduresPage";
 import { StatutoryAgeingPage } from "./pages/StatutoryAgeingPage";
 import { useRoute } from "./router";
+import { setActor, useActor } from "./actor";
+
+/** Who is working. Typed once; kept on this computer; not checked (there is no sign-in). */
+function ActorBox({ dark }: { dark: boolean }) {
+  const name = useActor();
+  return (
+    <label className={`flex items-center gap-2 text-sm ${dark ? "text-slate-300" : "text-slate-600"}`}>
+      Who is working (your name, typed)
+      <input
+        className={`w-44 rounded-lg border px-2 py-1 text-sm ${dark ? "border-slate-600 bg-slate-800 text-white" : "border-slate-300 bg-white text-slate-900"}`}
+        maxLength={100}
+        autoComplete="off"
+        value={name}
+        onChange={(e) => setActor(e.target.value)}
+      />
+    </label>
+  );
+}
 
 function Header() {
   return (
@@ -18,6 +36,7 @@ function Header() {
         <a href="#/" className="text-lg font-semibold hover:underline">
           Trade Receivables
         </a>
+        <ActorBox dark={false} />
       </div>
     </header>
   );
@@ -27,7 +46,7 @@ function Header() {
 function HomeHeader() {
   return (
     <header className="bg-slate-900 text-white shadow-md">
-      <div className="mx-auto flex max-w-6xl items-center px-6 py-3.5">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3.5">
         <a href="#/" className="flex items-center gap-3 text-lg font-semibold tracking-tight">
           <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-green-300 text-green-950">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor">
@@ -36,6 +55,7 @@ function HomeHeader() {
           </span>
           Trade Receivables
         </a>
+        <ActorBox dark />
       </div>
     </header>
   );

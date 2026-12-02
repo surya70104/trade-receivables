@@ -23,7 +23,10 @@ def engagement_with(client: TestClient, book: str | None = "100.00") -> str:  # 
 
 
 def balance(client: TestClient, engagement: str, amount: str) -> None:  # noqa: F811
-    response = client.put(url(engagement, "periods/current/book-balance"), json={"amount": amount})
+    response = client.put(
+        url(engagement, "periods/current/book-balance"),
+        json={"amount": amount, "recorded_by": "Asha Made-up"},
+    )
     assert response.status_code == 200, response.text
 
 
@@ -60,7 +63,9 @@ def test_one_paisa_now_fails_under_the_standard(client: TestClient) -> None:  # 
 
 def test_an_engagements_own_difference_is_kept(client: TestClient) -> None:  # noqa: F811
     engagement = engagement_with(client)
-    client.put(url(engagement, "settings"), json={"book_tolerance": "1.00"})
+    client.put(
+        url(engagement, "settings"), json={"book_tolerance": "1.00", "recorded_by": "Asha Made-up"}
+    )
 
     settings = get(client, engagement, "settings")
 
@@ -72,7 +77,8 @@ def test_saving_only_day_ranges_keeps_the_standard_unsaved(client: TestClient) -
     engagement = engagement_with(client)
 
     saved = client.put(
-        url(engagement, "settings"), json={"operational_day_limits": [45, 365]}
+        url(engagement, "settings"),
+        json={"operational_day_limits": [45, 365], "recorded_by": "Asha Made-up"},
     ).json()
 
     assert saved["book_tolerance_is_standard"] is True

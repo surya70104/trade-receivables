@@ -8,6 +8,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 
 from oak_receivables.schemas.engagements import PeriodKind
+from oak_receivables.schemas.names import RecorderName
 from oak_receivables.services.operational import check_day_limits
 from oak_receivables.services.values import read_amount
 
@@ -40,6 +41,7 @@ class SettingsIn(BaseModel):
         default=None, examples=[[30, 60, 90, 180, 365]]
     )
     book_tolerance: StrictStr | None = Field(default=None, examples=["0.00"])
+    recorded_by: RecorderName
 
     @field_validator("operational_day_limits")
     @classmethod

@@ -24,15 +24,18 @@ from oak_receivables.models import PaperSignature, PaperText
 from oak_receivables.schemas.paper import (
     NAME_NOTE,
     PaperState,
+    QualityRequest,
     ReviewRequest,
     SignatureOut,
     SignRequest,
     TextSave,
+    UnlockRequest,
 )
 from oak_receivables.services.automatic_procedures import automatic_procedures
 from oak_receivables.services.checks import tie_out_checks
 from oak_receivables.services.confirmations import confirmation_page
 from oak_receivables.services.engagements import (
+    LOCKING_ACTIONS,
     describe,
     get_engagement,
     list_bills,
@@ -52,7 +55,7 @@ from oak_receivables.services.statutory_report import statutory_ageing
 # More rows than the upload limit allows, so every row is included.
 EVERY_ROW = 1_000_000
 TOP_CUSTOMERS = 10
-FORMAT = 6
+FORMAT = 7
 
 PROVISIONAL_NOTE = (
     "PROVISIONAL TEST VERSION. The rules and wording are not confirmed by a CA. Not for a real "
@@ -178,6 +181,12 @@ def _open_items(content: dict[str, Any]) -> list[str]:
         items.append("No accounting framework is recorded")
     if content["report_date"] is None:
         items.append("No report date is recorded")
+    if content["materiality"] is None:
+        items.append("No materiality is recorded")
+    if content["performance_materiality"] is None:
+        items.append("No performance materiality is recorded")
+    if content["risk_assessment"] is None:
+        items.append("No risk assessment is recorded")
     # SA 230: these have a place of their own. The auditor writes None where there are none.
     if content["significant_matters"] is None:
         items.append("No significant matters and judgments are recorded")
@@ -229,6 +238,16 @@ def _build(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
             latest_text(session, engagement_id, "accounting_framework")
         ),
         "report_date": _text_out(latest_text(session, engagement_id, "report_date")),
+        # Typed by the auditor: the app assumes and works out none of them.
+        **{
+            kind: _text_out(latest_text(session, engagement_id, kind))
+            for kind in (
+                "materiality",
+                "performance_materiality",
+                "risk_assessment",
+                "sa705_impact",
+            )
+        },
         "ageing_method": list(AGE_METHOD),
         "scope": _text_out(latest_text(session, engagement_id, "scope")),
         "objective": {"objective": OBJECTIVE, "standards": STANDARDS, "note": STANDARDS_NOTE},
@@ -314,11 +333,12 @@ def state_of(signatures: list[PaperSignature], current_hash: str) -> PaperState:
     if not signatures:
         return "draft"
     last = signatures[0]
-    if last.action == "returned":
-        return "returned"
+    if last.action in ("returned", "quality_returned", "unlocked"):
+        return last.action  # type: ignore[return-value]
     if last.content_hash != current_hash:
-        return "changed_since_approved" if last.action == "approved" else "changed_since_signed"
-    return "approved" if last.action == "approved" else "signed"
+        done = last.action in ("approved", "quality_approved")
+        return "changed_since_approved" if done else "changed_since_signed"
+    return last.action if last.action in ("approved", "quality_approved") else "signed"  # type: ignore[return-value]
 
 
 def check_text_room(session: Session, engagement_id: uuid.UUID, kind: str) -> None:
@@ -348,7 +368,7 @@ def save_text(session: Session, engagement_id: uuid.UUID, data: TextSave) -> Non
 
 def sign_as_preparer(session: Session, engagement_id: uuid.UUID, data: SignRequest) -> None:
     # The lock holds back other changes while the paper is read and saved.
-    get_engagement(session, engagement_id, lock=True)
+    get_engagement(session, engagement_id, lock=True, signing=True)
     if not data.confirm:
         raise Conflict("Tick the box to confirm that you are signing this paper.")
     content = build_content(session, engagement_id)
@@ -366,7 +386,7 @@ def sign_as_preparer(session: Session, engagement_id: uuid.UUID, data: SignReque
     signatures = signature_rows(session, engagement_id)
     if len(signatures) >= MAX_SIGNATURES:
         raise Conflict(f"This paper has reached {MAX_SIGNATURES} signature records.")
-    if signatures and state_of(signatures, current) in ("signed", "approved"):
+    if signatures and state_of(signatures, current) in ("signed", "approved", "quality_approved"):
         raise Conflict("This version of the paper is already signed.")
     session.add(
         PaperSignature(
@@ -391,7 +411,7 @@ def same_person(first: str, second: str) -> bool:
 
 
 def review(session: Session, engagement_id: uuid.UUID, data: ReviewRequest) -> None:
-    get_engagement(session, engagement_id, lock=True)
+    get_engagement(session, engagement_id, lock=True, signing=True)
     if not data.confirm:
         raise Conflict("Tick the box to confirm your review.")
     signatures = signature_rows(session, engagement_id)
@@ -432,6 +452,68 @@ def review(session: Session, engagement_id: uuid.UUID, data: ReviewRequest) -> N
     session.flush()
 
 
+def quality_review(session: Session, engagement_id: uuid.UUID, data: QualityRequest) -> None:
+    """The quality reviewer's step, after the reviewer approved (DEC-43). Their name must
+    differ from the preparer's and the reviewer's. Like the reviewer, they can approve only
+    a paper that nothing blocks."""
+    get_engagement(session, engagement_id, lock=True, signing=True)
+    if not data.confirm:
+        raise Conflict("Tick the box to confirm your review.")
+    signatures = signature_rows(session, engagement_id)
+    newest = signatures[0] if signatures else None
+    if newest is None or newest.action != "approved" or newest.id != data.approved_id:
+        raise Conflict("There is no approval waiting for a quality review. Reload the paper.")
+    prepared = next(s for s in signatures if s.id == newest.prepared_id)
+    if same_person(prepared.name, data.name) or same_person(newest.name, data.name):
+        raise Conflict(
+            "The quality reviewer's name must differ from the preparer's and the reviewer's."
+        )
+    if data.decision == "approved":
+        content = build_content(session, engagement_id)
+        stopped = blockers(content)
+        if stopped:
+            raise Conflict("This paper cannot be approved. " + " ".join(stopped))
+        if content_hash(content) != newest.content_hash:
+            raise Conflict("The paper has changed since it was approved. It must be signed again.")
+        if not data.reviewed:
+            raise Conflict("Write what you reviewed before approving.")
+    session.add(
+        PaperSignature(
+            engagement_id=engagement_id,
+            action="quality_approved" if data.decision == "approved" else "quality_returned",
+            name=data.name,
+            note=data.note,
+            reviewed=data.reviewed or None,
+            content_hash=newest.content_hash,
+            prepared_id=newest.id,
+        )
+    )
+    session.flush()
+
+
+def unlock(session: Session, engagement_id: uuid.UUID, data: UnlockRequest) -> None:
+    """Reopens an approved paper so figures can be changed. Kept with a name, a reason and
+    the time, so the signed copy and its signatures stay as they were. The preparer must
+    sign again afterwards."""
+    get_engagement(session, engagement_id, lock=True, signing=True)
+    if not data.confirm:
+        raise Conflict("Tick the box to confirm that you are unlocking this paper.")
+    signatures = signature_rows(session, engagement_id)
+    if not signatures or signatures[0].action not in LOCKING_ACTIONS:
+        raise Conflict("The paper is not locked.")
+    session.add(
+        PaperSignature(
+            engagement_id=engagement_id,
+            action="unlocked",
+            name=data.name,
+            note=data.reason,
+            content_hash=signatures[0].content_hash,
+            prepared_id=signatures[0].id,
+        )
+    )
+    session.flush()
+
+
 def signed_version(
     session: Session, engagement_id: uuid.UUID
 ) -> tuple[dict[str, Any], list[PaperSignature]]:
@@ -444,6 +526,11 @@ def signed_version(
                 raise Conflict(
                     "The saved signed copy no longer matches its fingerprint. Do not rely on it."
                 )
-            belonging = [s for s in signatures if s.id == row.id or s.prepared_id == row.id]
+            # The signature, the review of it, and any quality review or unlock after that.
+            chain = {row.id}
+            for later in reversed(signatures):
+                if later.prepared_id in chain:
+                    chain.add(later.id)
+            belonging = [s for s in signatures if s.id in chain]
             return row.snapshot, belonging
     raise NotFound("The paper has not been signed yet.")

@@ -107,9 +107,15 @@ def test_checks_pass_and_book_difference_is_always_shown(client: TestClient) -> 
         [customer("C001")],
     )
     url = f"/api/engagements/{engagement}/periods/current/book-balance"
-    assert client.put(url, json={"amount": "1001.00"}).status_code == 200
+    assert (
+        client.put(url, json={"amount": "1001.00", "recorded_by": "Asha Made-up"}).status_code
+        == 200
+    )
     # The standard is now 0.00; this engagement saves its own 1.00.
-    client.put(f"/api/engagements/{engagement}/settings", json={"book_tolerance": "1.00"})
+    client.put(
+        f"/api/engagements/{engagement}/settings",
+        json={"book_tolerance": "1.00", "recorded_by": "Asha Made-up"},
+    )
 
     result = get(client, engagement, "checks")
 
@@ -138,8 +144,14 @@ def test_checks_pass_and_book_difference_is_always_shown(client: TestClient) -> 
 )
 def test_book_tolerance_edges(client: TestClient, book: str, result: str) -> None:  # noqa: F811
     engagement = loaded(client, [full(Amount=100)], [customer("C001")])
-    client.put(f"/api/engagements/{engagement}/periods/current/book-balance", json={"amount": book})
-    client.put(f"/api/engagements/{engagement}/settings", json={"book_tolerance": "1.00"})
+    client.put(
+        f"/api/engagements/{engagement}/periods/current/book-balance",
+        json={"amount": book, "recorded_by": "Asha Made-up"},
+    )
+    client.put(
+        f"/api/engagements/{engagement}/settings",
+        json={"book_tolerance": "1.00", "recorded_by": "Asha Made-up"},
+    )
 
     assert by_code(get(client, engagement, "checks")["years"][0])["C3"]["result"] == result
 
@@ -153,7 +165,10 @@ def test_the_standard_difference_allows_nothing(
     result: str,
 ) -> None:
     engagement = loaded(client, [full(Amount=100)], [customer("C001")])
-    client.put(f"/api/engagements/{engagement}/periods/current/book-balance", json={"amount": book})
+    client.put(
+        f"/api/engagements/{engagement}/periods/current/book-balance",
+        json={"amount": book, "recorded_by": "Asha Made-up"},
+    )
 
     assert by_code(get(client, engagement, "checks")["years"][0])["C3"]["result"] == result
 
@@ -161,8 +176,11 @@ def test_the_standard_difference_allows_nothing(
 def test_the_allowed_difference_can_be_changed(client: TestClient) -> None:  # noqa: F811
     engagement = loaded(client, [full(Amount=100)], [customer("C001")])
     base = f"/api/engagements/{engagement}"
-    client.put(f"{base}/periods/current/book-balance", json={"amount": "100.50"})
-    client.put(f"{base}/settings", json={"book_tolerance": "0"})
+    client.put(
+        f"{base}/periods/current/book-balance",
+        json={"amount": "100.50", "recorded_by": "Asha Made-up"},
+    )
+    client.put(f"{base}/settings", json={"book_tolerance": "0", "recorded_by": "Asha Made-up"})
 
     strict = by_code(get(client, engagement, "checks")["years"][0])
 

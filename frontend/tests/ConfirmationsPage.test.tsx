@@ -131,6 +131,7 @@ describe("confirmations screen", () => {
       "(100.00%)",
     );
     expect(JSON.parse(String(server.sent(CHOOSE)[0]?.init?.body))).toEqual({
+      recorded_by: "Asha Made-up",
       party_code: "C001",
       selection_reason: "Largest balance",
       selection_method: "By value",
@@ -188,6 +189,7 @@ describe("confirmations screen", () => {
     expect(await screen.findByText("Step saved for C001.")).toBeInTheDocument();
     expect(await screen.findByText("Sent, waiting")).toBeInTheDocument();
     expect(JSON.parse(String(server.sent(STEP)[0]?.init?.body))).toEqual({
+      recorded_by: "Asha Made-up",
       action: "sent",
       happened_on: "2026-04-05",
       note: "Letter",
@@ -217,6 +219,7 @@ describe("confirmations screen", () => {
 
     expect(await screen.findByText("Step saved for C001.")).toBeInTheDocument();
     expect(JSON.parse(String(server.sent(STEP)[0]?.init?.body))).toEqual({
+      recorded_by: "Asha Made-up",
       action: "reply",
       happened_on: "2026-04-10",
       note: "Signed letter",
@@ -356,7 +359,7 @@ describe("selection reasons", () => {
 
     expect(await screen.findByText("Selection recorded for C001.")).toBeInTheDocument();
     expect(server.sent(SELECTION)[0]?.init?.body).toBe(
-      '{"selection_reason":"Old choice","selection_method":"Judgment"}',
+      '{"selection_reason":"Old choice","selection_method":"Judgment","recorded_by":"Asha Made-up"}',
     );
   });
 });
@@ -400,6 +403,7 @@ describe("negative requests", () => {
 
     expect(await screen.findByText("Step saved for C001.")).toBeInTheDocument();
     expect(JSON.parse(String(server.sent(STEP)[0]?.init?.body))).toEqual({
+      recorded_by: "Asha Made-up",
       action: "sent",
       happened_on: "2026-04-05",
       note: "Letter",

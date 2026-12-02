@@ -79,14 +79,21 @@ def test_day_limits_can_be_changed_and_reset(client: TestClient) -> None:  # noq
     assert get(client, engagement, "settings")["operational_day_limits"] == [30, 60, 90, 180, 365]
     assert get(client, engagement, "settings")["book_tolerance"] == "0.00"
 
-    changed = client.put(url, json={"operational_day_limits": [45, 365], "book_tolerance": "0"})
+    changed = client.put(
+        url,
+        json={
+            "operational_day_limits": [45, 365],
+            "book_tolerance": "0",
+            "recorded_by": "Asha Made-up",
+        },
+    )
 
     assert changed.status_code == 200
     assert changed.json()["book_tolerance"] == "0.00"
     ageing = get(client, engagement, "operational-ageing")
     assert ageing["columns"][0]["label"] == "0-45 days"
     assert ageing["years"][0]["totals"]["days_to_45"]["amount"] == "5.00"
-    reset = client.put(url, json={}).json()
+    reset = client.put(url, json={"recorded_by": "Asha Made-up"}).json()
     assert (reset["operational_day_limits"], reset["book_tolerance"]) == (
         [30, 60, 90, 180, 365],
         "0.00",

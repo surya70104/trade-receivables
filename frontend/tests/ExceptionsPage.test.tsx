@@ -88,6 +88,7 @@ describe("exceptions screen", () => {
     expect(inside.queryByText("No response")).not.toBeInTheDocument();
     expect(inside.getByRole("button", { name: "Change response" })).toBeInTheDocument();
     expect(JSON.parse(String(server.sent(SAVE)[0]?.init?.body))).toEqual({
+      recorded_by: "Asha Made-up",
       bill_id: "bill-1",
       code: "E03",
       status: "follow_up",

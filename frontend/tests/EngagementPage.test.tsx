@@ -51,6 +51,24 @@ describe("engagement home", () => {
     );
   });
 
+  it("says when the approved paper has locked the engagement", async () => {
+    backend({ [GET]: () => answer({ ...ENGAGEMENT, locked: true }) });
+
+    render(<EngagementPage id={ID} />);
+
+    expect(await screen.findByText(/Approved and locked/)).toBeInTheDocument();
+  });
+
+  it("refuses an action until a name is typed at the top", async () => {
+    window.localStorage.clear();
+    const server = await open();
+    fireEvent.change(currentYear().getByLabelText(/book balance in/), { target: { value: "5" } });
+    fireEvent.click(currentYear().getByRole("button", { name: "Save balance" }));
+
+    expect(await currentYear().findByRole("alert")).toHaveTextContent("Type your name in the box at the top");
+    expect(server.sent(BALANCE)).toHaveLength(0);
+  });
+
   it("shows only the years the engagement has", async () => {
     backend({
       [GET]: () => answer({ ...ENGAGEMENT, periods: ENGAGEMENT.periods.slice(0, 1) }),
@@ -83,7 +101,9 @@ describe("book balance", () => {
     typeBalance(" 9999999999999999.99 ");
 
     expect(await screen.findByText("Book balance saved.")).toBeInTheDocument();
-    expect(server.sent(BALANCE)[0]?.init?.body).toBe('{"amount":"9999999999999999.99"}');
+    expect(server.sent(BALANCE)[0]?.init?.body).toBe(
+      '{"amount":"9999999999999999.99","recorded_by":"Asha Made-up"}',
+    );
     expect(screen.getByText("₹9,99,99,99,99,99,99,999.99")).toBeInTheDocument();
   });
 

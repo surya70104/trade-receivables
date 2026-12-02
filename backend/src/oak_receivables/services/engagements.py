@@ -10,7 +10,14 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from oak_receivables.errors import Conflict, NotFound
-from oak_receivables.models import Bill, BookBalance, Engagement, Party, Period
+from oak_receivables.models import (
+    Bill,
+    BookBalance,
+    Engagement,
+    PaperSignature,
+    Party,
+    Period,
+)
 from oak_receivables.schemas.engagements import (
     BillOut,
     BillPage,
@@ -21,13 +28,38 @@ from oak_receivables.schemas.engagements import (
 )
 from oak_receivables.services.history import record_balance
 
+LOCKED = (
+    "This paper is approved and locked, so nothing can be changed. Unlock it on the working "
+    "paper screen (with a name and a reason) to change anything."
+)
+# The newest signature, if it is one of these, locks the engagement.
+LOCKING_ACTIONS = ("approved", "quality_approved")
+
+
+def is_locked(session: Session, engagement_id: uuid.UUID) -> bool:
+    """Read-only once the reviewer (or the quality reviewer) has approved. A later unlock,
+    or a return, ends it. Only the newest signature counts."""
+    newest = session.scalar(
+        select(PaperSignature.action)
+        .where(PaperSignature.engagement_id == engagement_id)
+        .order_by(PaperSignature.id.desc())
+        .limit(1)
+    )
+    return newest in LOCKING_ACTIONS
+
 
 def get_engagement(
-    session: Session, engagement_id: uuid.UUID, *, lock: bool = False, hold: bool = False
+    session: Session,
+    engagement_id: uuid.UUID,
+    *,
+    lock: bool = False,
+    hold: bool = False,
+    signing: bool = False,
 ) -> Engagement:
     """``lock``: for saving; one at a time. ``hold``: for reading several things that must
     belong to one moment; readers share it and saving waits. Both last until the database
-    transaction ends."""
+    transaction ends. ``signing``: for the signature steps, which are allowed on a locked
+    paper; every other change is refused while it is locked."""
     query = select(Engagement).where(Engagement.id == engagement_id)
     if lock:
         query = query.with_for_update()
@@ -36,6 +68,8 @@ def get_engagement(
     engagement = session.scalars(query).one_or_none()
     if engagement is None:
         raise NotFound("There is no engagement with that id.")
+    if lock and not signing and is_locked(session, engagement_id):
+        raise Conflict(LOCKED)
     return engagement
 
 
@@ -102,7 +136,11 @@ def list_engagements(session: Session) -> Sequence[Engagement]:
 
 
 def set_book_balance(
-    session: Session, engagement_id: uuid.UUID, kind: PeriodKind, amount: Decimal
+    session: Session,
+    engagement_id: uuid.UUID,
+    kind: PeriodKind,
+    amount: Decimal,
+    recorded_by: str,
 ) -> Engagement:
     engagement = get_engagement(session, engagement_id, lock=True)
     period = periods_of(session, engagement_id).get(kind)
@@ -111,7 +149,9 @@ def set_book_balance(
     balance = session.scalars(
         select(BookBalance).where(BookBalance.period_id == period.id)
     ).one_or_none()
-    record_balance(session, period.id, None if balance is None else balance.amount, amount)
+    record_balance(
+        session, period.id, None if balance is None else balance.amount, amount, recorded_by
+    )
     if balance is None:
         session.add(BookBalance(period_id=period.id, amount=amount))
     else:

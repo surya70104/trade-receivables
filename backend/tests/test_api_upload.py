@@ -70,7 +70,7 @@ def test_engagement_with_both_years(client: TestClient) -> None:
 
     fetched = client.get(f"/api/engagements/{created['id']}").json()
 
-    assert fetched == created
+    assert fetched == {**created, "locked": False}
     assert [p["kind"] for p in fetched["periods"]] == ["current", "prior"]
     assert created["id"] in [e["id"] for e in client.get("/api/engagements").json()]
 
@@ -104,8 +104,10 @@ def test_book_balance_is_exact_and_can_be_changed(client: TestClient) -> None:
     engagement = make(client)["id"]
     url = f"/api/engagements/{engagement}/periods/current/book-balance"
 
-    client.put(url, json={"amount": "100"})
-    response = client.put(url, json={"amount": "9999999999999999.99"})
+    client.put(url, json={"amount": "100", "recorded_by": "Asha Made-up"})
+    response = client.put(
+        url, json={"amount": "9999999999999999.99", "recorded_by": "Asha Made-up"}
+    )
 
     assert response.json()["periods"][0]["book_balance"] == "9999999999999999.99"
     assert response.json()["periods"][1]["book_balance"] is None
@@ -116,7 +118,9 @@ def test_inexact_book_balances_are_refused(client: TestClient, amount: object) -
     engagement = make(client)["id"]
     url = f"/api/engagements/{engagement}/periods/current/book-balance"
 
-    assert client.put(url, json={"amount": amount}).status_code == 422
+    assert (
+        client.put(url, json={"amount": amount, "recorded_by": "Asha Made-up"}).status_code == 422
+    )
 
 
 def test_upload_saves_everything_and_reports_it(

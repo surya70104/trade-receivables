@@ -35,18 +35,20 @@ CONFIRMATION_BLOCKS: dict[str, str] = {
     "refused": (
         "management refused and no alternative audit procedure is recorded (SA 505 paragraph 8(c))"
     ),
-    "alternative_insufficient": (
-        "the other audit procedures did not give enough evidence (SA 505 paragraphs 12 and 16)"
-    ),
 }
 UNANSWERED = (
     "there is still no usable reply and no other audit procedure that gave enough evidence; "
     "waiting or a follow-up is not evidence (SA 505 paragraph 12)"
 )
-NECESSARY_MISSING = (
-    "a reply you marked as necessary has not been obtained, and other procedures cannot "
-    "replace it; determine the effect on the audit and the opinion under SA 705 (SA 505 "
-    "paragraph 13)"
+# A necessary reply is missing, or other procedures did not give enough evidence: the
+# effect on the audit report has to be written down (DEC-42).
+SA705_NEEDED = (
+    "a reply marked necessary is missing, or other procedures did not give enough evidence: "
+    "write the SA 705 audit report impact (SA 505 paragraphs 13 and 16)"
+)
+NOT_RECONCILED = (
+    "The bills do not reconcile to the book balance for the {year}. A recorded reason does "
+    "not lift this: the figures must agree within the allowed difference."
 )
 
 
@@ -58,18 +60,25 @@ def blockers(content: dict[str, Any]) -> list[str]:
         found.append(NO_CONCLUSION)
     # .get: a copy signed before these existed lists none of them.
     for other in content["exceptions"].get("other", []):
-        if other["code"] == "E09" and not other["explained"]:
+        if other["code"] == "E09":
             year = "current year" if other["period"] == "current" else "previous year"
-            found.append(
-                f"The bills differ from the book balance for the {year} and no reason is recorded."
-            )
+            found.append(NOT_RECONCILED.format(year=year))
     for customer in content.get("confirmations", {}).get("customers", []):
         confirmation = customer["confirmation"]
         reason = CONFIRMATION_BLOCKS.get(confirmation["status"])
-        if reason is None and confirmation.get("unanswered"):
+        # Once other procedures were not enough, the SA 705 impact is what is needed; it
+        # is asked for below, so the plain no-reply block does not also stand.
+        weak = confirmation["status"] == "alternative_insufficient"
+        if reason is None and confirmation.get("unanswered") and not weak:
             reason = UNANSWERED
-        reasons = [reason] if reason else []
-        if confirmation.get("necessary_reply_missing"):
-            reasons.append(NECESSARY_MISSING)
-        found.extend(f"Confirmation {customer['party_code']}: {r}." for r in reasons)
+        if reason:
+            found.append(f"Confirmation {customer['party_code']}: {reason}.")
+    needs_705 = [
+        customer["party_code"]
+        for customer in content.get("confirmations", {}).get("customers", [])
+        if customer["confirmation"].get("necessary_reply_missing")
+        or customer["confirmation"]["status"] == "alternative_insufficient"
+    ]
+    if needs_705 and not content.get("sa705_impact"):
+        found.append(f"Confirmation {', '.join(needs_705)}: {SA705_NEEDED}.")
     return found

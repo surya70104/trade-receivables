@@ -92,11 +92,11 @@ def test_choosing_records_why_and_how(client: TestClient) -> None:  # noqa: F811
 @pytest.mark.parametrize(
     "body",
     [
-        {},
-        {"selection_reason": "why"},
-        {"selection_method": "how"},
-        {"selection_reason": " ", "selection_method": "how"},
-        {"selection_reason": "why", "selection_method": "x" * 201},
+        {"recorded_by": "Asha Made-up"},
+        {"selection_reason": "why", "recorded_by": "Asha Made-up"},
+        {"selection_method": "how", "recorded_by": "Asha Made-up"},
+        {"selection_reason": " ", "selection_method": "how", "recorded_by": "Asha Made-up"},
+        {"selection_reason": "why", "selection_method": "x" * 201, "recorded_by": "Asha Made-up"},
     ],
 )
 def test_choosing_without_both_is_refused(client: TestClient, body: dict[str, Any]) -> None:  # noqa: F811

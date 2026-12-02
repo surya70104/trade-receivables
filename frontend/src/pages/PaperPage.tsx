@@ -22,15 +22,18 @@ import {
   type AiPreview,
   type Paper,
   type PaperState,
+  type AmountKind,
   type PaperText,
   type ReviewTextKind,
   getAiPreview,
   getPaper,
   pdfUrl,
   requestAiDraft,
+  qualityReview,
   reviewPaper,
   savePaperText,
   signPaper,
+  unlockPaper,
 } from "../paperApi";
 import { type Route, href } from "../router";
 import { useAction } from "../useAction";
@@ -39,7 +42,10 @@ import { useLoad } from "../useLoad";
 export const STATE_TEXT: Record<PaperState, [string, string]> = {
   draft: ["Draft. Not signed.", "bg-slate-200"],
   signed: ["Signed by the preparer. Waiting for review.", "bg-amber-100"],
-  approved: ["Approved by the reviewer.", "bg-green-100"],
+  approved: ["Approved by the reviewer. Waiting for the quality reviewer.", "bg-green-100"],
+  quality_approved: ["Approved by the reviewer and the quality reviewer.", "bg-green-100"],
+  quality_returned: ["Returned by the quality reviewer. The preparer must sign again.", "bg-red-100"],
+  unlocked: ["Unlocked after approval. The preparer must sign again.", "bg-red-100"],
   returned: ["Returned by the reviewer. The preparer must sign again.", "bg-red-100"],
   changed_since_signed: [
     "Changed after it was signed. The preparer must sign again.",
@@ -55,6 +61,9 @@ const ACTION_TEXT = {
   prepared: "Signed by preparer",
   approved: "Approved by reviewer",
   returned: "Returned by reviewer",
+  quality_approved: "Approved by quality reviewer",
+  quality_returned: "Returned by quality reviewer",
+  unlocked: "Unlocked after approval",
 };
 
 type Update = (paper: Paper, message: string) => void;
@@ -147,7 +156,7 @@ function DetailEditor({
   onUpdate,
 }: {
   engagementId: string;
-  kind: "accounting_framework" | "report_date";
+  kind: "accounting_framework" | "report_date" | AmountKind;
   label: string;
   saved: PaperText | null;
   text: string;
@@ -176,6 +185,7 @@ function DetailEditor({
         <input
           id={`${kind}-text`}
           type={kind === "report_date" ? "date" : "text"}
+          inputMode={kind === "materiality" || kind === "performance_materiality" ? "decimal" : undefined}
           maxLength={200}
           className={INPUT}
           value={text}
@@ -199,6 +209,7 @@ function DetailEditor({
 }
 
 const REVIEW_TEXTS: [ReviewTextKind, string][] = [
+  ["sa705_impact", "SA 705 audit report impact (needed when a necessary reply is missing or other procedures were not enough)"],
   ["significant_matters", "Significant matters and judgments"],
   ["discussions", "Discussions of significant matters (what, with whom, when)"],
   ["inconsistencies", "Information that disagrees with the conclusion, and how it was dealt with"],
@@ -494,6 +505,134 @@ function ReviewForm({
   );
 }
 
+function QualityForm({
+  engagementId,
+  approvedId,
+  onUpdate,
+}: {
+  engagementId: string;
+  approvedId: number;
+  onUpdate: Update;
+}) {
+  const [name, setName] = useState("");
+  const [note, setNote] = useState("");
+  const [reviewed, setReviewed] = useState("");
+  const [read, setRead] = useState(false);
+  const action = useAction();
+  const decide = (decision: "approved" | "returned") =>
+    void action.run(async () => {
+      if (!name.trim() || !read) throw new ApiError("Type your name and tick the box.", null);
+      if (decision === "approved" && !reviewed.trim()) {
+        throw new ApiError("Write what you reviewed before approving.", null);
+      }
+      if (decision === "returned" && !note.trim()) {
+        throw new ApiError("Say why you are returning the paper.", null);
+      }
+      const result = await qualityReview(engagementId, {
+        approved_id: approvedId,
+        name: name.trim(),
+        decision,
+        note: note.trim(),
+        reviewed: reviewed.trim(),
+        confirm: read,
+      });
+      onUpdate(result, decision === "approved" ? "Quality review approved." : "Paper returned.");
+    });
+  return (
+    <div className="max-w-2xl space-y-2" role="group" aria-label="Quality review">
+      <h3 className="font-medium">Quality reviewer</h3>
+      <p className="text-sm text-slate-600">
+        Signs after the reviewer. The name must differ from the preparer's and the reviewer's.
+        The app cannot check that three different people typed the names.
+      </p>
+      <Tick checked={read} onChange={setRead}>
+        I have read the approved signed copy.
+      </Tick>
+      <TextField
+        id="quality-extent"
+        label="What you reviewed as quality reviewer (needed to approve)"
+        rows={2}
+        max={2000}
+        value={reviewed}
+        onChange={setReviewed}
+      />
+      <TextField
+        id="quality-note"
+        label="Quality review note (needed to return)"
+        rows={2}
+        max={2000}
+        value={note}
+        onChange={setNote}
+      />
+      <TextField
+        id="quality-name"
+        label="Quality reviewer's name (typed, identity not checked)"
+        max={100}
+        value={name}
+        onChange={setName}
+      />
+      <div className="flex gap-2">
+        <button type="button" className={BUTTON} disabled={action.busy} onClick={() => decide("approved")}>
+          Quality approve
+        </button>
+        <button type="button" className={BUTTON_PLAIN} disabled={action.busy} onClick={() => decide("returned")}>
+          Quality return
+        </button>
+      </div>
+      <ErrorMessage error={action.error} />
+    </div>
+  );
+}
+
+function UnlockForm({ engagementId, onUpdate }: { engagementId: string; onUpdate: Update }) {
+  const [name, setName] = useState("");
+  const [reason, setReason] = useState("");
+  const [sure, setSure] = useState(false);
+  const action = useAction();
+  const open = () =>
+    void action.run(async () => {
+      if (!name.trim() || !sure) throw new ApiError("Type your name and tick the box.", null);
+      if (!reason.trim()) throw new ApiError("Say why the paper is being unlocked.", null);
+      const result = await unlockPaper(engagementId, {
+        name: name.trim(),
+        reason: reason.trim(),
+        confirm: sure,
+      });
+      onUpdate(result, "Paper unlocked. The preparer must sign it again.");
+    });
+  return (
+    <div className="max-w-2xl space-y-2 border-t pt-2" role="group" aria-label="Unlock">
+      <h3 className="font-medium">This paper is approved and locked</h3>
+      <p className="text-sm text-slate-600">
+        Balances, confirmations, settings and every other record are read-only. Unlocking is
+        kept with your name, the reason and the time. The signatures and the signed copy stay.
+      </p>
+      <Tick checked={sure} onChange={setSure}>
+        I am unlocking this approved paper.
+      </Tick>
+      <TextField
+        id="unlock-reason"
+        label="Reason for unlocking (needed)"
+        rows={2}
+        max={2000}
+        value={reason}
+        onChange={setReason}
+      />
+      <TextField
+        id="unlock-name"
+        label="Your name to unlock (typed, identity not checked)"
+        max={100}
+        value={name}
+        onChange={setName}
+      />
+      <button type="button" className={BUTTON_PLAIN} disabled={action.busy} onClick={open}>
+        Unlock the paper
+      </button>
+      <ErrorMessage error={action.error} />
+    </div>
+  );
+}
+
 function Link({ to, children }: { to: Exclude<Route, { name: "not-found" }>; children: ReactNode }) {
   return (
     <a className="text-sm underline" href={href(to)}>
@@ -506,12 +645,18 @@ function Document({ id, first }: { id: string; first: Paper }) {
   const [paper, setPaper] = useState(first);
   const [framework, setFramework] = useState(first.content.accounting_framework?.body ?? "");
   const [reportDate, setReportDate] = useState(first.content.report_date?.body ?? "");
+  const [amounts, setAmounts] = useState<Record<AmountKind, string>>({
+    materiality: first.content.materiality?.body ?? "",
+    performance_materiality: first.content.performance_materiality?.body ?? "",
+  });
   const [scope, setScope] = useState(first.content.scope?.body ?? "");
   const [conclusion, setConclusion] = useState(first.content.conclusion?.body ?? "");
   const [reviewTexts, setReviewTexts] = useState<Record<ReviewTextKind, string>>({
     significant_matters: first.content.significant_matters?.body ?? "",
     discussions: first.content.discussions?.body ?? "",
     inconsistencies: first.content.inconsistencies?.body ?? "",
+    risk_assessment: first.content.risk_assessment?.body ?? "",
+    sa705_impact: first.content.sa705_impact?.body ?? "",
   });
   const [message, setMessage] = useState("");
   const update: Update = (next, text) => {
@@ -523,6 +668,8 @@ function Document({ id, first }: { id: string; first: Paper }) {
   const unsaved =
     framework !== (content.accounting_framework?.body ?? "") ||
     reportDate !== (content.report_date?.body ?? "") ||
+    amounts.materiality !== (content.materiality?.body ?? "") ||
+    amounts.performance_materiality !== (content.performance_materiality?.body ?? "") ||
     scope !== (content.scope?.body ?? "") ||
     conclusion !== (content.conclusion?.body ?? "") ||
     REVIEW_TEXTS.some(([kind]) => reviewTexts[kind] !== (content[kind]?.body ?? ""));
@@ -533,6 +680,8 @@ function Document({ id, first }: { id: string; first: Paper }) {
   const count = (result: string) => results.filter((r) => r === result).length;
   const answered = content.exceptions.items.filter((f) => f.response).length;
   const waiting = signatures[0]?.action === "prepared" ? signatures[0] : null;
+  const approvedNow = signatures[0]?.action === "approved" ? signatures[0] : null;
+  const locked = signatures[0]?.action === "approved" || signatures[0]?.action === "quality_approved";
   const hasSigned = signatures.some((s) => s.action === "prepared");
   const title = (index: number) => content.sections[index] ?? "";
 
@@ -592,6 +741,32 @@ function Document({ id, first }: { id: string; first: Paper }) {
           saved={content.accounting_framework}
           text={framework}
           onText={setFramework}
+          onUpdate={update}
+        />
+        {(
+          [
+            ["materiality", "Materiality (in rupees)"],
+            ["performance_materiality", "Performance materiality (in rupees)"],
+          ] as [AmountKind, string][]
+        ).map(([kind, label]) => (
+          <DetailEditor
+            key={kind}
+            engagementId={id}
+            kind={kind}
+            label={label}
+            saved={content[kind] ?? null}
+            text={amounts[kind]}
+            onText={(text) => setAmounts((old) => ({ ...old, [kind]: text }))}
+            onUpdate={update}
+          />
+        ))}
+        <TextEditor
+          engagementId={id}
+          kind="risk_assessment"
+          label="Risk assessment"
+          saved={content.risk_assessment ?? null}
+          text={reviewTexts.risk_assessment}
+          onText={(text) => setReviewTexts((old) => ({ ...old, risk_assessment: text }))}
           onUpdate={update}
         />
         <DetailEditor
@@ -781,7 +956,7 @@ function Document({ id, first }: { id: string; first: Paper }) {
         <p className="text-sm text-slate-600">
           There is no sign-in. A signature here is a typed name and does not prove who signed.
         </p>
-        {paper.state !== "signed" && paper.state !== "approved" && (
+        {paper.state !== "signed" && !locked && (
           <SignForm engagementId={id} paper={paper} unsaved={unsaved} onUpdate={update} />
         )}
         {waiting && (
@@ -795,6 +970,10 @@ function Document({ id, first }: { id: string; first: Paper }) {
             onUpdate={update}
           />
         )}
+        {approvedNow && (
+          <QualityForm key={approvedNow.id} engagementId={id} approvedId={approvedNow.id} onUpdate={update} />
+        )}
+        {locked && <UnlockForm engagementId={id} onUpdate={update} />}
         {signatures.length > 0 && (
           <ol aria-label="Signature history, newest first" className="space-y-1 text-sm">
             {signatures.map((signature) => (

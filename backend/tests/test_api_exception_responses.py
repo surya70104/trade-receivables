@@ -30,7 +30,13 @@ def respond(
     the_bill: str,
     **changes: Any,
 ) -> Any:
-    body = {"bill_id": the_bill, "code": "E03", "status": "follow_up", "note": "Ask the client"}
+    body = {
+        "bill_id": the_bill,
+        "code": "E03",
+        "status": "follow_up",
+        "note": "Ask the client",
+        "recorded_by": "Asha Made-up",
+    }
     return client.post(
         f"/api/engagements/{engagement}/exception-responses", json={**body, **changes}
     )

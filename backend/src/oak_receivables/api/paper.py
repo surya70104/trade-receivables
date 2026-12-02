@@ -21,9 +21,11 @@ from oak_receivables.schemas.paper import (
     ProcedureList,
     ProcedureOut,
     ProcedureSave,
+    QualityRequest,
     ReviewRequest,
     SignRequest,
     TextSave,
+    UnlockRequest,
 )
 from oak_receivables.services import ai_draft, local_ai, paper, procedures
 from oak_receivables.services.engagements import get_engagement
@@ -212,6 +214,24 @@ def review_paper(
     engagement_id: uuid.UUID, data: ReviewRequest, request: Request, session: SessionDep
 ) -> PaperOut:
     paper.review(session, engagement_id, data)
+    session.commit()
+    return _paper(session, engagement_id, _ai(request))
+
+
+@router.post(BASE + "/paper/quality-review", status_code=201)
+def quality_review_paper(
+    engagement_id: uuid.UUID, data: QualityRequest, request: Request, session: SessionDep
+) -> PaperOut:
+    paper.quality_review(session, engagement_id, data)
+    session.commit()
+    return _paper(session, engagement_id, _ai(request))
+
+
+@router.post(BASE + "/paper/unlock", status_code=201)
+def unlock_paper(
+    engagement_id: uuid.UUID, data: UnlockRequest, request: Request, session: SessionDep
+) -> PaperOut:
+    paper.unlock(session, engagement_id, data)
     session.commit()
     return _paper(session, engagement_id, _ai(request))
 

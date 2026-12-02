@@ -21,7 +21,12 @@ from oak_receivables.services.engagements import get_engagement
 
 def _out(row: ExceptionResponse) -> ResponseOut:
     return ResponseOut.model_validate(
-        {"status": row.status, "note": row.note, "created_at": row.created_at}
+        {
+            "status": row.status,
+            "note": row.note,
+            "recorded_by": row.recorded_by,
+            "created_at": row.created_at,
+        }
     )
 
 
@@ -79,7 +84,13 @@ def save_response(
     if len(_rows(session, bill.id, data.code)) >= MAX_FLAG_RESPONSES:
         raise Conflict(f"This flag has reached {MAX_FLAG_RESPONSES} saved responses.")
     session.add(
-        ExceptionResponse(bill_id=bill.id, code=data.code, status=data.status, note=data.note)
+        ExceptionResponse(
+            bill_id=bill.id,
+            code=data.code,
+            status=data.status,
+            note=data.note,
+            recorded_by=data.recorded_by,
+        )
     )
     session.flush()
     return history(session, engagement_id, bill.id, data.code)

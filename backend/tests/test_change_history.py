@@ -21,7 +21,9 @@ def read(client: TestClient, engagement: str) -> dict[str, Any]:  # noqa: F811
 
 
 def settings(client: TestClient, engagement: str, **values: Any) -> int:  # noqa: F811
-    return client.put(url(engagement, "settings"), json=values).status_code
+    return client.put(
+        url(engagement, "settings"), json={**values, "recorded_by": "Asha Made-up"}
+    ).status_code
 
 
 def test_a_new_engagement_has_no_history(client: TestClient) -> None:  # noqa: F811
@@ -86,7 +88,10 @@ def test_a_full_history_refuses_the_change_and_keeps_the_saved_value(
     engagement = engagement_with_bills(client)
     balance(client, engagement, "100.00")
 
-    refused = client.put(url(engagement, "periods/current/book-balance"), json={"amount": "200.00"})
+    refused = client.put(
+        url(engagement, "periods/current/book-balance"),
+        json={"amount": "200.00", "recorded_by": "Asha Made-up"},
+    )
 
     assert refused.status_code == 409 and "recorded changes" in refused.json()["detail"]
     assert client.get(url(engagement, "")[:-1]).json()["periods"][0]["book_balance"] == "100.00"

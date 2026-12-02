@@ -94,6 +94,8 @@ class ConfirmationEntry(Base):
     many_small_similar: Mapped[bool | None] = mapped_column(Boolean)
     low_exception_rate: Mapped[bool | None] = mapped_column(Boolean)
     no_reason_to_disregard: Mapped[bool | None] = mapped_column(Boolean)
+    # Who did it, as typed. Empty on rows saved before names were kept.
+    recorded_by: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = _clock()
 
 
@@ -109,4 +111,6 @@ class ConfirmationSelection(Base):
     )
     reason: Mapped[str] = mapped_column(Text, nullable=False)
     method: Mapped[str] = mapped_column(Text, nullable=False)
+    # Who did it, as typed. Empty on rows saved before names were kept.
+    recorded_by: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = _clock()

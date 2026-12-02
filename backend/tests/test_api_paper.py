@@ -51,7 +51,11 @@ CARD = {
     "evidence_examined": "Made-up ledger extract",
     "standard": "SA 500 (made-up)",
 }
-CHOICE = {"selection_reason": "Largest balance", "selection_method": "Picked by value"}
+CHOICE = {
+    "selection_reason": "Largest balance",
+    "selection_method": "Picked by value",
+    "recorded_by": "Asha Made-up",
+}
 
 
 def add_card(client: TestClient, engagement: str, **changes: Any) -> Any:  # noqa: F811
@@ -347,13 +351,16 @@ def test_a_change_after_signing_blocks_approval_but_keeps_the_signed_copy(
     assert returned.status_code == 201
 
 
-def test_a_change_after_approval_is_shown(client: TestClient) -> None:  # noqa: F811
+def test_a_change_after_approval_is_refused_because_the_paper_is_locked(
+    client: TestClient,  # noqa: F811
+) -> None:
     engagement = signed(client)
     do_review(client, engagement)
 
-    add_card(client, engagement)
+    refused = add_card(client, engagement)
 
-    assert paper(client, engagement)["state"] == "changed_since_approved"
+    assert refused.status_code == 409 and "locked" in refused.json()["detail"]
+    assert paper(client, engagement)["state"] == "approved"
 
 
 # ---- PDF -------------------------------------------------------------------

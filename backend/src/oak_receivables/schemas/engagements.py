@@ -18,6 +18,7 @@ from pydantic import (
     model_validator,
 )
 
+from oak_receivables.schemas.names import RecorderName
 from oak_receivables.services.values import FIRST_YEAR, LAST_YEAR, read_amount
 
 PeriodKind = Literal["current", "prior"]
@@ -61,6 +62,7 @@ class BookBalanceSet(BaseModel):
 
     # Text only: a JSON number could already have lost paise.
     amount: StrictStr = Field(examples=["150000.00"])
+    recorded_by: RecorderName
 
     @field_validator("amount")
     @classmethod
@@ -83,6 +85,13 @@ class EngagementOut(BaseModel):
     reference: str
     client_name: str
     periods: list[PeriodOut]
+
+
+class EngagementDetail(EngagementOut):
+    """One engagement as the screen opens it. ``locked`` is kept out of EngagementOut
+    because the paper holds that, and the paper must not change when it is locked."""
+
+    locked: bool = False
 
 
 class PeriodTotal(BaseModel):

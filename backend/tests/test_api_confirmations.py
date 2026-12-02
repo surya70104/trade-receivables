@@ -45,6 +45,7 @@ def choose(client: TestClient, engagement: str, code: str = "C001") -> Any:  # n
             "party_code": code,
             "selection_reason": "Largest balance",
             "selection_method": "Picked by value",
+            "recorded_by": "Asha Made-up",
         },
     )
 
@@ -59,7 +60,7 @@ def chosen(client: TestClient, code: str = "C001") -> tuple[str, str]:  # noqa: 
 def record(client: TestClient, engagement: str, item: str, **body: Any) -> Any:  # noqa: F811
     return client.post(
         f"/api/engagements/{engagement}/confirmations/{item}/entries",
-        json={"happened_on": TODAY, "note": "Made-up note", **body},
+        json={"happened_on": TODAY, "note": "Made-up note", "recorded_by": "Asha Made-up", **body},
     )
 
 

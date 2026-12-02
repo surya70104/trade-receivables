@@ -15,6 +15,7 @@ from oak_receivables.schemas.engagements import (
     BillPage,
     BookBalanceSet,
     EngagementCreate,
+    EngagementDetail,
     EngagementOut,
     PeriodKind,
     UploadOut,
@@ -56,8 +57,9 @@ def list_engagements(session: SessionDep) -> list[EngagementOut]:
 
 
 @router.get("/engagements/{engagement_id}")
-def get_engagement(engagement_id: uuid.UUID, session: SessionDep) -> EngagementOut:
-    return service.describe(session, service.get_engagement(session, engagement_id))
+def get_engagement(engagement_id: uuid.UUID, session: SessionDep) -> EngagementDetail:
+    found = service.describe(session, service.get_engagement(session, engagement_id))
+    return EngagementDetail(**found.model_dump(), locked=service.is_locked(session, engagement_id))
 
 
 @router.get("/engagements/{engagement_id}/shared-bill-data", response_class=Response)
@@ -80,7 +82,9 @@ def get_history(engagement_id: uuid.UUID, session: SessionDep) -> HistoryOut:
 def set_book_balance(
     engagement_id: uuid.UUID, kind: PeriodKind, data: BookBalanceSet, session: SessionDep
 ) -> EngagementOut:
-    engagement = service.set_book_balance(session, engagement_id, kind, data.decimal())
+    engagement = service.set_book_balance(
+        session, engagement_id, kind, data.decimal(), data.recorded_by
+    )
     out = service.describe(session, engagement)
     session.commit()
     return out

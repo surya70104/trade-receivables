@@ -39,7 +39,11 @@ def get_settings(engagement_id: uuid.UUID, session: SessionDep) -> SettingsOut:
 def put_settings(engagement_id: uuid.UUID, data: SettingsIn, session: SessionDep) -> SettingsOut:
     limits = data.operational_day_limits
     saved = save_settings(
-        session, engagement_id, None if limits is None else tuple(limits), data.tolerance()
+        session,
+        engagement_id,
+        None if limits is None else tuple(limits),
+        data.tolerance(),
+        data.recorded_by,
     )
     session.commit()
     return _settings_out(saved)

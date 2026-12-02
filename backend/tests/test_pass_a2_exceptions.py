@@ -39,7 +39,13 @@ def test_an_information_flag_can_still_be_answered(client: TestClient) -> None: 
 
     response = client.post(
         url(engagement, "exception-responses"),
-        json={"bill_id": flag["bill_id"], "code": "E08", "status": "reviewed", "note": "n"},
+        json={
+            "bill_id": flag["bill_id"],
+            "code": "E08",
+            "status": "reviewed",
+            "note": "n",
+            "recorded_by": "Asha Made-up",
+        },
     )
 
     assert response.status_code == 201
@@ -77,7 +83,9 @@ def test_no_mismatch_within_the_allowed_difference_or_without_a_balance(
     client: TestClient,  # noqa: F811
 ) -> None:
     within = engagement_with(client)
-    client.put(url(within, "settings"), json={"book_tolerance": "1.00"})
+    client.put(
+        url(within, "settings"), json={"book_tolerance": "1.00", "recorded_by": "Asha Made-up"}
+    )
     without = engagement_with(client, None)
 
     for engagement in (within, without):
@@ -95,7 +103,7 @@ def test_an_uninvestigated_confirmation_difference_is_listed_then_cleared(
     def record(**body: Any) -> None:
         response = client.post(
             url(engagement, f"confirmations/{item}/entries"),
-            json={"happened_on": TODAY, "note": "n", **body},
+            json={"happened_on": TODAY, "note": "n", "recorded_by": "Asha Made-up", **body},
         )
         assert response.status_code == 201, response.text
 

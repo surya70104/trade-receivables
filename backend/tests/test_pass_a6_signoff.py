@@ -42,7 +42,7 @@ def steps(client: TestClient, engagement: str, item: str, *entries: dict[str, An
     for entry in entries:
         response = client.post(
             url(engagement, f"confirmations/{item}/entries"),
-            json={"happened_on": TODAY, "note": "n", **entry},
+            json={"happened_on": TODAY, "note": "n", "recorded_by": "Asha Made-up", **entry},
         )
         assert response.status_code == 201, response.text
 
@@ -52,6 +52,11 @@ def ready(client: TestClient) -> tuple[str, str]:  # noqa: F811
     engagement = engagement_with_bills(client)
     write(client, engagement)
     return engagement, confirmation(client, engagement)
+
+
+def pdf_words(client: TestClient, engagement: str, version: str = "current") -> str:  # noqa: F811
+    data = client.get(url(engagement, f"paper/pdf?version={version}")).content
+    return " ".join(pdf_text(data).split())
 
 
 def blocking(client: TestClient, engagement: str) -> list[str]:  # noqa: F811
@@ -158,9 +163,8 @@ ENOUGH = {"action": "alternative", "outcome": "sufficient"}
         ([SENT], "waiting or a follow-up is not evidence", REPLY),
         ([SENT, FOLLOW_UP], "follow-up is not evidence", REPLY),
         ([SENT, NO_REPLY, FOLLOW_UP], "follow-up is not evidence", REPLY),
-        ([SENT, NO_REPLY, NOT_ENOUGH], "did not give enough evidence", ENOUGH),
     ],
-    ids=["waiting", "follow-up", "follow-up-after-no-reply", "not-enough"],
+    ids=["waiting", "follow-up", "follow-up-after-no-reply"],
 )
 def test_an_awaited_reply_or_weak_other_procedures_keep_signing_blocked(
     client: TestClient,  # noqa: F811
@@ -208,28 +212,68 @@ def test_an_unreliable_reply_blocks_until_other_evidence_is_enough(
     assert sign(client, engagement).status_code == 201
 
 
-def test_a_necessary_reply_blocks_even_with_other_procedures(
+def test_weak_other_procedures_need_the_sa705_impact_written(
+    client: TestClient,  # noqa: F811
+) -> None:
+    engagement, item = ready(client)
+    steps(client, engagement, item, SENT, NO_REPLY, NOT_ENOUGH)
+
+    [block] = blocking(client, engagement)
+    assert "did not give enough evidence" in block and "SA 705 audit report impact" in block
+    assert sign(client, engagement).status_code == 409
+
+    assert (
+        write(
+            client, engagement, "Possible scope limitation (made-up)", kind="sa705_impact"
+        ).status_code
+        == 201
+    )
+
+    assert blocking(client, engagement) == []
+    assert sign(client, engagement).status_code == 201
+    assert "SA 705 audit report impact Possible scope limitation (made-up)" in pdf_words(
+        client, engagement, "signed"
+    )
+
+
+def test_a_necessary_reply_blocks_even_with_other_procedures_until_sa705_is_written(
     client: TestClient,  # noqa: F811
 ) -> None:
     engagement, item = ready(client)
     steps(client, engagement, item, {**SENT, "reply_necessary": True}, NO_REPLY, ENOUGH)
 
     [block] = blocking(client, engagement)
-    assert "paragraph 13" in block and "SA 705" in block
+    assert "SA 705" in block and "marked necessary" in block
     refused = sign(client, engagement)
-    assert refused.status_code == 409 and "paragraph 13" in refused.json()["detail"]
+    assert refused.status_code == 409 and "SA 705" in refused.json()["detail"]
     assert paper(client, engagement)["signatures"] == []
 
+    write(client, engagement, "Made-up impact", kind="sa705_impact")
 
-def test_a_book_difference_blocks_until_a_reason_is_recorded(client: TestClient) -> None:  # noqa: F811
+    assert blocking(client, engagement) == []
+    assert sign(client, engagement).status_code == 201
+
+
+def test_a_book_difference_always_blocks_and_a_reason_does_not_lift_it(
+    client: TestClient,  # noqa: F811
+) -> None:
     engagement = engagement_with(client)
     write(client, engagement)
 
     [block] = blocking(client, engagement)
-    assert "differ from the book balance for the current year" in block
+    assert "do not reconcile to the book balance for the current year" in block
     assert sign(client, engagement).status_code == 409
 
     explain(client, engagement)
+
+    [still] = blocking(client, engagement)
+    assert "A recorded reason does not lift this" in still
+    assert sign(client, engagement).status_code == 409
+    # Only agreement within the allowed difference lifts it.
+    client.put(
+        url(engagement, "settings"),
+        json={"book_tolerance": "1000000", "recorded_by": "Asha Made-up"},
+    )
     assert blocking(client, engagement) == []
     assert sign(client, engagement).status_code == 201
 

@@ -105,6 +105,7 @@ def _out(
         else SelectionOut(
             reason=selection.reason,
             method=selection.method,
+            recorded_by=selection.recorded_by,
             recorded_at=selection.created_at,
         ),
         book_amount=book,
@@ -131,6 +132,7 @@ def _out(
                     # A request saved without a type was positive: the only kind there was.
                     "request_type": (e.request_type or "positive") if e.action == "sent" else None,
                     "only_substantive": e.only_substantive,
+                    "recorded_by": e.recorded_by,
                     "recorded_at": e.created_at,
                 }
             )
@@ -259,6 +261,7 @@ def _add_selection(
         confirmation_id=confirmation_id,
         reason=data.selection_reason,
         method=data.selection_method,
+        recorded_by=data.recorded_by,
     )
     session.add(selection)
     session.flush()
@@ -340,6 +343,7 @@ def add_entry(
             many_small_similar=data.many_small_similar,
             low_exception_rate=data.low_exception_rate,
             no_reason_to_disregard=data.no_reason_to_disregard,
+            recorded_by=data.recorded_by,
         )
     )
     session.flush()

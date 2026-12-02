@@ -40,13 +40,14 @@ def save_settings(
     engagement_id: uuid.UUID,
     day_limits: tuple[int, ...] | None,
     tolerance: Decimal | None,
+    recorded_by: str,
 ) -> Settings:
     """Replaces both settings. None puts a setting back to its default."""
     get_engagement(session, engagement_id, lock=True)
     row = session.get(EngagementSetting, engagement_id)
     previous = STANDARD if row is None else (row.operational_day_limits, row.book_tolerance)
     new_limits = list(day_limits) if day_limits else None
-    record_settings(session, engagement_id, previous, (new_limits, tolerance))
+    record_settings(session, engagement_id, previous, (new_limits, tolerance), recorded_by)
     if row is None:
         row = EngagementSetting(engagement_id=engagement_id)
         session.add(row)

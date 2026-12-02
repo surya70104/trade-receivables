@@ -228,17 +228,24 @@ class _Writer:
         self.gap()
 
 
-def _who(signatures: Sequence[SignatureOut]) -> tuple[str, str]:
-    """(preparer, reviewer) from the signature records, oldest first. They are printed beside
-    the saved copy: the reviewer signs after it is saved."""
-    preparer, reviewer = "Not signed", "Not reviewed"
+def _who(signatures: Sequence[SignatureOut]) -> tuple[str, str, str]:
+    """(preparer, reviewer, quality reviewer) from the signature records, oldest first. They
+    are printed beside the saved copy: the others sign after it is saved."""
+    preparer, reviewer, quality = "Not signed", "Not reviewed", "No quality review"
     for signature in signatures:
         if signature.action == "prepared":
             preparer = f"{signature.name} ({NAME_NOTE})"
+        elif signature.action in ("quality_approved", "quality_returned"):
+            done = (
+                "approved" if signature.action == "quality_approved" else "returned, not approved"
+            )
+            quality = f"{signature.name} ({NAME_NOTE}): {done}"
+        elif signature.action == "unlocked":
+            quality = f"Unlocked after approval by {signature.name} ({NAME_NOTE})"
         else:
             result = "approved" if signature.action == "approved" else "returned, not approved"
             reviewer = f"{signature.name} ({NAME_NOTE}): {result}"
-    return preparer, reviewer
+    return preparer, reviewer, quality
 
 
 def _header(out: _Writer, content: dict[str, Any], signatures: Sequence[SignatureOut]) -> None:
@@ -257,11 +264,20 @@ def _header(out: _Writer, content: dict[str, Any], signatures: Sequence[Signatur
     # .get: a copy signed before these existed has neither.
     framework = content.get("accounting_framework")
     reported = content.get("report_date")
+    for kind, label in (
+        ("materiality", "Materiality"),
+        ("performance_materiality", "Performance materiality"),
+    ):
+        saved_amount = content.get(kind)
+        out.add(f"{label}: {money(saved_amount['body']) if saved_amount else 'not recorded'}")
+    risk = content.get("risk_assessment")
+    out.add(f"Risk assessment: {risk['body'] if risk else 'not recorded'}")
     out.add(f"Accounting framework: {framework['body'] if framework else 'not recorded'}")
     out.add(f"Report date: {day(reported['body']) if reported else 'not recorded'}")
-    preparer, reviewer = _who(signatures)
+    preparer, reviewer, quality = _who(signatures)
     out.add(f"Preparer: {preparer}")
     out.add(f"Reviewer: {reviewer}")
+    out.add(f"Quality reviewer: {quality}")
     # Before the longer text, so a reader learns on page 1 what is unfinished.
     out.add("Pending matters", "sub")
     for item in content["open_items"]:
@@ -707,6 +723,10 @@ def _conclusion(out: _Writer, content: dict[str, Any], signed: bool) -> None:
             out.add(saved["body"] if saved else "Not recorded.")
             if saved:
                 out.add(f"Saved by {saved['saved_by']} ({NAME_NOTE}).", "small")
+    impact = content.get("sa705_impact")
+    if impact:
+        out.add("SA 705 audit report impact", "sub")
+        out.add(impact["body"])
     out.add("Unfinished items shown by this paper", "sub")
     if not content["open_items"]:
         out.add("None found by the module. This does not show that the work is complete.")
@@ -719,6 +739,12 @@ def _status_line(signatures: Sequence[SignatureOut]) -> str:
     if not signatures:
         return "DRAFT - NOT SIGNED"
     last = signatures[-1]
+    if last.action == "quality_approved":
+        return "Signed, approved and quality reviewed (typed names, identity not checked)"
+    if last.action == "quality_returned":
+        return "RETURNED BY THE QUALITY REVIEWER - NOT APPROVED"
+    if last.action == "unlocked":
+        return "UNLOCKED AFTER APPROVAL - the paper may have changed since this copy"
     if last.action == "approved":
         return "Signed and approved (typed names, identity not checked)"
     if last.action == "returned":

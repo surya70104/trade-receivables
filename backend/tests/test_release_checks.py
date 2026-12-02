@@ -124,7 +124,13 @@ def test_texts_responses_and_confirmation_steps_have_ceilings(
     assert [write(client, engagement).status_code for _ in range(2)] == [201, 409]
 
     flag = get(client, engagement, "exceptions")["exceptions"][0]
-    body = {"bill_id": flag["bill_id"], "code": flag["code"], "status": "reviewed", "note": "n"}
+    body = {
+        "bill_id": flag["bill_id"],
+        "code": flag["code"],
+        "status": "reviewed",
+        "note": "n",
+        "recorded_by": "Asha Made-up",
+    }
     posted = [client.post(url(engagement, "exception-responses"), json=body) for _ in range(2)]
     assert [r.status_code for r in posted] == [201, 409]
 
@@ -132,7 +138,7 @@ def test_texts_responses_and_confirmation_steps_have_ceilings(
         url(engagement, "confirmations"), json={"party_code": "C001", **CHOICE}
     ).json()["id"]
     entries = url(engagement, f"confirmations/{item}/entries")
-    step = {"happened_on": date.today().isoformat(), "note": "n"}
+    step = {"happened_on": date.today().isoformat(), "note": "n", "recorded_by": "Asha Made-up"}
     sent = {
         "action": "sent",
         "reply_necessary": False,

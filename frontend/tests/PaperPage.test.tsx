@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { App } from "../src/App";
@@ -10,6 +10,9 @@ const PAPER = `GET /api/engagements/${ID}/paper`;
 const TEXTS = `POST /api/engagements/${ID}/paper/texts`;
 const SIGN = `POST /api/engagements/${ID}/paper/sign`;
 const REVIEW = `POST /api/engagements/${ID}/paper/review`;
+const QUALITY = `POST /api/engagements/${ID}/paper/quality-review`;
+const UNLOCK = `POST /api/engagements/${ID}/paper/unlock`;
+const TEXTS_URL = `POST /api/engagements/${ID}/paper/texts`;
 const PREVIEW = `GET /api/engagements/${ID}/paper/ai-preview`;
 const DRAFT = `POST /api/engagements/${ID}/paper/ai-draft`;
 
@@ -327,6 +330,94 @@ describe("working paper screen", () => {
     expect(screen.getByLabelText(/Discussions of significant matters/)).toHaveValue("");
     expect(screen.getByLabelText(/Information that disagrees/)).toHaveValue("");
     expect(screen.getByText(/not a complete list of significant matters/)).toBeInTheDocument();
+  });
+
+  it("lets the quality reviewer sign after the reviewer, and shows the lock", async () => {
+    const approved = paper({
+      state: "approved",
+      signatures: [signature("approved", 2, "Ravi"), signature("prepared", 1, "Asha")],
+    });
+    const done = paper({
+      state: "quality_approved",
+      signatures: [
+        signature("quality_approved", 3, "Meera"),
+        signature("approved", 2, "Ravi"),
+        signature("prepared", 1, "Asha"),
+      ],
+    });
+    const server = open({ [PAPER]: () => answer(approved), [QUALITY]: () => answer(done, 201) });
+    await screen.findByRole("group", { name: "Quality review" });
+    expect(screen.getByText("This paper is approved and locked")).toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: "Sign as preparer" })).not.toBeInTheDocument();
+    type(/Quality reviewer's name/, "Meera");
+    fireEvent.click(screen.getByLabelText("I have read the approved signed copy."));
+
+    click("Quality approve");
+    expect(await screen.findByText("Write what you reviewed before approving.")).toBeInTheDocument();
+    expect(server.sent(QUALITY)).toHaveLength(0);
+    type(/What you reviewed as quality reviewer/, "Cards and the signed PDF");
+    click("Quality approve");
+
+    expect(await screen.findByText("Quality review approved.")).toBeInTheDocument();
+    expect(JSON.parse(String(server.sent(QUALITY)[0]?.init?.body))).toEqual({
+      approved_id: 2,
+      name: "Meera",
+      decision: "approved",
+      note: "",
+      reviewed: "Cards and the signed PDF",
+      confirm: true,
+    });
+    expect(screen.getByText("Approved by quality reviewer:")).toBeInTheDocument();
+  });
+
+  it("unlocks only with a name, a tick and a reason", async () => {
+    const locked = paper({
+      state: "quality_approved",
+      signatures: [
+        signature("quality_approved", 3, "Meera"),
+        signature("approved", 2, "Ravi"),
+        signature("prepared", 1, "Asha"),
+      ],
+    });
+    const opened = paper({
+      state: "unlocked",
+      signatures: [signature("unlocked", 4, "Ravi"), ...locked.signatures],
+    });
+    const server = open({ [PAPER]: () => answer(locked), [UNLOCK]: () => answer(opened, 201) });
+    await screen.findByRole("group", { name: "Unlock" });
+
+    click("Unlock the paper");
+    expect(await screen.findByText("Type your name and tick the box.")).toBeInTheDocument();
+    type(/Your name to unlock/, "Ravi");
+    fireEvent.click(screen.getByLabelText("I am unlocking this approved paper."));
+    click("Unlock the paper");
+    expect(await screen.findByText("Say why the paper is being unlocked.")).toBeInTheDocument();
+    expect(server.sent(UNLOCK)).toHaveLength(0);
+    type(/Reason for unlocking/, "A figure was wrong");
+    click("Unlock the paper");
+
+    expect(await screen.findByText(/Paper unlocked/)).toBeInTheDocument();
+    expect(JSON.parse(String(server.sent(UNLOCK)[0]?.init?.body))).toEqual({
+      name: "Ravi",
+      reason: "A figure was wrong",
+      confirm: true,
+    });
+  });
+
+  it("saves materiality as typed, and the risk assessment", async () => {
+    const server = open({ [TEXTS_URL]: () => answer(paper(), 201) });
+    await ready();
+    type("Materiality (in rupees)", "150000.00");
+    type("Your name, to save the materiality (in rupees)", "Asha");
+    click("Save materiality (in rupees)");
+    await waitFor(() => expect(server.sent(TEXTS_URL)).toHaveLength(1));
+    expect(JSON.parse(String(server.sent(TEXTS_URL)[0]?.init?.body))).toEqual({
+      kind: "materiality",
+      body: "150000.00",
+      saved_by: "Asha",
+    });
+    expect(screen.getByLabelText("Risk assessment")).toBeInTheDocument();
+    expect(screen.getByLabelText("Performance materiality (in rupees)")).toBeInTheDocument();
   });
 
   it("shows no paper when loading fails", async () => {

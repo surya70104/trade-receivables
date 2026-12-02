@@ -16,6 +16,7 @@ from pydantic import (
 
 from oak_receivables.schemas.ageing import PROVISIONAL
 from oak_receivables.schemas.engagements import PeriodKind
+from oak_receivables.schemas.names import RecorderName
 from oak_receivables.services.values import read_amount
 
 ResponseStatus = Literal["follow_up", "reviewed"]
@@ -29,8 +30,9 @@ class ResponseSave(BaseModel):
     code: str = Field(pattern=r"^E0[1-8]$")
     status: ResponseStatus
     note: Note
+    recorded_by: RecorderName
 
-    @field_validator("note")
+    @field_validator("note", "recorded_by")
     @classmethod
     def _storable(cls, value: str) -> str:
         if "\x00" in value:
@@ -41,6 +43,7 @@ class ResponseSave(BaseModel):
 class ResponseOut(BaseModel):
     status: ResponseStatus
     note: str
+    recorded_by: str | None = None
     created_at: datetime
 
 
@@ -108,11 +111,6 @@ class Check(BaseModel):
     difference: Decimal | None = None
     allowed_difference: Decimal | None = None
     note: str | None = None
-
-
-RecorderName = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
-]
 
 
 class ReasonSave(BaseModel):

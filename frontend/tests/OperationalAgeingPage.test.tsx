@@ -132,6 +132,7 @@ describe("operational ageing screen", () => {
 
     expect(await screen.findByText("Day ranges saved.")).toBeInTheDocument();
     expect(JSON.parse(String(server.sent(PUT)[0]?.init?.body))).toEqual({
+      recorded_by: "Asha Made-up",
       operational_day_limits: [45, 100],
       book_tolerance: "2.50",
     });
@@ -149,7 +150,9 @@ describe("operational ageing screen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use standard ranges" }));
 
     expect(await screen.findByText("Day ranges saved.")).toBeInTheDocument();
-    expect(server.sent(PUT)[0]?.init?.body).toBe('{"book_tolerance":"2.50"}');
+    expect(server.sent(PUT)[0]?.init?.body).toBe(
+      '{"book_tolerance":"2.50","recorded_by":"Asha Made-up"}',
+    );
     expect(screen.getByLabelText("Last day of each range")).toHaveValue("30, 60, 90, 180, 365");
   });
 
