@@ -10,6 +10,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, Query, Response, UploadFile
+from pydantic import ValidationError
 
 from oak_receivables.api.deps import SessionDep
 from oak_receivables.errors import BadRequest
@@ -33,6 +34,26 @@ from oak_receivables.services.uploads import save_upload
 from oak_receivables.services.workbook import MAX_FILE_BYTES
 
 router = APIRouter()
+
+FIELD_NAMES = {
+    "reference": "Engagement reference",
+    "client_name": "Client name",
+    "current_reporting_date": "Current year-end",
+    "prior_reporting_date": "Previous year-end",
+    "amount": "Book balance",
+    "recorded_by": "Your name",
+}
+
+
+def _plain(problem: ValidationError) -> str:
+    """The reasons in plain words, without pydantic's technical details."""
+    reasons: list[str] = []
+    for found in problem.errors():
+        text = str(found["msg"]).removeprefix("Value error, ")
+        name = FIELD_NAMES.get(str(found["loc"][-1])) if found["loc"] else None
+        reasons.append(f"{name}: {text}." if name else f"{text[:1].upper()}{text[1:]}.")
+    return " ".join(reasons)
+
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -80,7 +101,9 @@ def create_engagement_with_data(
             raise ValueError("a previous year book balance needs a previous year-end")
         current_set = BookBalanceSet(amount=current, recorded_by=recorded_by) if current else None
         prior_set = BookBalanceSet(amount=prior, recorded_by=recorded_by) if prior else None
-    except ValueError as problem:  # pydantic's ValidationError is one
+    except ValidationError as problem:
+        raise BadRequest(f"Nothing was saved. {_plain(problem)}") from None
+    except ValueError as problem:
         raise BadRequest(f"Nothing was saved. {problem}") from None
     engagement = service.create_engagement(session, data)
     if current_set is not None:

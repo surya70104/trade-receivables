@@ -113,3 +113,17 @@ def test_a_balance_needs_a_name(client: TestClient, app_connection: Connection) 
 
     assert response.status_code in (400, 422)
     assert count(app_connection, reference) == 0
+
+
+def test_a_refusal_is_in_plain_words(client: TestClient) -> None:  # noqa: F811
+    response = create(
+        client,
+        f"ONE-{uuid.uuid4()}",
+        current_reporting_date="2025-03-31",
+        prior_reporting_date="2026-03-31",
+    )
+
+    assert response.status_code == 400
+    message = response.json()["detail"]
+    assert message == "Nothing was saved. The prior year must end before the current year."
+    assert "pydantic" not in message and "input_value" not in message
