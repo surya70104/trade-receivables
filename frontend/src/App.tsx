@@ -33,7 +33,7 @@ function ActorBox({ dark }: { dark: boolean }) {
 function Header() {
   return (
     <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-6 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-8 py-3">
         <a href="#/" className="text-lg font-semibold hover:underline">
           Trade Receivables
         </a>
@@ -47,7 +47,7 @@ function Header() {
 function HomeHeader() {
   return (
     <header className="bg-slate-900 text-white shadow-md">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-8 py-3.5">
         <a href="#/" className="flex items-center gap-3 text-lg font-semibold tracking-tight">
           <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-green-300 text-green-950">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor">
@@ -64,15 +64,11 @@ function HomeHeader() {
 
 export function App() {
   const route = useRoute();
-  // The tables need more room than the forms.
-  const narrow = ["engagements", "engagement", "not-found"].includes(route.name);
-  const width = narrow ? "max-w-4xl" : "max-w-7xl";
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {route.name === "engagements" ? <HomeHeader /> : <Header />}
-      <main
-        className={`mx-auto px-6 ${route.name === "engagements" ? "max-w-6xl py-8" : `${width} py-6`}`}
-      >
+      {/* The screens use the whole width, with an even margin on both sides. */}
+      <main className={`px-8 ${route.name === "engagements" ? "py-8" : "py-6"}`}>
         {route.name === "engagements" && <EngagementsPage />}
         {/* The key clears forms and messages when a different engagement is opened. */}
         {route.name === "engagement" && <EngagementPage key={route.id} id={route.id} />}
