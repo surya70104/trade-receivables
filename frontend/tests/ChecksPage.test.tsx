@@ -86,7 +86,7 @@ describe("total checks screen", () => {
 
     const current = await table();
 
-    expect(screen.getByText("Provisional: not confirmed by a CA.")).toBeInTheDocument();
+    expect(screen.queryByText("Provisional: not confirmed by a CA.")).not.toBeInTheDocument();
     expect(screen.getByText(/does not show the data is correct/)).toBeInTheDocument();
     expect(current.getByRole("row", { name: /C1/ })).toHaveTextContent("Passed");
     expect(current.getByRole("row", { name: /C3/ })).toHaveTextContent("Failed");

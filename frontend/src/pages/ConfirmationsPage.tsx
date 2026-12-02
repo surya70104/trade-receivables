@@ -7,7 +7,6 @@ import { ConfirmationCard } from "../components/ConfirmationCard";
 import { EngagementHeading } from "../components/EngagementHeading";
 import { CARD, INPUT, Loading, Success } from "../components/Messages";
 import { Pager } from "../components/Pager";
-import { ProvisionalBanner } from "../components/ProvisionalBanner";
 import { formatDate, formatMoney } from "../format";
 import { type Route, href } from "../router";
 import { useLoad } from "../useLoad";
@@ -62,7 +61,6 @@ export function ConfirmationsPage({ view }: { view: View }) {
   return (
     <div className="space-y-4">
       <EngagementHeading engagement={engagement.data} title="Confirmations (SA 505)" />
-      <ProvisionalBanner what="The statuses and steps are test choices based on SA 505." />
       <p className="text-sm text-slate-600">
         This screen records what you did. It does not send anything. It records positive requests (a
         reply in every case) and negative requests (a reply only if the customer disagrees). It changes no amount,

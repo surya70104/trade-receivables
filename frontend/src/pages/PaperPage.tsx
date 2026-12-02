@@ -16,7 +16,6 @@ import {
   Loading,
   Success,
 } from "../components/Messages";
-import { ProvisionalBanner } from "../components/ProvisionalBanner";
 import { YEAR_NAME, formatDate, formatMoney } from "../format";
 import {
   type AiPreview,
@@ -1013,7 +1012,6 @@ export function PaperPage({ id }: { id: string }) {
   return (
     <div className="space-y-4">
       <EngagementHeading engagement={engagement.data} title="Working paper" />
-      <ProvisionalBanner what="The sections, wording and sign-off steps are test choices." />
       <button
         type="button"
         className={BUTTON_PLAIN}

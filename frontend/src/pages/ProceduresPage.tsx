@@ -15,7 +15,6 @@ import {
   Loading,
   Success,
 } from "../components/Messages";
-import { ProvisionalBanner } from "../components/ProvisionalBanner";
 import { formatDate } from "../format";
 import {
   type Outcome,
@@ -411,7 +410,6 @@ export function ProceduresPage({ id }: { id: string }) {
   return (
     <div className="space-y-4">
       <EngagementHeading engagement={engagement.data} title="Procedure cards" />
-      <ProvisionalBanner what="The card layout is a test choice." />
       <p className="text-sm text-slate-600">
         One card for each audit test you ran. Saved versions cannot be edited or deleted; a change
         adds a new version. Names are typed and not checked. The tests the module runs itself get their

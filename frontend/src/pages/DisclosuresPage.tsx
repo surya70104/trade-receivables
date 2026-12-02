@@ -7,7 +7,6 @@ import { LoadFailed, TD, TH } from "../components/AgeingParts";
 import { EngagementHeading } from "../components/EngagementHeading";
 import { TextField, Tick } from "../components/Fields";
 import { BUTTON, CARD, ErrorMessage, Loading } from "../components/Messages";
-import { ProvisionalBanner } from "../components/ProvisionalBanner";
 import {
   CATEGORY_NAME,
   type Category,
@@ -176,7 +175,6 @@ export function DisclosuresPage({ id }: { id: string }) {
   return (
     <div className="space-y-5">
       <EngagementHeading engagement={engagement.data} title="Loss allowance and related parties" />
-      <ProvisionalBanner what="These records are typed by the auditor and not checked." />
       {data.error !== null && <LoadFailed error={data.error} onRetry={data.retry} />}
       {!data.data && data.error === null && <Loading what="the records" />}
       {data.data && (

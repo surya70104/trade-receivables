@@ -63,7 +63,7 @@ describe("customer summary", () => {
 
     const row = await screen.findByRole("row", { name: /C001/ });
 
-    expect(screen.getByText("Provisional: not confirmed by a CA.")).toBeInTheDocument();
+    expect(screen.queryByText("Provisional: not confirmed by a CA.")).not.toBeInTheDocument();
     expect(screen.getByText("Current year, ended 31 Mar 2026")).toBeInTheDocument();
     expect(screen.getByText("Previous year, ended 31 Mar 2025")).toBeInTheDocument();
     const cells = within(row)

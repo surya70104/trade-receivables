@@ -4,7 +4,6 @@ import { type CustomerAmounts, type PartySummary, getEngagement, getPartySummary
 import { EngagementHeading } from "../components/EngagementHeading";
 import { BUTTON_PLAIN, CARD, ErrorMessage, Loading } from "../components/Messages";
 import { Pager } from "../components/Pager";
-import { ProvisionalBanner } from "../components/ProvisionalBanner";
 import { YEAR_NAME, formatDate, formatMoney } from "../format";
 import { href } from "../router";
 import { useLoad } from "../useLoad";
@@ -152,7 +151,6 @@ export function CustomersPage({ id, page }: { id: string; page: number }) {
   return (
     <div className="space-y-4">
       <EngagementHeading engagement={engagement.data} title="Customer summary" />
-      <ProvisionalBanner what="The share rule is a test rule." />
       <p className="text-sm text-slate-600">
         Share is a customer's positive net total as a part of all positive customer net totals. A
         zero or negative net total has no share. Rounded shares may not add up to exactly 100%.

@@ -103,7 +103,7 @@ describe("confirmations screen", () => {
 
     const inside = await card();
 
-    expect(screen.getByText("Provisional: not confirmed by a CA.")).toBeInTheDocument();
+    expect(screen.queryByText("Provisional: not confirmed by a CA.")).not.toBeInTheDocument();
     expect(screen.getByText(/does not send anything/)).toBeInTheDocument();
     expect(inside.getByRole("heading")).toHaveTextContent("C001: Made-up Traders");
     expect(inside.getByText("Not chosen")).toBeInTheDocument();

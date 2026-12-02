@@ -64,7 +64,7 @@ describe("exceptions screen", () => {
 
     const inside = await card();
 
-    expect(screen.getByText("Provisional: not confirmed by a CA.")).toBeInTheDocument();
+    expect(screen.queryByText("Provisional: not confirmed by a CA.")).not.toBeInTheDocument();
     expect(inside.getByRole("heading")).toHaveTextContent("E03 Credit balance: 007, bill CR-001");
     expect(inside.getByText("No response")).toBeInTheDocument();
     expect(inside.getByText(/-₹1,500.00/)).toHaveTextContent("ledger not given");

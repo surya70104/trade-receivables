@@ -10,7 +10,6 @@ import {
 import { LoadFailed, NUMBER, TD, TH, YearButtons, amountText } from "../components/AgeingParts";
 import { EngagementHeading } from "../components/EngagementHeading";
 import { CARD, Loading } from "../components/Messages";
-import { ProvisionalBanner } from "../components/ProvisionalBanner";
 import { YEAR_NAME, formatDate, formatMoney } from "../format";
 import { type Route, href } from "../router";
 import { useLoad } from "../useLoad";
@@ -194,7 +193,6 @@ export function StatutoryAgeingPage({ view }: { view: View }) {
   return (
     <div className="space-y-5">
       <EngagementHeading engagement={engagement.data} title="Schedule III ageing" />
-      <ProvisionalBanner what="Not ready for a real audit. Loss allowance and related disclosures are not calculated." />
       <YearButtons
         engagement={engagement.data}
         year={view.year}

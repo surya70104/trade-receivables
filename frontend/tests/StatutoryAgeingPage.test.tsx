@@ -97,7 +97,7 @@ describe("Schedule III screen", () => {
 
     const current = await screen.findByRole("table", { name: "Current trade receivables" });
 
-    expect(screen.getByText("Provisional: not confirmed by a CA.")).toBeInTheDocument();
+    expect(screen.queryByText("Provisional: not confirmed by a CA.")).not.toBeInTheDocument();
     expect(screen.getByText(/Loss allowance and related disclosures are not/)).toBeInTheDocument();
     const row = within(current).getByRole("row", { name: /Undisputed - considered good/ });
     expect(

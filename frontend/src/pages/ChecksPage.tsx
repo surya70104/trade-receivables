@@ -6,7 +6,6 @@ import { LoadFailed, NUMBER, TD, TH } from "../components/AgeingParts";
 import { DifferenceReasons } from "../components/DifferenceReasons";
 import { EngagementHeading } from "../components/EngagementHeading";
 import { CARD, Loading } from "../components/Messages";
-import { ProvisionalBanner } from "../components/ProvisionalBanner";
 import { ToleranceCard } from "../components/ToleranceCard";
 import { YEAR_NAME, formatDate, formatMoney } from "../format";
 import { useLoad } from "../useLoad";
@@ -119,7 +118,6 @@ export function ChecksPage({ id }: { id: string }) {
   return (
     <div className="space-y-5">
       <EngagementHeading engagement={engagement.data} title="Total checks" />
-      <ProvisionalBanner what="These checks are test rules." />
       {checks.error !== null && <LoadFailed error={checks.error} onRetry={checks.retry} />}
       {!checks.data && checks.error === null && <Loading what="the checks" />}
       {checks.data && (

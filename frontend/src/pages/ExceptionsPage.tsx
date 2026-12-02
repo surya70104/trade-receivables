@@ -5,7 +5,6 @@ import { EngagementHeading } from "../components/EngagementHeading";
 import { FlagCard } from "../components/FlagCard";
 import { CARD, INPUT, Loading } from "../components/Messages";
 import { Pager } from "../components/Pager";
-import { ProvisionalBanner } from "../components/ProvisionalBanner";
 import { YEAR_NAME, formatMoney } from "../format";
 import { type Route, href } from "../router";
 import { useLoad } from "../useLoad";
@@ -78,7 +77,6 @@ export function ExceptionsPage({ view }: { view: View }) {
   return (
     <div className="space-y-4">
       <EngagementHeading engagement={engagement.data} title="Exceptions" />
-      <ProvisionalBanner what="These flags are test rules. A flag does not by itself mean there is an error." />
       <p className="text-sm text-slate-600">
         A response records your note. It does not remove the flag or change any amount, check or
         Schedule III result. Earlier responses are kept. No name is recorded, because there is no
