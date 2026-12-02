@@ -103,7 +103,7 @@ export interface PaperContent {
   discussions?: PaperText | null;
   inconsistencies?: PaperText | null;
   scope: PaperText | null;
-  objective: { objective: string; standards: string[]; note: string };
+  objective: { objective: string; standards: string[] };
   tie_out: { years: { kind: Year; checks: { result: string }[] }[] };
   procedures: Procedure[];
   automatic_procedures: {

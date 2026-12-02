@@ -307,7 +307,6 @@ def _objective(out: _Writer, content: dict[str, Any]) -> None:
     out.add("Standards referred to", "sub")
     for line in part["standards"]:
         out.add(f"- {line}")
-    out.add(part["note"])
 
 
 def _tie_out(out: _Writer, content: dict[str, Any]) -> None:

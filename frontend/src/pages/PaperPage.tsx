@@ -819,7 +819,6 @@ function Document({ id, first }: { id: string; first: Paper }) {
             <li key={line}>{line}</li>
           ))}
         </ul>
-        <p className="text-sm text-slate-600">{content.objective.note}</p>
       </Section>
       <Section number={3} title={title(2)}>
         <p className="text-sm">

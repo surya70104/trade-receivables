@@ -46,7 +46,7 @@ const content = (changes: Record<string, unknown> = {}) => ({
   ageing_method: ["Made-up age rule"],
   report_date: null,
   scope: null,
-  objective: { objective: "To record the work.", standards: ["SA 505"], note: "Not confirmed." },
+  objective: { objective: "To record the work.", standards: ["SA 505"] },
   tie_out: { years: [{ kind: "current", checks: [{ result: "passed" }, { result: "failed" }] }] },
   procedures: [],
   automatic_procedures: [

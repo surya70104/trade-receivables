@@ -56,7 +56,7 @@ from oak_receivables.services.statutory_report import statutory_ageing
 # More rows than the upload limit allows, so every row is included.
 EVERY_ROW = 1_000_000
 TOP_CUSTOMERS = 10
-FORMAT = 8
+FORMAT = 9
 
 PROVISIONAL_NOTE = (
     "PROVISIONAL TEST VERSION. The rules and wording are not confirmed by a CA. Not for a real "
@@ -74,10 +74,6 @@ STANDARDS = [
     "Schedule III to the Companies Act, 2013, Division II: trade receivables ageing "
     "disclosure, read with the ICAI Guidance Note on Division II (revised January 2022).",
 ]
-STANDARDS_NOTE = (
-    "A CA has not confirmed that these copies are current or that the module applies them "
-    "correctly. This paper does not claim that either standard has been met."
-)
 AGEING_CITATION = (
     "Trade receivables ageing: Schedule III to the Companies Act, 2013, Division II, read "
     "with the ICAI Guidance Note on Division II (revised January 2022)."
@@ -252,7 +248,7 @@ def _build(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
         },
         "ageing_method": list(AGE_METHOD),
         "scope": _text_out(latest_text(session, engagement_id, "scope")),
-        "objective": {"objective": OBJECTIVE, "standards": STANDARDS, "note": STANDARDS_NOTE},
+        "objective": {"objective": OBJECTIVE, "standards": STANDARDS},
         "tie_out": checks,
         "disclosures": read_disclosures(session, engagement_id).model_dump(mode="json"),
         "procedures": cards,
