@@ -26,6 +26,10 @@ def safe_file_name(name: str | None) -> str:
     return cleaned[:200]
 
 
+def _year_name(period: str) -> str:
+    return "previous" if period == "prior" else "current"
+
+
 def save_upload(
     session: Session, engagement_id: uuid.UUID, file_name: str | None, data: bytes
 ) -> UploadOut:
@@ -42,7 +46,13 @@ def save_upload(
 
     periods = periods_of(session, engagement_id)
     missing = [
-        Problem(BILL_SHEET, bill.row, "Period", f"this engagement has no {bill.period} year")
+        Problem(
+            BILL_SHEET,
+            bill.row,
+            "Period",
+            f"this engagement has no {bill.period} year. Add a {_year_name(bill.period)} "
+            f"year-end, or remove the {bill.period} rows from the file",
+        )
         for bill in parsed.bills
         if bill.period not in periods
     ]

@@ -182,7 +182,8 @@ def test_prior_rows_need_a_prior_year(client: TestClient, app_connection: Connec
     response = send(client, engagement, workbook([bill(), bill(Period="prior")]))
 
     assert response.status_code == 422
-    assert "no prior year" in response.json()["problems"][0]["message"]
+    message = response.json()["problems"][0]["message"]
+    assert "no prior year" in message and "Add a previous year-end" in message
     assert saved(app_connection, engagement) == (0, 0, 0)
 
 
