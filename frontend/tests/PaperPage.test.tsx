@@ -166,6 +166,10 @@ describe("working paper screen", () => {
       saved_by: "Asha",
     });
     expect(screen.getByLabelText("Conclusion")).toHaveValue("New words");
+    // A message beside the button, so the save is seen without scrolling to the top.
+    expect(screen.getByText("✓ Saved just now")).toBeInTheDocument();
+    type("Conclusion", "New words, edited");
+    expect(screen.queryByText("✓ Saved just now")).not.toBeInTheDocument();
   });
 
   it("will not sign while typed text is unsaved", async () => {

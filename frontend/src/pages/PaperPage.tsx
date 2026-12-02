@@ -100,6 +100,7 @@ function TextEditor({
 }) {
   const [name, setName] = useState(getActor);
   const action = useAction();
+  const [done, setDone] = useState(false);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void action.run(async () => {
@@ -109,6 +110,7 @@ function TextEditor({
       const paper = await savePaperText(engagementId, kind, text.trim(), name.trim());
       onText(paper.content[kind]?.body ?? "");
       onUpdate(paper, `${label} saved.`);
+      setDone(true);
     });
   };
   return (
@@ -128,7 +130,10 @@ function TextEditor({
         rows={kind === "conclusion" ? 8 : 3}
         max={20000}
         value={text}
-        onChange={onText}
+        onChange={(value) => {
+          setDone(false);
+          onText(value);
+        }}
       />
       <TextField
         id={`${kind}-name`}
@@ -140,6 +145,11 @@ function TextEditor({
       <button type="submit" className={BUTTON_PLAIN} disabled={action.busy}>
         {action.busy ? "Saving…" : `Save ${label.toLowerCase()}`}
       </button>
+      {done && !action.error && (
+        <p role="status" className="text-sm font-medium text-green-800">
+          ✓ Saved just now
+        </p>
+      )}
       <ErrorMessage error={action.error} />
     </form>
   );
@@ -165,6 +175,7 @@ function DetailEditor({
 }) {
   const [name, setName] = useState(getActor);
   const action = useAction();
+  const [done, setDone] = useState(false);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void action.run(async () => {
@@ -174,6 +185,7 @@ function DetailEditor({
       const paper = await savePaperText(engagementId, kind, text.trim(), name.trim());
       onText(paper.content[kind]?.body ?? "");
       onUpdate(paper, `${label} saved.`);
+      setDone(true);
     });
   };
   return (
@@ -189,7 +201,10 @@ function DetailEditor({
           maxLength={200}
           className={INPUT}
           value={text}
-          onChange={(e) => onText(e.target.value)}
+          onChange={(e) => {
+            setDone(false);
+            onText(e.target.value);
+          }}
         />
       </div>
       <TextField
@@ -203,6 +218,11 @@ function DetailEditor({
         {action.busy ? "Saving…" : `Save ${label.toLowerCase()}`}
       </button>
       {saved && <p className="text-xs text-slate-500">Saved by {saved.saved_by} (identity not checked)</p>}
+      {done && !action.error && (
+        <p role="status" className="text-sm font-medium text-green-800">
+          ✓ Saved just now
+        </p>
+      )}
       <ErrorMessage error={action.error} />
     </form>
   );
