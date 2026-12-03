@@ -24,15 +24,14 @@ export interface Engagement {
   uploaded_file_name?: string | null;
 }
 
-export type AuditType = "statutory" | "tax" | "internal" | "stock" | "bank" | "other";
+// Only audits in which trade receivables are examined.
+export type AuditType = "statutory" | "tax" | "internal" | "stock";
 
 export const AUDIT_TYPE_NAME: Record<AuditType, string> = {
   statutory: "Statutory audit",
   tax: "Tax audit",
   internal: "Internal audit",
-  stock: "Stock audit",
-  bank: "Bank audit",
-  other: "Other",
+  stock: "Stock and book-debts audit",
 };
 
 export interface NewEngagement {

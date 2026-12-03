@@ -24,7 +24,8 @@ from oak_receivables.services.values import FIRST_YEAR, LAST_YEAR, read_amount
 PeriodKind = Literal["current", "prior"]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Address = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
-AuditType = Literal["statutory", "tax", "internal", "stock", "bank", "other"]
+# Only audits in which trade receivables are examined. "stock" is the stock and book-debts audit.
+AuditType = Literal["statutory", "tax", "internal", "stock"]
 
 
 def one_year_before(day: date) -> date:

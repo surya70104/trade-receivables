@@ -243,7 +243,7 @@ def test_an_unknown_type_of_audit_is_refused(
 ) -> None:
     reference = f"ONE-{uuid.uuid4()}"
 
-    response = create(client, reference, audit_type="friendly")
+    response = create(client, reference, audit_type="bank")
 
     assert response.status_code == 400
     assert response.json()["detail"].startswith("Nothing was saved. Type of audit:")

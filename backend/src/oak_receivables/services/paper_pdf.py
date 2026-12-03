@@ -252,9 +252,7 @@ AUDIT_TYPE_NAME = {
     "statutory": "Statutory audit",
     "tax": "Tax audit",
     "internal": "Internal audit",
-    "stock": "Stock audit",
-    "bank": "Bank audit",
-    "other": "Other",
+    "stock": "Stock and book-debts audit",
 }
 
 
