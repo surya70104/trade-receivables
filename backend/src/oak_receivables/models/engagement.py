@@ -18,11 +18,23 @@ class Engagement(Base):
         UniqueConstraint("reference"),
         not_blank("reference"),
         not_blank("client_name"),
+        CheckConstraint(
+            "client_address IS NULL OR (btrim(client_address) <> '' "
+            "AND char_length(client_address) <= 500)",
+            name="client_address_valid",
+        ),
+        CheckConstraint(
+            "audit_type IN ('statutory', 'tax', 'internal', 'stock', 'bank', 'other')",
+            name="audit_type_valid",
+        ),
     )
 
     id: Mapped[uuid.UUID] = id_column()
     reference: Mapped[str] = mapped_column(Text, nullable=False)
     client_name: Mapped[str] = mapped_column(Text, nullable=False)
+    # Both empty on engagements created before they were asked for.
+    client_address: Mapped[str | None] = mapped_column(Text)
+    audit_type: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = created_column()
 
 

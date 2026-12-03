@@ -14,6 +14,9 @@ export interface Engagement {
   id: string;
   reference: string;
   client_name: string;
+  // Empty on engagements created before these were asked for.
+  client_address?: string | null;
+  audit_type?: AuditType | null;
   periods: Period[];
   // True while the approved paper is read-only. Only the engagement screen gets it.
   locked?: boolean;
@@ -21,9 +24,22 @@ export interface Engagement {
   uploaded_file_name?: string | null;
 }
 
+export type AuditType = "statutory" | "tax" | "internal" | "stock" | "bank" | "other";
+
+export const AUDIT_TYPE_NAME: Record<AuditType, string> = {
+  statutory: "Statutory audit",
+  tax: "Tax audit",
+  internal: "Internal audit",
+  stock: "Stock audit",
+  bank: "Bank audit",
+  other: "Other",
+};
+
 export interface NewEngagement {
   reference: string;
   client_name: string;
+  client_address?: string;
+  audit_type?: AuditType | "";
   current_reporting_date: string;
   prior_reporting_date: string | null;
 }
@@ -60,6 +76,8 @@ const FIELD_NAMES: Record<string, string> = {
   reference: "Engagement reference",
   client_name: "Client name",
   current_reporting_date: "Current year-end",
+  client_address: "Client address",
+  audit_type: "Type of audit",
   prior_reporting_date: "Previous year-end",
   amount: "Amount",
   file: "File",
@@ -151,6 +169,8 @@ export async function createEngagementWithData(
   form.append("reference", data.reference);
   form.append("client_name", data.client_name);
   form.append("current_reporting_date", data.current_reporting_date);
+  form.append("client_address", (data.client_address ?? "").trim());
+  form.append("audit_type", data.audit_type ?? "");
   if (data.prior_reporting_date) form.append("prior_reporting_date", data.prior_reporting_date);
   form.append("current_book_balance", data.current_book_balance.trim());
   form.append("prior_book_balance", data.prior_book_balance.trim());

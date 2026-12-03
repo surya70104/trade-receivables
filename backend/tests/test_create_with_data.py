@@ -209,3 +209,42 @@ def test_a_not_trade_bill_is_flagged_and_its_nature_is_shown(client: TestClient)
         },
     )
     assert answer.status_code == 201, answer.text
+
+
+def test_the_client_address_and_type_of_audit_are_kept_and_printed(
+    client: TestClient,  # noqa: F811
+) -> None:
+    made = create(
+        client,
+        f"ONE-{uuid.uuid4()}",
+        client_address="12 Made-up Road, Test Nagar",
+        audit_type="statutory",
+    )
+
+    assert made.status_code == 201, made.text
+    engagement = made.json()["id"]
+    shown = client.get(f"/api/engagements/{engagement}").json()
+    assert (shown["client_address"], shown["audit_type"]) == (
+        "12 Made-up Road, Test Nagar",
+        "statutory",
+    )
+    from tests.test_api_paper import pdf_text
+
+    printed = " ".join(
+        pdf_text(client.get(f"/api/engagements/{engagement}/paper/pdf").content).split()
+    )
+    assert "Client address: 12 Made-up Road, Test Nagar" in printed
+    assert "Type of audit: Statutory audit" in printed
+
+
+def test_an_unknown_type_of_audit_is_refused(
+    client: TestClient,  # noqa: F811
+    app_connection: Connection,
+) -> None:
+    reference = f"ONE-{uuid.uuid4()}"
+
+    response = create(client, reference, audit_type="friendly")
+
+    assert response.status_code == 400
+    assert response.json()["detail"].startswith("Nothing was saved. Type of audit:")
+    assert count(app_connection, reference) == 0

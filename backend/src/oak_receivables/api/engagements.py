@@ -42,6 +42,8 @@ FIELD_NAMES = {
     "prior_reporting_date": "Previous year-end",
     "amount": "Book balance",
     "recorded_by": "Your name",
+    "client_address": "Client address",
+    "audit_type": "Type of audit",
 }
 
 
@@ -82,6 +84,8 @@ def create_engagement_with_data(
     current_reporting_date: Annotated[date, Form()],
     recorded_by: Annotated[str, Form()],
     prior_reporting_date: Annotated[date | None, Form()] = None,
+    client_address: Annotated[str, Form()] = "",
+    audit_type: Annotated[str, Form()] = "",
     current_book_balance: Annotated[str, Form()] = "",
     prior_book_balance: Annotated[str, Form()] = "",
     file: Annotated[UploadFile | None, File()] = None,
@@ -94,6 +98,8 @@ def create_engagement_with_data(
             client_name=client_name,
             current_reporting_date=current_reporting_date,
             prior_reporting_date=prior_reporting_date,
+            client_address=client_address.strip() or None,
+            audit_type=audit_type.strip() or None,
         )
         current = current_book_balance.strip()
         prior = prior_book_balance.strip()

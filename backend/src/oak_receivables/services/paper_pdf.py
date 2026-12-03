@@ -248,9 +248,23 @@ def _who(signatures: Sequence[SignatureOut]) -> tuple[str, str, str]:
     return preparer, reviewer, quality
 
 
+AUDIT_TYPE_NAME = {
+    "statutory": "Statutory audit",
+    "tax": "Tax audit",
+    "internal": "Internal audit",
+    "stock": "Stock audit",
+    "bank": "Bank audit",
+    "other": "Other",
+}
+
+
 def _header(out: _Writer, content: dict[str, Any], signatures: Sequence[SignatureOut]) -> None:
     header = content["header"]
     out.add(f"Client: {header['client_name']}")
+    if header.get("client_address"):
+        out.add(f"Client address: {header['client_address']}")
+    if header.get("audit_type"):
+        out.add(f"Type of audit: {AUDIT_TYPE_NAME.get(header['audit_type'], header['audit_type'])}")
     out.add(f"Engagement reference: {header['reference']}")
     out.table(
         ["Year", "Year ended", "Book balance entered"],

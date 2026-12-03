@@ -1,7 +1,7 @@
 // Screen 2: one engagement. Years, book balances, template and upload.
 import { useCallback, useEffect, useState } from "react";
 
-import { type Engagement, getEngagement } from "../api";
+import { AUDIT_TYPE_NAME, type Engagement, getEngagement } from "../api";
 import { BookBalanceCard } from "../components/BookBalanceCard";
 import { ChangeHistoryCard } from "../components/ChangeHistoryCard";
 import { BUTTON_PLAIN, ErrorMessage, Loading } from "../components/Messages";
@@ -94,7 +94,13 @@ export function EngagementPage({ id }: { id: string }) {
             </span>
             <div className="min-w-0 flex-1">
               <h1 className="text-3xl font-semibold tracking-tight break-words">{engagement.client_name}</h1>
-              <p className="text-slate-300">Engagement {engagement.reference}</p>
+              <p className="text-slate-300">
+                Engagement {engagement.reference}
+                {engagement.audit_type && ` · ${AUDIT_TYPE_NAME[engagement.audit_type]}`}
+              </p>
+              {engagement.client_address && (
+                <p className="text-sm text-slate-400">{engagement.client_address}</p>
+              )}
             </div>
             <div className="flex flex-wrap gap-2">
               {engagement.periods.map((period) => (

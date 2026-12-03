@@ -88,6 +88,9 @@ export interface PaperContent {
   header: {
     client_name: string;
     reference: string;
+    // Absent from a copy signed before they existed.
+    client_address?: string | null;
+    audit_type?: string | null;
     periods: { kind: Year; reporting_date: string; book_balance: string | null }[];
   };
   accounting_framework: PaperText | null;

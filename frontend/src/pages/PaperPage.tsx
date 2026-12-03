@@ -3,7 +3,7 @@
 import { getActor } from "../actor";
 import { type FormEvent, type ReactNode, useState } from "react";
 
-import { ApiError, getEngagement } from "../api";
+import { AUDIT_TYPE_NAME, ApiError, type AuditType, getEngagement } from "../api";
 import { LoadFailed } from "../components/AgeingParts";
 import { EngagementHeading } from "../components/EngagementHeading";
 import { TextField, Tick } from "../components/Fields";
@@ -739,6 +739,13 @@ function Document({ id, first }: { id: string; first: Paper }) {
             .join(". ")}
           .
         </p>
+        {(content.header.client_address || content.header.audit_type) && (
+          <p className="text-sm">
+            {content.header.audit_type &&
+              `Type of audit: ${AUDIT_TYPE_NAME[content.header.audit_type as AuditType] ?? content.header.audit_type}. `}
+            {content.header.client_address && `Client address: ${content.header.client_address}.`}
+          </p>
+        )}
         <div>
           <h3 className="text-sm font-medium">Conclusion, stated early (also in section 9)</h3>
           <p className="max-h-40 overflow-auto text-sm whitespace-pre-wrap" data-testid="early-conclusion">

@@ -98,6 +98,8 @@ def describe(session: Session, engagement: Engagement) -> EngagementOut:
         id=engagement.id,
         reference=engagement.reference,
         client_name=engagement.client_name,
+        client_address=engagement.client_address,
+        audit_type=engagement.audit_type,
         periods=[
             PeriodOut(
                 kind=kind,
@@ -117,7 +119,12 @@ def _money(amount: Decimal | None) -> Decimal | None:
 def create_engagement(session: Session, data: EngagementCreate) -> Engagement:
     if session.scalar(select(Engagement.id).where(Engagement.reference == data.reference)):
         raise Conflict("An engagement with this reference already exists.")
-    engagement = Engagement(reference=data.reference, client_name=data.client_name)
+    engagement = Engagement(
+        reference=data.reference,
+        client_name=data.client_name,
+        client_address=data.client_address,
+        audit_type=data.audit_type,
+    )
     session.add(engagement)
     session.flush()
     session.add(

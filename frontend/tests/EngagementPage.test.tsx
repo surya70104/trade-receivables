@@ -100,6 +100,18 @@ describe("engagement home", () => {
     expect(server.sent(BALANCE)).toHaveLength(0);
   });
 
+  it("shows the type of audit and the client address in the banner", async () => {
+    backend({
+      [GET]: () =>
+        answer({ ...ENGAGEMENT, audit_type: "tax", client_address: "12 Made-up Road" }),
+    });
+
+    render(<EngagementPage id={ID} />);
+
+    expect(await screen.findByText(/Tax audit/)).toBeInTheDocument();
+    expect(screen.getByText("12 Made-up Road")).toBeInTheDocument();
+  });
+
   it("says when the engagement does not exist", async () => {
     backend({ [GET]: () => answer({ detail: "There is no engagement with that id." }, 404) });
 

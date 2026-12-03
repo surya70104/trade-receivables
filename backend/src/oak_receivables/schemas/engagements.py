@@ -23,6 +23,8 @@ from oak_receivables.services.values import FIRST_YEAR, LAST_YEAR, read_amount
 
 PeriodKind = Literal["current", "prior"]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Address = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+AuditType = Literal["statutory", "tax", "internal", "stock", "bank", "other"]
 
 
 def one_year_before(day: date) -> date:
@@ -40,11 +42,14 @@ class EngagementCreate(BaseModel):
     client_name: Label
     current_reporting_date: date = Field(examples=["2026-03-31"])
     prior_reporting_date: date | None = Field(default=None, examples=["2025-03-31"])
+    # Asked for on the screen. Optional here, so older callers still work.
+    client_address: Address | None = None
+    audit_type: AuditType | None = None
 
-    @field_validator("reference", "client_name")
+    @field_validator("reference", "client_name", "client_address")
     @classmethod
-    def _storable(cls, value: str) -> str:
-        if "\x00" in value:
+    def _storable(cls, value: str | None) -> str | None:
+        if value is not None and "\x00" in value:
             raise ValueError("contains a character that cannot be stored")
         return value
 
@@ -97,6 +102,8 @@ class EngagementOut(BaseModel):
     id: uuid.UUID
     reference: str
     client_name: str
+    client_address: str | None = None
+    audit_type: AuditType | None = None
     periods: list[PeriodOut]
 
 

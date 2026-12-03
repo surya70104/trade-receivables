@@ -2,6 +2,8 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 
 import {
+  AUDIT_TYPE_NAME,
+  type AuditType,
   type Engagement,
   createEngagementWithData,
   listEngagements,
@@ -14,6 +16,8 @@ import { useAction } from "../useAction";
 const EMPTY = {
   reference: "",
   client_name: "",
+  client_address: "",
+  audit_type: "",
   current: "",
   prior: "",
   current_balance: "",
@@ -48,6 +52,8 @@ function CreateForm({ onClose }: { onClose: () => void }) {
       const made = await createEngagementWithData({
         reference: values.reference,
         client_name: values.client_name,
+        client_address: values.client_address,
+        audit_type: values.audit_type as AuditType | "",
         current_reporting_date: values.current,
         prior_reporting_date: values.prior || null,
         current_book_balance: values.current_balance,
@@ -100,6 +106,40 @@ function CreateForm({ onClose }: { onClose: () => void }) {
       <form onSubmit={(e) => void submit(e)} className="mt-4 grid gap-4 sm:grid-cols-2">
         {field("reference", "Engagement reference", "text", true)}
         {field("client_name", "Client name", "text", true)}
+        <div className="sm:col-span-2">
+          <label htmlFor="client_address" className="block text-sm font-medium text-slate-700">
+            Client address
+          </label>
+          <textarea
+            id="client_address"
+            className={FIELD}
+            rows={2}
+            required
+            maxLength={500}
+            value={values.client_address}
+            onChange={(e) => setValues({ ...values, client_address: e.target.value })}
+          />
+        </div>
+        <div>
+          <label htmlFor="audit_type" className="block text-sm font-medium text-slate-700">
+            Type of audit
+          </label>
+          <select
+            id="audit_type"
+            className={FIELD}
+            required
+            value={values.audit_type}
+            onChange={(e) => setValues({ ...values, audit_type: e.target.value })}
+          >
+            <option value="">Choose…</option>
+            {(Object.keys(AUDIT_TYPE_NAME) as AuditType[]).map((key) => (
+              <option key={key} value={key}>
+                {AUDIT_TYPE_NAME[key]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div aria-hidden="true" className="hidden sm:block" />
         {field("current", "Current year-end", "date", true, undefined, toText(new Date()))}
         {field(
           "prior",

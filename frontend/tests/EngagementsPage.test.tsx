@@ -11,6 +11,8 @@ function fillForm() {
   fireEvent.click(screen.getByRole("button", { name: "Create engagement" }));
   fill("Engagement reference", "DEMO-2");
   fill("Client name", "Another Made-up Client");
+  fill("Client address", "12 Made-up Road");
+  fill("Type of audit", "statutory");
   fill("Current year-end", "2026-03-31");
 }
 
@@ -99,10 +101,23 @@ describe("new engagement", () => {
       reference: "DEMO-2",
       client_name: "Another Made-up Client",
       current_reporting_date: "2026-03-31",
+      client_address: "12 Made-up Road",
+      audit_type: "statutory",
       current_book_balance: "",
       prior_book_balance: "",
       recorded_by: "unused",
     });
+  });
+
+  it("asks for the client address and the type of audit", async () => {
+    backend({ "GET /api/engagements": () => answer([]) });
+    render(<EngagementsPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Create engagement" }));
+
+    expect(screen.getByLabelText("Client address")).toBeRequired();
+    expect(screen.getByLabelText("Type of audit")).toBeRequired();
+    expect(screen.getByRole("option", { name: "Statutory audit" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Tax audit" })).toBeInTheDocument();
   });
 
   it("sends the previous year-end when given", async () => {
