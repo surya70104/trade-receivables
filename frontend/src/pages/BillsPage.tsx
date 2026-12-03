@@ -35,6 +35,31 @@ const AUDIT_COLUMNS: [string, (bill: Bill) => string][] = [
 
 const CELL = "px-3 py-2 align-top";
 
+const NATURE_NAME: Record<string, string> = {
+  goods: "Goods",
+  services: "Services",
+  not_trade: "Not trade",
+};
+
+/** What the bill is for: the nature, and the description in the auditor's words. */
+function Nature({ bill }: { bill: Bill }) {
+  if (!bill.nature && !bill.description) return <span className="text-slate-400">not given</span>;
+  return (
+    <>
+      {bill.nature && (
+        <span
+          className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
+            bill.nature === "not_trade" ? "bg-red-100 text-red-900" : "bg-green-100 text-green-900"
+          }`}
+        >
+          {NATURE_NAME[bill.nature] ?? bill.nature}
+        </span>
+      )}
+      {bill.description && <span className="block">{bill.description}</span>}
+    </>
+  );
+}
+
 function BillTable({ bills, audit }: { bills: Bill[]; audit: boolean }) {
   return (
     <div className={`${CARD} overflow-x-auto p-0`}>
@@ -42,6 +67,7 @@ function BillTable({ bills, audit }: { bills: Bill[]; audit: boolean }) {
         <thead>
           <tr className="border-b border-slate-300">
             <th className={CELL}>Customer</th>
+            <th className={CELL}>What for</th>
             <th className={CELL}>Ledger</th>
             <th className={CELL}>Bill number</th>
             <th className={CELL}>Bill date</th>
@@ -63,6 +89,9 @@ function BillTable({ bills, audit }: { bills: Bill[]; audit: boolean }) {
                 {!bill.in_customer_list && (
                   <span className="block text-amber-800">not in customer list</span>
                 )}
+              </td>
+              <td className={CELL}>
+                <Nature bill={bill} />
               </td>
               <td className={CELL}>{bill.ledger ?? "blank"}</td>
               <td className={CELL}>{bill.bill_number ?? "blank"}</td>

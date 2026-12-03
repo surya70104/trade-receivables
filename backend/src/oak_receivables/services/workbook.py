@@ -23,6 +23,8 @@ from oak_receivables.services.template import (
     CURRENT_STATUS,
     CUSTOMER_COLUMNS,
     CUSTOMER_SHEET,
+    NATURE,
+    OPTIONAL_BILL_COLUMNS,
 )
 from oak_receivables.services.values import (
     ValueRefused,
@@ -79,6 +81,8 @@ class BillRow:
     disputed: bool | None
     credit_quality: str | None
     secured: bool | None
+    nature: str | None = None
+    description: str | None = None
 
 
 @dataclass(frozen=True)
@@ -167,7 +171,7 @@ def _table(
         else:
             positions[index] = found
     for column in columns:
-        if column not in positions.values():
+        if column not in positions.values() and column not in OPTIONAL_BILL_COLUMNS:
             problems.append(Problem(name, 1, column, "column is missing"))
     if len(problems) > before:
         return
@@ -270,6 +274,8 @@ def _read_bills(workbook: Any, problems: list[Problem]) -> list[BillRow]:
             disputed=reader.read("Disputed", read_yes_no),
             credit_quality=reader.read("Credit quality", lambda v: read_choice(v, CREDIT_QUALITY)),
             secured=reader.read("Secured", read_yes_no),
+            nature=reader.read("Nature", lambda v: read_choice(v, NATURE)),
+            description=reader.text("Description"),
         )
         if reader.ok and code is not None:
             bills.append(row)

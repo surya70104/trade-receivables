@@ -59,6 +59,11 @@ class Bill(Base):
             name="credit_quality_valid",
         ),
         exact_money("amount"),
+        CheckConstraint("nature IN ('goods', 'services', 'not_trade')", name="nature_valid"),
+        CheckConstraint(
+            "description IS NULL OR (btrim(description) <> '' AND char_length(description) <= 500)",
+            name="description_valid",
+        ),
     )
 
     id: Mapped[uuid.UUID] = id_column()
@@ -79,6 +84,9 @@ class Bill(Base):
     disputed: Mapped[bool | None] = mapped_column(Boolean)
     credit_quality: Mapped[str | None] = mapped_column(Text)
     secured: Mapped[bool | None] = mapped_column(Boolean)
+    # What the bill is for: goods, services or not_trade. Empty means not given.
+    nature: Mapped[str | None] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
 
 
 class BookBalance(Base):

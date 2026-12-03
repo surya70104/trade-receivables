@@ -28,8 +28,16 @@ BILL_COLUMNS = (
     "Disputed",
     "Credit quality",
     "Secured",
+    "Nature",
+    "Description",
 )
 CUSTOMER_COLUMNS = ("Customer code", "Customer name", "Classification", "Director related")
+
+# What the bill is for. "Not trade" is for amounts that are not trade receivables, such as
+# interest on a fixed deposit, a loan or a deposit: they are flagged for review (E11).
+NATURE = {"goods": "goods", "services": "services", "not trade": "not_trade"}
+# Older files without these two columns are still accepted.
+OPTIONAL_BILL_COLUMNS = frozenset({"Nature", "Description"})
 
 CURRENT_STATUS = {"current": "current", "non-current": "non_current"}
 CREDIT_QUALITY = {
@@ -46,6 +54,7 @@ CHOICES = {
     "Disputed": ("Yes", "No"),
     "Secured": ("Yes", "No"),
     "Director related": ("Yes", "No"),
+    "Nature": ("Goods", "Services", "Not trade"),
 }
 
 # Rows that get cell formats in the blank template. Rows below them are still read.
@@ -61,6 +70,7 @@ FORMATS = {
     "Due date": "DD-MM-YYYY",
     "Transaction date": "DD-MM-YYYY",
     "Classification": TEXT_FORMAT,
+    "Description": TEXT_FORMAT,
 }
 
 INSTRUCTIONS = (
@@ -78,6 +88,10 @@ INSTRUCTIONS = (
     "writing or orally, leave it blank, choose Yes in No due date agreed and give the "
     "Transaction date (when the right to payment became unconditional).",
     "Amounts are before any loss allowance. Classification is your own text.",
+    "Nature: what the bill is for. Goods (for example machinery), Services (for example tax "
+    "audit fees) or Not trade (for example interest on a fixed deposit, a loan or a deposit). "
+    "Not trade rows are flagged for review. Description: your own words, for example "
+    "Machinery or Tax audit fees. Both may be left blank.",
     "No formulas: paste values only. If you paste codes with leading zeros, paste them into "
     "the Text-formatted cells as values.",
     "If any row has an error, the whole file is refused and nothing is saved.",

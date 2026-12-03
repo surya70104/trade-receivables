@@ -22,6 +22,7 @@ export const FLAG_TYPES: [string, string][] = [
   ["E08", "No due date"],
   ["E09", "Book-to-bill mismatch"],
   ["E10", "Unexplained confirmation difference"],
+  ["E11", "Not a trade receivable"],
 ];
 
 /** Exceptions that are not about one bill. They are cleared where they arise. */

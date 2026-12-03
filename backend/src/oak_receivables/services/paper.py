@@ -56,7 +56,7 @@ from oak_receivables.services.statutory_report import statutory_ageing
 # More rows than the upload limit allows, so every row is included.
 EVERY_ROW = 1_000_000
 TOP_CUSTOMERS = 10
-FORMAT = 9
+FORMAT = 10
 
 PROVISIONAL_NOTE = (
     "PROVISIONAL TEST VERSION. The rules and wording are not confirmed by a CA. Not for a real "

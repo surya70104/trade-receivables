@@ -25,6 +25,7 @@ TITLES: dict[str, str] = {
     "E06": "Over 3 years old by bill date",
     "E07": "Audit field missing or conflicting",
     "E08": "No due date",
+    "E11": "Not a trade receivable",
 }
 
 # A missing due date is information, not by itself an error (stage A2, DEC-31).
@@ -101,6 +102,15 @@ def flags(entry: Entry, year: Year, duplicates: set[tuple[str, str]]) -> Iterato
             yield "E08", f"Marked as no due date agreed: confirm it, and {support}."
         else:
             yield "E08", "The due date is blank and it is not confirmed that none was agreed."
+    if bill.nature == "not_trade":
+        what = f" ({bill.description})" if bill.description else ""
+        yield (
+            "E11",
+            (
+                f"Marked Not trade{what}: for example interest on a fixed deposit, a loan or a "
+                "deposit. Check it, and remove it from the file if it is not a trade receivable."
+            ),
+        )
 
 
 def all_items(years: list[Year]) -> list[ExceptionItem]:

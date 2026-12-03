@@ -214,6 +214,8 @@ def list_bills(
                 disputed=bill.disputed,
                 credit_quality=bill.credit_quality,
                 secured=bill.secured,
+                nature=bill.nature,
+                description=bill.description,
             )
             for bill, name in rows
         ],

@@ -142,6 +142,8 @@ class BillOut(BaseModel):
     disputed: bool | None
     credit_quality: str | None
     secured: bool | None
+    nature: str | None = None
+    description: str | None = None
 
 
 class BillPage(BaseModel):

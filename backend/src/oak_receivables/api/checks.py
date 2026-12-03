@@ -31,7 +31,7 @@ def get_exceptions(
     engagement_id: uuid.UUID,
     session: SessionDep,
     period: PeriodKind | None = None,
-    code: Annotated[str | None, Query(pattern=r"^E(0[1-9]|10)$")] = None,
+    code: Annotated[str | None, Query(pattern=r"^E(0[1-9]|1[01])$")] = None,
     limit: Limit = 100,
     offset: Offset = 0,
 ) -> ExceptionPage:
@@ -62,7 +62,7 @@ def get_exception_responses(
     engagement_id: uuid.UUID,
     session: SessionDep,
     bill_id: uuid.UUID,
-    code: Annotated[str, Query(pattern=r"^E0[1-8]$")],
+    code: Annotated[str, Query(pattern=r"^E(0[1-8]|11)$")],
 ) -> ResponseHistory:
     return history(session, engagement_id, bill_id, code)
 

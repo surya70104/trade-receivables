@@ -27,7 +27,7 @@ class ResponseSave(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     bill_id: uuid.UUID
-    code: str = Field(pattern=r"^E0[1-8]$")
+    code: str = Field(pattern=r"^E(0[1-8]|11)$")
     status: ResponseStatus
     note: Note
     recorded_by: RecorderName

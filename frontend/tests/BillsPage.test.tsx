@@ -99,8 +99,23 @@ describe("bills screen", () => {
     expect(row).toHaveTextContent("15 May 2025");
     expect(row).toHaveTextContent("Non-current");
     expect(row).toHaveTextContent("Significant increase in credit risk");
-    // no due date agreed, transaction date and secured
-    expect(within(row).getAllByText("not given")).toHaveLength(3);
+    // what the bill is for, no due date agreed, transaction date and secured
+    expect(within(row).getAllByText("not given")).toHaveLength(4);
+  });
+
+  it("shows what each bill is for, with Not trade marked", async () => {
+    open({
+      [CURRENT]: () =>
+        page([
+          { ...BILL, nature: "services", description: "Tax audit fees" },
+          { ...BILL, id: "b2", bill_number: "FD-1", nature: "not_trade", description: "FD interest" },
+        ]),
+    });
+
+    expect(await screen.findByText("Tax audit fees")).toBeInTheDocument();
+    expect(screen.getByText("Services")).toBeInTheDocument();
+    expect(screen.getByText("Not trade")).toBeInTheDocument();
+    expect(screen.getByText("FD interest")).toBeInTheDocument();
   });
 
   it("switches year without showing the old year's bills meanwhile", async () => {

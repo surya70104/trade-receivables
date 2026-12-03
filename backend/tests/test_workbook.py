@@ -12,7 +12,12 @@ import pytest
 from openpyxl import load_workbook
 
 from oak_receivables.services import workbook as reader
-from oak_receivables.services.template import BILL_COLUMNS, CUSTOMER_COLUMNS, build_template
+from oak_receivables.services.template import (
+    BILL_COLUMNS,
+    CUSTOMER_COLUMNS,
+    OPTIONAL_BILL_COLUMNS,
+    build_template,
+)
 from oak_receivables.services.workbook import FileRefused, parse_workbook
 from tests.excel import CUSTOMER, bill, workbook
 
@@ -94,11 +99,35 @@ def test_a_formula_is_refused(column: str) -> None:
     assert problems(data) == [("Bills", 2, column, "holds a formula; paste the value instead")]
 
 
-@pytest.mark.parametrize("missing", BILL_COLUMNS)
+@pytest.mark.parametrize("missing", [c for c in BILL_COLUMNS if c not in OPTIONAL_BILL_COLUMNS])
 def test_a_missing_bill_column_is_refused(missing: str) -> None:
     columns = tuple(c for c in BILL_COLUMNS if c != missing)
 
     assert ("Bills", 1, missing, "column is missing") in problems(workbook(bill_columns=columns))
+
+
+def test_an_older_file_without_nature_and_description_is_still_read() -> None:
+    columns = tuple(c for c in BILL_COLUMNS if c not in OPTIONAL_BILL_COLUMNS)
+
+    row = parse_workbook(workbook(bill_columns=columns)).bills[0]
+
+    assert (row.nature, row.description) == (None, None)
+
+
+@pytest.mark.parametrize(
+    ("typed", "kept"),
+    [("Goods", "goods"), ("services", "services"), (" Not trade ", "not_trade"), (None, None)],
+)
+def test_the_nature_is_read(typed: str | None, kept: str | None) -> None:
+    row = parse_workbook(workbook([bill(Nature=typed, Description="Tax audit fees")])).bills[0]
+
+    assert (row.nature, row.description) == (kept, "Tax audit fees")
+
+
+def test_an_unknown_nature_is_refused() -> None:
+    found = problems(workbook([bill(Nature="Rent")]))
+
+    assert found == [("Bills", 2, "Nature", "must be one of: goods, services, not trade; or blank")]
 
 
 def test_extra_and_repeated_columns_are_refused() -> None:

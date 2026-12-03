@@ -24,7 +24,7 @@ class ExceptionResponse(Base):
 
     __tablename__ = "exception_response"
     __table_args__ = (
-        CheckConstraint("code ~ '^E0[1-8]$'", name="code_valid"),
+        CheckConstraint("code ~ '^E(0[1-8]|11)$'", name="code_valid"),
         CheckConstraint("status IN ('follow_up', 'reviewed')", name="status_valid"),
         CheckConstraint("btrim(note) <> '' AND char_length(note) <= 2000", name="note_valid"),
     )

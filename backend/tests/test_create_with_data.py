@@ -177,3 +177,35 @@ def test_a_year_end_that_has_not_happened_yet_is_refused(
     assert response.status_code == 400
     assert "has not happened yet" in response.json()["detail"]
     assert count(app_connection, reference) == 0
+
+
+def test_a_not_trade_bill_is_flagged_and_its_nature_is_shown(client: TestClient) -> None:  # noqa: F811
+    rows = [
+        bill(Amount=500, Nature="Goods", Description="Machinery"),
+        bill(Amount=200, Bill_number="FD-1", Nature="Not trade", Description="FD interest"),
+    ]
+    made = create(client, f"ONE-{uuid.uuid4()}", workbook(rows), prior_book_balance="")
+    engagement = made.json()["id"]
+
+    bills = client.get(f"/api/engagements/{engagement}/bills").json()["bills"]
+    flags = client.get(f"/api/engagements/{engagement}/exceptions?code=E11").json()
+
+    assert sorted((b["nature"], b["description"]) for b in bills) == [
+        ("goods", "Machinery"),
+        ("not_trade", "FD interest"),
+    ]
+    assert [(f["code"], f["bill_number"]) for f in flags["exceptions"]] == [("E11", "FD-1")]
+    assert "FD interest" in flags["exceptions"][0]["message"]
+    assert flags["counts"]["E11"] == 1
+
+    answer = client.post(
+        f"/api/engagements/{engagement}/exception-responses",
+        json={
+            "bill_id": flags["exceptions"][0]["bill_id"],
+            "code": "E11",
+            "status": "reviewed",
+            "note": "Interest on a fixed deposit. Removed from the next file.",
+            "recorded_by": "Asha Made-up",
+        },
+    )
+    assert answer.status_code == 201, answer.text

@@ -99,6 +99,8 @@ def save_upload(
                 "disputed": bill.disputed,
                 "credit_quality": bill.credit_quality,
                 "secured": bill.secured,
+                "nature": bill.nature,
+                "description": bill.description,
             }
             for bill in parsed.bills
         ],

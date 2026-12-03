@@ -224,6 +224,9 @@ export interface Bill {
   disputed: boolean | null;
   credit_quality: "good" | "significant_increase" | "impaired" | null;
   secured: boolean | null;
+  // What the bill is for. Missing on older backends; null means not given.
+  nature?: "goods" | "services" | "not_trade" | null;
+  description?: string | null;
 }
 
 export interface BillPage {
