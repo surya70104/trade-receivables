@@ -3,7 +3,6 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 
 import {
   type Engagement,
-  TEMPLATE_URL,
   createEngagementWithData,
   listEngagements,
 } from "../api";
@@ -41,7 +40,6 @@ export function oneYearBefore(text: string): string | undefined {
 
 function CreateForm({ onClose }: { onClose: () => void }) {
   const [values, setValues] = useState(EMPTY);
-  const [file, setFile] = useState<File | null>(null);
   const { run, busy, error } = useAction();
 
   const submit = async (event: FormEvent) => {
@@ -54,10 +52,10 @@ function CreateForm({ onClose }: { onClose: () => void }) {
         prior_reporting_date: values.prior || null,
         current_book_balance: values.current_balance,
         prior_book_balance: values.prior_balance,
-        file,
+        // The bills file is uploaded inside the engagement.
+        file: null,
       });
       setValues(EMPTY);
-      setFile(null);
       window.location.hash = href({ name: "engagement", id: made.id });
     });
   };
@@ -119,33 +117,6 @@ function CreateForm({ onClose }: { onClose: () => void }) {
           "Numbers only, up to 2 decimals. Saved with the name typed at the top.",
         )}
         {field("prior_balance", "Previous year book balance in ₹ (optional)", "text", false)}
-        <div className="sm:col-span-2">
-          <label htmlFor="bills-file" className="block text-sm font-medium text-slate-700">
-            Filled template, .xlsx (optional)
-          </label>
-          <div className="mt-1.5 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 p-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <input
-                id="bills-file"
-                type="file"
-                accept=".xlsx"
-                className="min-w-0 flex-1 cursor-pointer text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-green-100 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-green-900 hover:file:bg-green-200"
-                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-              />
-              <a
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                href={TEMPLATE_URL}
-                download
-              >
-                Download template
-              </a>
-            </div>
-            <p className="mt-3 text-xs text-slate-500">
-              Only an Excel file (.xlsx) made from the template. If any row has an error, nothing
-              is created. Fix the file and try again.
-            </p>
-          </div>
-        </div>
         <div className="space-y-3 sm:col-span-2">
           <button type="submit" className={CREATE} disabled={busy}>
             {busy ? "Creating…" : "Create"}

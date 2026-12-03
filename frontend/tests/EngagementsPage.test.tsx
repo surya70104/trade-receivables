@@ -121,7 +121,7 @@ describe("new engagement", () => {
     expect(form.get("prior_reporting_date")).toBe("2025-03-31");
   });
 
-  it("sends the typed book balances with the typed name, and the chosen file", async () => {
+  it("sends the typed book balances with the typed name, and no file", async () => {
     window.localStorage.setItem("oak_actor", "Asha Made-up");
     const server = backend({
       "GET /api/engagements": () => answer([]),
@@ -132,8 +132,7 @@ describe("new engagement", () => {
     fill(/Previous year-end/, "2025-03-31");
     fill(/Current year book balance/, "150000.00");
     fill(/Previous year book balance/, "90000.50");
-    const file = new File(["x"], "bills.xlsx");
-    fireEvent.change(screen.getByLabelText(/Filled template/), { target: { files: [file] } });
+    expect(screen.queryByLabelText(/Filled template/)).not.toBeInTheDocument();
 
     submit();
 
@@ -142,7 +141,7 @@ describe("new engagement", () => {
     expect(form.get("current_book_balance")).toBe("150000.00");
     expect(form.get("prior_book_balance")).toBe("90000.50");
     expect(form.get("recorded_by")).toBe("Asha Made-up");
-    expect((form.get("file") as File).name).toBe("bills.xlsx");
+    expect(form.get("file")).toBeNull();
   });
 
   it.each([
