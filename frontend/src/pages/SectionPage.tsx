@@ -287,7 +287,7 @@ function RiskMatrix({
   fields: SectionField[];
   missing: Set<string>;
   answers: Answers;
-  onChange: (key: string, value: Answer) => void;
+  onChange: (key: string, value: Answer | ((old: Answer | undefined) => Answer)) => void;
   disabled: boolean;
 }) {
   return (
@@ -303,7 +303,9 @@ function RiskMatrix({
         <tbody className="divide-y divide-slate-200">
           {fields.map((field) => {
             const risk = (answers[field.key] as RiskAnswer | undefined) ?? { level: "", response: "" };
-            const set = (change: Partial<RiskAnswer>) => onChange(field.key, { ...risk, ...change });
+            // Merged with the newest answer, so a level and a response changed together both stay.
+            const set = (change: Partial<RiskAnswer>) =>
+              onChange(field.key, (old) => ({ level: "", response: "", ...(old as RiskAnswer | undefined), ...change }));
             return (
               <tr key={field.key} className="align-top">
                 <th scope="row" className="px-4 py-3 font-medium text-slate-800">
@@ -394,9 +396,9 @@ function Form({
   const answered = needed.filter((f) => isAnswered(f, answers[f.key]));
   const changed = JSON.stringify(answers) !== JSON.stringify(saved);
   const missing = new Set(checked ? needed.filter((f) => !isAnswered(f, answers[f.key])).map((f) => f.key) : []);
-  const set = (key: string, value: Answer) => {
+  const set = (key: string, value: Answer | ((old: Answer | undefined) => Answer)) => {
     setMessage(null);
-    setAnswers((old) => ({ ...old, [key]: value }));
+    setAnswers((old) => ({ ...old, [key]: typeof value === "function" ? value(old[key]) : value }));
   };
 
   const save = (status: "in_progress" | "done") =>

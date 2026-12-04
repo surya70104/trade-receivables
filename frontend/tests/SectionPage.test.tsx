@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { App } from "../src/App";
@@ -140,6 +140,22 @@ describe("planning and completion sections", () => {
     await waitFor(() => expect(server.sent(save("risk_response"))).toHaveLength(1));
     expect(body(server, "risk_response").answers).toEqual({
       existence: { level: "high", response: "Confirm balances." },
+    });
+  });
+
+  it("keeps both the level and the response when they change together", async () => {
+    const server = open("risk_response", { [save("risk_response")]: () => answer(list(), 201) });
+    await screen.findByRole("heading", { name: "Risks and planned response" });
+
+    act(() => {
+      within(screen.getByRole("radiogroup", { name: "Cut-off risk" })).getByRole("radio", { name: "medium" }).click();
+      fireEvent.change(screen.getByLabelText("Cut-off planned response"), { target: { value: "Test cut-off." } });
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save as in progress" }));
+
+    await waitFor(() => expect(server.sent(save("risk_response"))).toHaveLength(1));
+    expect(body(server, "risk_response").answers).toEqual({
+      cut_off: { level: "medium", response: "Test cut-off." },
     });
   });
 
