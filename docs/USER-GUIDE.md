@@ -24,6 +24,18 @@ year-end and, if there is one, the previous year-end.
 Then enter the **book balance** for each year: the trade receivables total in the company's
 accounts, before any loss allowance. Without it, one total check cannot run.
 
+### Planning and completion sections
+
+The engagement screen is grouped in three phases: **1 Planning**, **2 Execution** and
+**3 Completion and conclusion**. Planning has five sections (engagement acceptance, engagement
+letter, understanding the entity, materiality, risks and planned response); completion has
+two (receipts after the year-end, management representation).
+
+Open a section, answer the questions and press **Save as in progress** or **Save and mark
+done**. Marking done needs every required answer; unanswered ones are marked "Answer needed".
+Every save is kept, with the typed name and time. Materiality and the risk assessment are now
+entered here; the working paper shows them.
+
 ### 2. Upload the bills
 
 1. Press **Download Excel template**.

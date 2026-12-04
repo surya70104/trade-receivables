@@ -85,6 +85,8 @@ type Year = "current" | "prior";
 /** Only the parts of the paper this screen shows. The PDF prints all of it. */
 export interface PaperContent {
   sections: string[];
+  // Absent from a copy signed before the planning and completion sections existed.
+  phases?: { planning: PaperPhaseSection[]; completion: PaperPhaseSection[] };
   header: {
     client_name: string;
     reference: string;
@@ -294,4 +296,14 @@ export async function getAiPreview(id: string): Promise<AiPreview> {
   const body = await request(`${engagementPath(id)}/paper/ai-preview`);
   if (!isObject(body) || !isObject(body.data)) throw unreadable();
   return body as unknown as AiPreview;
+}
+
+export interface PaperPhaseSection {
+  key: string;
+  title: string;
+  standard: string;
+  status: "done" | "in_progress" | "not_started";
+  recorded_by: string | null;
+  recorded_at: string | null;
+  lines: [string, string][];
 }

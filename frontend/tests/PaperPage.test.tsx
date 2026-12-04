@@ -416,20 +416,61 @@ describe("working paper screen", () => {
     });
   });
 
-  it("saves materiality as typed, and the risk assessment", async () => {
-    const server = open({ [TEXTS_URL]: () => answer(paper(), 201) });
-    await ready();
-    type("Materiality (in rupees)", "150000.00");
-    type("Your name, to save the materiality (in rupees)", "Asha");
-    click("Save materiality (in rupees)");
-    await waitFor(() => expect(server.sent(TEXTS_URL)).toHaveLength(1));
-    expect(JSON.parse(String(server.sent(TEXTS_URL)[0]?.init?.body))).toEqual({
-      kind: "materiality",
-      body: "150000.00",
-      saved_by: "Asha",
+  it("shows materiality and risk as recorded in Planning, with links to change them", async () => {
+    open({
+      [PAPER]: () =>
+        answer(
+          paper({
+            content: content({
+              materiality: text("150000.00"),
+              risk_assessment: text("Medium risk. Made-up."),
+            }),
+          }),
+        ),
     });
-    expect(screen.getByLabelText("Risk assessment")).toBeInTheDocument();
-    expect(screen.getByLabelText("Performance materiality (in rupees)")).toBeInTheDocument();
+    await ready();
+
+    expect(screen.getByText("₹1,50,000.00")).toBeInTheDocument();
+    expect(screen.getByText("Medium risk. Made-up.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Materiality (in rupees)")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Materiality" })).toHaveAttribute(
+      "href",
+      `#/engagements/${ID}/section/materiality`,
+    );
+  });
+
+  it("numbers the planning and completion sections when the paper has them", async () => {
+    const phase = (key: string, title: string) => ({
+      key,
+      title,
+      standard: "SA 210",
+      status: "done",
+      recorded_by: "Asha",
+      recorded_at: "2026-04-02T10:00:00+05:30",
+      lines: [["Letter reference", "EL-1"]],
+    });
+    const withPhases = [...SECTIONS.slice(0, 2), "Planning", ...SECTIONS.slice(2, 8), "Completion", "Conclusion"];
+    open({
+      [PAPER]: () =>
+        answer(
+          paper({
+            content: content({
+              sections: withPhases,
+              phases: {
+                planning: [phase("engagement_letter", "Engagement letter")],
+                completion: [phase("representation", "Management representation")],
+              },
+            }),
+          }),
+        ),
+    });
+    await ready();
+
+    expect(screen.getByRole("heading", { name: /3\. Planning/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /10\. Completion/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /11\. Conclusion/ })).toBeInTheDocument();
+    expect(screen.getByText("Engagement letter")).toBeInTheDocument();
+    expect(screen.getAllByText("EL-1")).toHaveLength(2);
   });
 
   it("shows no paper when loading fails", async () => {

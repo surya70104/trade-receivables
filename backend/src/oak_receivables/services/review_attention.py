@@ -1,6 +1,6 @@
 """What a reviewer should look at first, gathered from the paper (DEC-39, lens six). It lists
 what the app can see. It is not a complete list of significant matters or judgments: those are
-the auditor's, and are typed in section 9."""
+the auditor's, and are typed in the conclusion section."""
 
 from __future__ import annotations
 

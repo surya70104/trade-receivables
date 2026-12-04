@@ -1,4 +1,4 @@
-// Screen 2: one engagement. Years, book balances, template and upload.
+// Screen 2: one engagement, laid out in its three phases: planning, execution and completion.
 import { useCallback, useEffect, useState } from "react";
 
 import { AUDIT_TYPE_NAME, type Engagement, getEngagement } from "../api";
@@ -8,6 +8,8 @@ import { BUTTON_PLAIN, ErrorMessage, Loading } from "../components/Messages";
 import { UploadCard } from "../components/UploadCard";
 import { YEAR_NAME, formatDate } from "../format";
 import { href } from "../router";
+import { type AuditSection, SECTION_KEYS, type SectionKey, type ShownStatus, getSections, statusOf } from "../sectionsApi";
+import { StatusPill } from "./SectionPage";
 
 const ICON: Record<string, string> = {
   "View bills": "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 13h6 M9 17h6",
@@ -22,39 +24,159 @@ const ICON: Record<string, string> = {
   "Working paper": "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
   "Download shared bill data": "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3",
 };
-const TONES = [
-  "bg-green-100 text-green-700",
-  "bg-sky-100 text-sky-700",
-  "bg-amber-100 text-amber-700",
-  "bg-violet-100 text-violet-700",
-  "bg-rose-100 text-rose-700",
-  "bg-teal-100 text-teal-700",
-];
+Object.assign(ICON, {
+  "Engagement acceptance": "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z M9 12l2 2 4-4",
+  "Engagement letter": "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M8 17c1.5-2 3-2 4 0s2.5 2 4 0",
+  "Understanding the entity": "M3 21h18 M5 21V7l7-4 7 4v14 M9 9h.01 M15 9h.01 M9 13h.01 M15 13h.01 M10 21v-4h4v4",
+  "Materiality": "M12 3v18 M5 7h14 M5 7l-3 6a3 3 0 0 0 6 0z M19 7l-3 6a3 3 0 0 0 6 0z M8 21h8",
+  "Risks and planned response": "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12 M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4",
+  "Receipts after the year-end": "M2 6h20v12H2z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M6 12h.01 M18 12h.01",
+  "Management representation": "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
+});
+
+type Phase = "planning" | "execution" | "completion";
+
+const TONE: Record<Phase, string> = {
+  planning: "bg-sky-100 text-sky-700",
+  execution: "bg-violet-100 text-violet-700",
+  completion: "bg-green-100 text-green-700",
+};
 
 interface Tile {
   title: string;
   about: string;
   href: string;
   download?: boolean;
+  status?: ShownStatus;
 }
 
-const tiles = (id: string): Tile[] => [
+const ABOUT: Record<SectionKey, string> = {
+  acceptance: "Independence, integrity and the decision to accept.",
+  engagement_letter: "The agreed terms, sent and signed.",
+  understanding: "The business and its sales-to-cash process.",
+  materiality: "Materiality, performance materiality and the reasons.",
+  risk_response: "Risk for each assertion, and the planned work.",
+  subsequent_receipts: "Money received from customers after the year-end.",
+  representation: "Written representations from management.",
+};
+
+function sectionTiles(id: string, sections: AuditSection[] | null, phase: "planning" | "completion"): Tile[] {
+  const keys = SECTION_KEYS.filter((k) => (phase === "planning" ? k !== "subsequent_receipts" && k !== "representation" : k === "subsequent_receipts" || k === "representation"));
+  return keys.map((key) => {
+    const found = sections?.find((s) => s.key === key);
+    return {
+      title: found?.title ?? TITLE[key],
+      about: ABOUT[key],
+      href: href({ name: "section", id, key }),
+      status: found ? statusOf(found) : undefined,
+    };
+  });
+}
+
+const TITLE: Record<SectionKey, string> = {
+  acceptance: "Engagement acceptance",
+  engagement_letter: "Engagement letter",
+  understanding: "Understanding the entity",
+  materiality: "Materiality",
+  risk_response: "Risks and planned response",
+  subsequent_receipts: "Receipts after the year-end",
+  representation: "Management representation",
+};
+
+const executionTiles = (id: string): Tile[] => [
+  { title: "Total checks", about: "Whether bill totals agree to the book balance.", href: href({ name: "checks", id }) },
   { title: "View bills", about: "Every uploaded bill, by year and customer.", href: href({ name: "bills", id, year: "current", customer: null, page: 1 }) },
   { title: "Customer summary", about: "Each customer's total bills in one list.", href: href({ name: "customers", id, page: 1 }) },
   { title: "Operational ageing", about: "How old the bills are, from the bill date.", href: href({ name: "operational-ageing", id, year: "current", page: 1 }) },
   { title: "Schedule III ageing", about: "The balance sheet ageing tables, from the due date.", href: href({ name: "schedule-iii", id, year: "current" }) },
   { title: "Exceptions", about: "Bills with problems, and your response to each.", href: href({ name: "exceptions", id, year: null, code: null, page: 1 }) },
-  { title: "Total checks", about: "Whether bill totals agree to the book balance.", href: href({ name: "checks", id }) },
   { title: "Confirmations", about: "Balance confirmations sent to customers, and replies.", href: href({ name: "confirmations", id, show: "all", page: 1 }) },
-  { title: "Procedure cards", about: "Each audit test done, with its standard and evidence.", href: href({ name: "procedures", id }) },
   { title: "Loss allowance and related parties", about: "Type the loss allowance, related parties and director interest.", href: href({ name: "disclosures", id }) },
-  { title: "Working paper", about: "The full paper: sign, review and download the PDF.", href: href({ name: "paper", id }) },
+  { title: "Procedure cards", about: "Each audit test done, with its standard and evidence.", href: href({ name: "procedures", id }) },
+];
+
+const closingTiles = (id: string): Tile[] => [
+  { title: "Working paper", about: "The full paper: conclusion, sign-off and the PDF.", href: href({ name: "paper", id }) },
   { title: "Download shared bill data", about: "A read-only copy of all bills, with a fingerprint.", href: `/api/engagements/${id}/shared-bill-data`, download: true },
 ];
+
+function TileGrid({ tiles, phase }: { tiles: Tile[]; phase: Phase }) {
+  // Planning has five sections: one row on a wide screen.
+  const columns = phase === "planning" ? "xl:grid-cols-5" : "2xl:grid-cols-4";
+  return (
+    <div className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-3 ${columns}`}>
+      {tiles.map((tile) => (
+        <a
+          key={tile.title}
+          aria-label={tile.title}
+          className="group flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-md"
+          href={tile.href}
+          download={tile.download}
+        >
+          <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-lg ${TONE[phase]}`}>
+            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d={ICON[tile.title] ?? ""} />
+            </svg>
+          </span>
+          <span className="min-w-0 flex-1">
+            <strong className="block text-base">{tile.title}</strong>
+            {tile.status && (
+              <span className="mt-1 block">
+                <StatusPill status={tile.status} />
+              </span>
+            )}
+            <span className="mt-0.5 block text-sm text-slate-600">{tile.about}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function PhaseHeading({
+  id,
+  number,
+  title,
+  about,
+  done,
+  total,
+}: {
+  id: string;
+  number: number;
+  title: string;
+  about: string;
+  done?: number;
+  total?: number;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-3">
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-slate-900 text-sm font-semibold text-white">
+          {number}
+        </span>
+        <div>
+          <h2 id={id} className="text-xl font-semibold tracking-tight">{title}</h2>
+          <p className="text-sm text-slate-500">{about}</p>
+        </div>
+      </div>
+      {total !== undefined && done !== undefined && (
+        <div className="flex items-center gap-3 text-sm text-slate-600">
+          <span>
+            {done} of {total} sections done
+          </span>
+          <span className="h-2 w-32 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+            <span className="block h-full rounded-full bg-green-600" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function EngagementPage({ id }: { id: string }) {
   const [engagement, setEngagement] = useState<Engagement | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [sections, setSections] = useState<AuditSection[] | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -68,6 +190,18 @@ export function EngagementPage({ id }: { id: string }) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    let wanted = true;
+    // The statuses are a help; the screen works without them.
+    getSections(id).then(
+      (list) => wanted && setSections(list.sections),
+      () => undefined,
+    );
+    return () => {
+      wanted = false;
+    };
+  }, [id]);
 
   return (
     <div className="space-y-6">
@@ -116,52 +250,51 @@ export function EngagementPage({ id }: { id: string }) {
               unlocked on the working paper screen.
             </p>
           )}
-          <nav aria-label="Saved data" className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-              {tiles(engagement.id).map((tile, index) => (
-                <a
-                  key={tile.title}
-                  aria-label={tile.title}
-                  className="group flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-green-400 hover:shadow-md"
-                  href={tile.href}
-                  download={tile.download}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`grid size-11 shrink-0 place-items-center rounded-lg ${TONES[index % TONES.length]}`}
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="size-6"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d={ICON[tile.title] ?? ""} />
-                    </svg>
-                  </span>
-                  <span className="min-w-0">
-                    <strong className="block text-base">{tile.title}</strong>
-                    <span className="mt-0.5 block text-sm text-slate-600">{tile.about}</span>
-                  </span>
-                </a>
+          <section aria-labelledby="phase-planning" className="space-y-4">
+            <PhaseHeading
+              id="phase-planning"
+              number={1}
+              title="Planning"
+              about="Accept the engagement, agree the terms, understand the client, set materiality and plan the work."
+              done={sections?.filter((s) => s.phase === "planning" && s.current?.status === "done").length}
+              total={sections ? sections.filter((s) => s.phase === "planning").length : undefined}
+            />
+            <TileGrid tiles={sectionTiles(engagement.id, sections, "planning")} phase="planning" />
+            <h3 className="pt-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">Client data</h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {engagement.periods.map((period) => (
+                <BookBalanceCard
+                  key={period.kind}
+                  engagementId={engagement.id}
+                  period={period}
+                  onSaved={setEngagement}
+                />
               ))}
             </div>
-          </nav>
-          <h2 className="text-xl font-semibold">Book balances</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {engagement.periods.map((period) => (
-              <BookBalanceCard
-                key={period.kind}
-                engagementId={engagement.id}
-                period={period}
-                onSaved={setEngagement}
-              />
-            ))}
-          </div>
-          <UploadCard engagementId={engagement.id} uploadedFileName={engagement.uploaded_file_name ?? null} />
+            <UploadCard engagementId={engagement.id} uploadedFileName={engagement.uploaded_file_name ?? null} />
+          </section>
+          <section aria-labelledby="phase-execution" className="space-y-4">
+            <PhaseHeading
+              id="phase-execution"
+              number={2}
+              title="Execution"
+              about="Test the bills: totals, ageing, exceptions, confirmations, disclosures and procedures."
+            />
+            <nav aria-label="Saved data">
+              <TileGrid tiles={executionTiles(engagement.id)} phase="execution" />
+            </nav>
+          </section>
+          <section aria-labelledby="phase-completion" className="space-y-4">
+            <PhaseHeading
+              id="phase-completion"
+              number={3}
+              title="Completion and conclusion"
+              about="Final evidence, written representations, the working paper and sign-off."
+              done={sections?.filter((s) => s.phase === "completion" && s.current?.status === "done").length}
+              total={sections ? sections.filter((s) => s.phase === "completion").length : undefined}
+            />
+            <TileGrid tiles={[...sectionTiles(engagement.id, sections, "completion"), ...closingTiles(engagement.id)]} phase="completion" />
+          </section>
           <ChangeHistoryCard
             engagementId={engagement.id}
             version={engagement.periods.map((p) => p.book_balance ?? "").join("|")}

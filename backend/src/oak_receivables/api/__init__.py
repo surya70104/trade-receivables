@@ -6,6 +6,7 @@ from fastapi import APIRouter
 
 from oak_receivables.api import (
     ageing,
+    audit_sections,
     checks,
     confirmations,
     disclosures,
@@ -21,4 +22,5 @@ router.include_router(ageing.router)
 router.include_router(checks.router)
 router.include_router(confirmations.router)
 router.include_router(disclosures.router)
+router.include_router(audit_sections.router)
 router.include_router(paper.router)

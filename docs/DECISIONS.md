@@ -797,3 +797,34 @@ Migration 0015 adds `loss_allowance` and `party_disclosure` (add-only).
 The AI panel now says that live testing of the outside AI service is pending; only the local
 AI has been tested. With no key or no local AI running, the draft is off and nothing else
 changes.
+
+## DEC-45: Planning and completion sections, and three phases on the engagement screen (4 Dec 2026)
+
+The owner asked for engagement acceptance, the engagement letter and the other sections an
+audit needs, laid out as planning, execution and completion. Seven sections are added, each a
+form of questions that is saved as "in progress" or "done": engagement acceptance (SA 220,
+SA 210, ICAI Code of Ethics), engagement letter (SA 210), understanding the entity (SA 315),
+materiality (SA 320, SA 450), risks and planned response by assertion (SA 315, SA 330, SA 240),
+receipts after the year-end (SA 500, SA 505, SA 560) and management representation (SA 580).
+
+- "Done" needs every required answer; some answers are needed only after another answer (for
+  example details of an integrity concern). Answers that cannot all be true are refused:
+  performance materiality above materiality, a trivial threshold not below performance
+  materiality, a letter signed before it was sent, receipts or a representation letter dated
+  on or before the year-end.
+- The app records and checks completeness only; it decides nothing. Benchmark x percentage is
+  shown on screen for reference; the auditor types the materiality.
+- Materiality, performance materiality and the overall risk assessment stay the working
+  paper's own text records (DEC-42); the sections write them, and the paper shows them
+  read-only with links.
+- Every save is kept (add-only table `audit_section_record`, migration 0018). A section not
+  marked done, or an acceptance decision to decline, is a pending matter. Nothing blocks
+  sign-off.
+- The working paper has 11 sections: "Planning" (3) and "Completion" (10) are added. A copy
+  signed earlier prints in its own order. Layout 12.
+- The engagement screen is grouped as 1 Planning (the five planning sections, book balances
+  and the bills upload), 2 Execution and 3 Completion and conclusion.
+- The book balance stays typed from the trial balance, separate from the bill register, so the
+  book-to-bill check (C3) compares two sources. A trial balance upload is a possible later
+  step.
+- Wording follows the Standards on Auditing named; it is not confirmed by a CA.

@@ -413,7 +413,7 @@ export function ProceduresPage({ id }: { id: string }) {
       <p className="text-sm text-slate-600">
         One card for each audit test you ran. Saved versions cannot be edited or deleted; a change
         adds a new version. Names are typed and not checked. The tests the module runs itself get their
-        own cards in section 4 of the working paper.
+        own cards in the Procedure cards section of the working paper.
       </p>
       {message && <Success>{message}</Success>}
       {loaded.error !== null && <LoadFailed error={loaded.error} onRetry={loaded.retry} />}

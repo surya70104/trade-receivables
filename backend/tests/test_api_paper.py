@@ -225,14 +225,14 @@ def test_one_engagement_cannot_reach_anothers_cards_or_files(
 # ---- the paper -------------------------------------------------------------
 
 
-def test_the_paper_has_nine_sections_from_saved_data(client: TestClient) -> None:  # noqa: F811
+def test_the_paper_has_eleven_sections_from_saved_data(client: TestClient) -> None:  # noqa: F811
     engagement = engagement_with_bills(client)
     add_card(client, engagement)
 
     result = paper(client, engagement)
 
     content = result["content"]
-    assert len(content["sections"]) == 9
+    assert len(content["sections"]) == 11
     assert result["state"] == "draft"
     assert result["blockers"] == ["No conclusion has been saved."]
     assert len(content["register"]["current"]) == 2
@@ -414,14 +414,14 @@ def test_the_signed_copy_prints_in_the_same_order_as_the_draft(
     saved = pdf_text(client.get(url(engagement, "paper/pdf?version=signed")).content)
 
     for words in (draft, saved):
-        register = words[words.index("8. Underlying register") :]
+        register = words[words.index("9. Underlying register") :]
         assert register.index("Current year: 1 bill") < register.index("Previous year: 1 bill")
         assert "1 bills" not in words
         assert "Chosen, not sent" in words
 
-    # From section 3 to the end, signing changes nothing that is printed.
+    # From the total checks to the end, signing changes nothing that is printed.
     def body(words: str) -> list[str]:
-        lines = words[words.index("3. Total checks") :].splitlines()
+        lines = words[words.index("4. Total checks") :].splitlines()
         return [line for line in lines if not line.startswith(("DRAFT", "Signed", "PROVISIONAL"))]
 
     assert body(saved) == body(draft)

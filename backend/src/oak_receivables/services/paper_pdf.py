@@ -10,7 +10,7 @@ from __future__ import annotations
 import io
 import re
 from collections.abc import Callable, Sequence
-from datetime import date
+from datetime import date, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -296,7 +296,7 @@ def _header(out: _Writer, content: dict[str, Any], signatures: Sequence[Signatur
         out.add(f"- {item}")
     if not content["open_items"]:
         out.add("None found by the module. This does not show that the work is complete.")
-    out.add("Conclusion, stated early (also in section 9)", "sub")
+    out.add(f"Conclusion, stated early (also in section {len(content['sections'])})", "sub")
     conclusion = content["conclusion"]
     if conclusion is None:
         out.add("No conclusion has been saved.")
@@ -803,6 +803,27 @@ def _conclusion(out: _Writer, content: dict[str, Any], signed: bool) -> None:
         out.add(f"- {item}")
 
 
+STATUS_NAME = {"done": "Done", "in_progress": "In progress", "not_started": "Not started"}
+
+
+def _phase(out: _Writer, content: dict[str, Any], phase: str) -> None:
+    for section in content["phases"][phase]:
+        out.add(f"{section['title']} ({section['standard']})", "sub")
+        status = STATUS_NAME[section["status"]]
+        if section["recorded_by"]:
+            when = datetime.fromisoformat(section["recorded_at"]).astimezone()
+            status += (
+                f". Last saved by {section['recorded_by']} ({NAME_NOTE}) on "
+                f"{when.strftime('%d %b %Y %H:%M %z')}"
+            )
+        out.add(f"Status: {status}.", "small")
+        if section["status"] == "not_started":
+            continue
+        # Lines, not a table, so a long answer is printed in full.
+        for label, answer in section["lines"]:
+            out.add(f"{label}: {answer}")
+
+
 def _status_line(signatures: Sequence[SignatureOut]) -> str:
     """``signatures`` oldest first: the preparer's, then any review of it."""
     if not signatures:
@@ -846,20 +867,23 @@ def build_pdf(
         for item in stopped:
             out.add(f"- {item}")
 
-    writers: tuple[Callable[[], None], ...] = (
-        lambda: _header(out, content, signatures),
-        lambda: _objective(out, content),
-        lambda: _tie_out(out, content),
-        lambda: _procedures(out, content),
-        lambda: _ageing_and_disclosures(out, content),
-        lambda: _confirmations(out, content),
-        lambda: _exceptions(out, content),
-        lambda: _register(out, content),
-        lambda: _conclusion(out, content, signed),
-    )
-    for number, (name, write) in enumerate(zip(content["sections"], writers, strict=True), 1):
+    # By name, so a copy signed before sections were added still prints in its own order.
+    writers: dict[str, Callable[[], None]] = {
+        "Header and scope": lambda: _header(out, content, signatures),
+        "Objective and standards": lambda: _objective(out, content),
+        "Planning": lambda: _phase(out, content, "planning"),
+        "Total checks (tie-out)": lambda: _tie_out(out, content),
+        "Procedure cards": lambda: _procedures(out, content),
+        "Ageing and customer analysis": lambda: _ageing_and_disclosures(out, content),
+        "Confirmations": lambda: _confirmations(out, content),
+        "Exceptions": lambda: _exceptions(out, content),
+        "Underlying register": lambda: _register(out, content),
+        "Completion": lambda: _phase(out, content, "completion"),
+        "Conclusion": lambda: _conclusion(out, content, signed),
+    }
+    for number, name in enumerate(content["sections"], 1):
         out.add(f"{number}. {name}", "section")
-        write()
+        writers[name]()
     if out.replaced:
         out.story.insert(
             2,

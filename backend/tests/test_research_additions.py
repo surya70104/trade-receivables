@@ -150,7 +150,7 @@ def test_the_modules_own_tests_claim_a_standard_only_where_one_is_followed(
 
 def test_the_conclusion_is_also_stated_early(client: TestClient) -> None:  # noqa: F811
     engagement = engagement_with_bills(client)
-    heading = "Conclusion, stated early (also in section 9)"
+    heading = "Conclusion, stated early (also in section 11)"
     assert f"{heading} No conclusion has been saved." in words(client, engagement)
 
     write(client, engagement, "Made-up early conclusion")

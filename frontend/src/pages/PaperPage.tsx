@@ -1,7 +1,7 @@
-// The working paper: the nine sections in short, the scope and conclusion, sign-off by typed
+// The working paper: every section in short, the scope and conclusion, sign-off by typed
 // name, and the PDF. The PDF is the full paper.
 import { getActor } from "../actor";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, Fragment, type ReactNode, useState } from "react";
 
 import { AUDIT_TYPE_NAME, ApiError, type AuditType, getEngagement } from "../api";
 import { LoadFailed } from "../components/AgeingParts";
@@ -21,6 +21,7 @@ import { YEAR_NAME, formatDate, formatMoney } from "../format";
 import {
   type AiPreview,
   type Paper,
+  type PaperPhaseSection,
   type PaperState,
   type AmountKind,
   type PaperText,
@@ -36,6 +37,7 @@ import {
   unlockPaper,
 } from "../paperApi";
 import { type Route, href } from "../router";
+import type { SectionKey } from "../sectionsApi";
 import { useAction } from "../useAction";
 import { useLoad } from "../useLoad";
 
@@ -665,14 +667,65 @@ function Link({ to, children }: { to: Exclude<Route, { name: "not-found" }>; chi
   );
 }
 
+const PHASE_STATUS = {
+  done: ["Done", "bg-green-100 text-green-800"],
+  in_progress: ["In progress", "bg-amber-100 text-amber-800"],
+  not_started: ["Not started", "bg-slate-100 text-slate-600"],
+} as const;
+
+/** The planning or completion sections as the paper holds them, each with its answers. */
+function PhaseSummary({ engagementId, sections }: { engagementId: string; sections: PaperPhaseSection[] }) {
+  return (
+    <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
+      {sections.map((section) => {
+        const [label, look] = PHASE_STATUS[section.status];
+        return (
+          <li key={section.key} className="px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-medium">{section.title}</span>{" "}
+                <span className="text-xs text-slate-500">({section.standard})</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${look}`}>{label}</span>
+                <a
+                  className="text-sm underline"
+                  href={href({ name: "section", id: engagementId, key: section.key as SectionKey })}
+                >
+                  Open
+                </a>
+              </div>
+            </div>
+            {section.recorded_by && (
+              <p className="text-xs text-slate-500">
+                Last saved by {section.recorded_by} (identity not checked)
+                {section.recorded_at ? `, ${formatTime(section.recorded_at)}` : ""}
+              </p>
+            )}
+            {section.status !== "not_started" && (
+              <details className="mt-1">
+                <summary className="cursor-pointer text-sm text-slate-600">Show answers</summary>
+                <dl className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+                  {section.lines.map(([question, answer]) => (
+                    <Fragment key={question}>
+                      <dt className="text-slate-500">{question}</dt>
+                      <dd className="whitespace-pre-wrap">{answer}</dd>
+                    </Fragment>
+                  ))}
+                </dl>
+              </details>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function Document({ id, first }: { id: string; first: Paper }) {
   const [paper, setPaper] = useState(first);
   const [framework, setFramework] = useState(first.content.accounting_framework?.body ?? "");
   const [reportDate, setReportDate] = useState(first.content.report_date?.body ?? "");
-  const [amounts, setAmounts] = useState<Record<AmountKind, string>>({
-    materiality: first.content.materiality?.body ?? "",
-    performance_materiality: first.content.performance_materiality?.body ?? "",
-  });
   const [scope, setScope] = useState(first.content.scope?.body ?? "");
   const [conclusion, setConclusion] = useState(first.content.conclusion?.body ?? "");
   const [reviewTexts, setReviewTexts] = useState<Record<ReviewTextKind, string>>({
@@ -692,8 +745,6 @@ function Document({ id, first }: { id: string; first: Paper }) {
   const unsaved =
     framework !== (content.accounting_framework?.body ?? "") ||
     reportDate !== (content.report_date?.body ?? "") ||
-    amounts.materiality !== (content.materiality?.body ?? "") ||
-    amounts.performance_materiality !== (content.performance_materiality?.body ?? "") ||
     scope !== (content.scope?.body ?? "") ||
     conclusion !== (content.conclusion?.body ?? "") ||
     REVIEW_TEXTS.some(([kind]) => reviewTexts[kind] !== (content[kind]?.body ?? ""));
@@ -707,7 +758,9 @@ function Document({ id, first }: { id: string; first: Paper }) {
   const approvedNow = signatures[0]?.action === "approved" ? signatures[0] : null;
   const locked = signatures[0]?.action === "approved" || signatures[0]?.action === "quality_approved";
   const hasSigned = signatures.some((s) => s.action === "prepared");
-  const title = (index: number) => content.sections[index] ?? "";
+  // By name, so a copy saved before sections were added keeps its own numbering.
+  const number = (name: string) => content.sections.indexOf(name) + 1;
+  const at = (name: string) => ({ number: number(name), title: name });
 
   return (
     <div className="space-y-4">
@@ -726,7 +779,7 @@ function Document({ id, first }: { id: string; first: Paper }) {
       </div>
       {message && <Success>{message}</Success>}
 
-      <Section number={1} title={title(0)}>
+      <Section {...at("Header and scope")}>
         <p className="text-sm">
           {content.header.client_name}, engagement {content.header.reference}.{" "}
           {content.header.periods
@@ -747,7 +800,9 @@ function Document({ id, first }: { id: string; first: Paper }) {
           </p>
         )}
         <div>
-          <h3 className="text-sm font-medium">Conclusion, stated early (also in section 9)</h3>
+          <h3 className="text-sm font-medium">
+            Conclusion, stated early (also in section {content.sections.length})
+          </h3>
           <p className="max-h-40 overflow-auto text-sm whitespace-pre-wrap" data-testid="early-conclusion">
             {content.conclusion?.body ?? "No conclusion has been saved."}
           </p>
@@ -774,32 +829,23 @@ function Document({ id, first }: { id: string; first: Paper }) {
           onText={setFramework}
           onUpdate={update}
         />
-        {(
-          [
-            ["materiality", "Materiality (in rupees)"],
-            ["performance_materiality", "Performance materiality (in rupees)"],
-          ] as [AmountKind, string][]
-        ).map(([kind, label]) => (
-          <DetailEditor
-            key={kind}
-            engagementId={id}
-            kind={kind}
-            label={label}
-            saved={content[kind] ?? null}
-            text={amounts[kind]}
-            onText={(text) => setAmounts((old) => ({ ...old, [kind]: text }))}
-            onUpdate={update}
-          />
-        ))}
-        <TextEditor
-          engagementId={id}
-          kind="risk_assessment"
-          label="Risk assessment"
-          saved={content.risk_assessment ?? null}
-          text={reviewTexts.risk_assessment}
-          onText={(text) => setReviewTexts((old) => ({ ...old, risk_assessment: text }))}
-          onUpdate={update}
-        />
+        <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
+          <dt className="text-slate-500">Materiality</dt>
+          <dd>{content.materiality ? formatMoney(content.materiality.body) : "Not recorded"}</dd>
+          <dt className="text-slate-500">Performance materiality</dt>
+          <dd>
+            {content.performance_materiality
+              ? formatMoney(content.performance_materiality.body)
+              : "Not recorded"}
+          </dd>
+          <dt className="text-slate-500">Risk assessment</dt>
+          <dd className="whitespace-pre-wrap">{content.risk_assessment?.body ?? "Not recorded"}</dd>
+        </dl>
+        <p className="text-xs text-slate-500">
+          Materiality and the risk assessment are recorded in Planning:{" "}
+          <Link to={{ name: "section", id, key: "materiality" }}>Materiality</Link> ·{" "}
+          <Link to={{ name: "section", id, key: "risk_response" }}>Risks and planned response</Link>
+        </p>
         <DetailEditor
           engagementId={id}
           kind="report_date"
@@ -840,7 +886,7 @@ function Document({ id, first }: { id: string; first: Paper }) {
           onUpdate={update}
         />
       </Section>
-      <Section number={2} title={title(1)}>
+      <Section {...at("Objective and standards")}>
         <p className="text-sm">{content.objective.objective}</p>
         <ul className="list-disc pl-5 text-sm">
           {content.objective.standards.map((line) => (
@@ -848,14 +894,19 @@ function Document({ id, first }: { id: string; first: Paper }) {
           ))}
         </ul>
       </Section>
-      <Section number={3} title={title(2)}>
+      {content.phases && (
+        <Section {...at("Planning")}>
+          <PhaseSummary engagementId={id} sections={content.phases.planning} />
+        </Section>
+      )}
+      <Section {...at("Total checks (tie-out)")}>
         <p className="text-sm">
           Checks passed: {count("passed")} · failed: {count("failed")} · not checked:{" "}
           {count("not_checked")}
         </p>
         <Link to={{ name: "checks", id }}>Open total checks</Link>
       </Section>
-      <Section number={4} title={title(3)}>
+      <Section {...at("Procedure cards")}>
         <h3 className="text-sm font-medium">Tests run by the module</h3>
         <ul aria-label="Tests run by the module" className="space-y-1 text-sm">
           {content.automatic_procedures.map((card) => (
@@ -872,7 +923,7 @@ function Document({ id, first }: { id: string; first: Paper }) {
         </p>
         <Link to={{ name: "procedures", id }}>Open procedure cards</Link>
       </Section>
-      <Section number={5} title={title(4)}>
+      <Section {...at("Ageing and customer analysis")}>
         <p className="text-sm text-slate-600">{content.ageing.citation}</p>
         <ul className="text-sm">
           {content.ageing.statutory.years.map((y) => (
@@ -894,7 +945,7 @@ function Document({ id, first }: { id: string; first: Paper }) {
         )}
         <Link to={{ name: "schedule-iii", id, year: "current" }}>Open Schedule III ageing</Link>
       </Section>
-      <Section number={6} title={title(5)}>
+      <Section {...at("Confirmations")}>
         <p className="text-sm">
           Customers: {content.confirmations.summary.customers} · chosen:{" "}
           {content.confirmations.summary.chosen} · still needing work:{" "}
@@ -903,7 +954,7 @@ function Document({ id, first }: { id: string; first: Paper }) {
         <p className="text-sm text-slate-600">{content.confirmations.note}</p>
         <Link to={{ name: "confirmations", id, show: "all", page: 1 }}>Open confirmations</Link>
       </Section>
-      <Section number={7} title={title(6)}>
+      <Section {...at("Exceptions")}>
         <p className="text-sm">
           Exception flags: {content.exceptions.items.length} · with a response: {answered} ·
           other exceptions: {content.exceptions.other.length}
@@ -912,7 +963,7 @@ function Document({ id, first }: { id: string; first: Paper }) {
           Open exceptions
         </Link>
       </Section>
-      <Section number={8} title={title(7)}>
+      <Section {...at("Underlying register")}>
         <p className="text-sm">
           {content.header.periods
             .map((p) => `${YEAR_NAME[p.kind]}: bills ${content.register[p.kind]?.length ?? 0}`)
@@ -921,7 +972,12 @@ function Document({ id, first }: { id: string; first: Paper }) {
         </p>
         <Link to={{ name: "bills", id, year: "current", customer: null, page: 1 }}>Open bills</Link>
       </Section>
-      <Section number={9} title={title(8)}>
+      {content.phases && (
+        <Section {...at("Completion")}>
+          <PhaseSummary engagementId={id} sections={content.phases.completion} />
+        </Section>
+      )}
+      <Section {...at("Conclusion")}>
         <p className="text-sm text-slate-600">{content.not_decided}</p>
         {content.review_attention && (
           <div>

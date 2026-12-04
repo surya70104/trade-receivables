@@ -9,6 +9,7 @@ import { OperationalAgeingPage } from "./pages/OperationalAgeingPage";
 import { PaperPage } from "./pages/PaperPage";
 import { DisclosuresPage } from "./pages/DisclosuresPage";
 import { ProceduresPage } from "./pages/ProceduresPage";
+import { SectionPage } from "./pages/SectionPage";
 import { StatutoryAgeingPage } from "./pages/StatutoryAgeingPage";
 import { useRoute } from "./router";
 import { setActor, useActor } from "./actor";
@@ -86,6 +87,9 @@ export function App() {
         {route.name === "procedures" && <ProceduresPage key={route.id} id={route.id} />}
         {route.name === "disclosures" && <DisclosuresPage key={route.id} id={route.id} />}
         {route.name === "paper" && <PaperPage key={route.id} id={route.id} />}
+        {route.name === "section" && (
+          <SectionPage key={`${route.id} ${route.key}`} id={route.id} sectionKey={route.key} />
+        )}
         {route.name === "confirmations" && <ConfirmationsPage key={route.id} view={route} />}
         {route.name === "not-found" && (
           <p>

@@ -1,5 +1,6 @@
 """Database tables. Importing this package registers every table on Base.metadata."""
 
+from oak_receivables.models.audit_section import AuditSectionRecord
 from oak_receivables.models.bill import Bill, BookBalance
 from oak_receivables.models.confirmation import (
     Confirmation,
@@ -23,6 +24,7 @@ from oak_receivables.models.working_paper import (
 )
 
 __all__ = [
+    "AuditSectionRecord",
     "Bill",
     "BookBalance",
     "BookBalanceChange",

@@ -1,4 +1,4 @@
-"""The nine-section working paper and its typed sign-off (stage 7, DEC-28).
+"""The eleven-section working paper and its typed sign-off (stage 7, DEC-28).
 
 The section names and order are a PROPOSAL (P-10): the shared link names only some of them.
 The wording is not confirmed by a CA.
@@ -31,6 +31,7 @@ from oak_receivables.schemas.paper import (
     TextSave,
     UnlockRequest,
 )
+from oak_receivables.services import audit_sections
 from oak_receivables.services.automatic_procedures import automatic_procedures
 from oak_receivables.services.checks import tie_out_checks
 from oak_receivables.services.confirmations import confirmation_page
@@ -56,7 +57,7 @@ from oak_receivables.services.statutory_report import statutory_ageing
 # More rows than the upload limit allows, so every row is included.
 EVERY_ROW = 1_000_000
 TOP_CUSTOMERS = 10
-FORMAT = 11
+FORMAT = 12
 
 PROVISIONAL_NOTE = (
     "PROVISIONAL TEST VERSION. The rules and wording are not confirmed by a CA. Not for a real "
@@ -91,12 +92,14 @@ CONFIRMATION_NOTE = (
 SECTIONS = (
     "Header and scope",
     "Objective and standards",
+    "Planning",
     "Total checks (tie-out)",
     "Procedure cards",
     "Ageing and customer analysis",
     "Confirmations",
     "Exceptions",
     "Underlying register",
+    "Completion",
     "Conclusion",
 )
 
@@ -179,6 +182,8 @@ def _open_items(content: dict[str, Any]) -> list[str]:
     if content["report_date"] is None:
         items.append("No report date is recorded")
     items.extend(pending_items(content["disclosures"]))
+    # .get: absent from a copy saved before these sections existed.
+    items.extend(audit_sections.open_items(content.get("phases", {})))
     if content["materiality"] is None:
         items.append("No materiality is recorded")
     if content["performance_materiality"] is None:
@@ -226,6 +231,7 @@ def _build(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
         if kind in kinds
     }
     conclusion = _text_out(latest_text(session, engagement_id, "conclusion"))
+    phases = audit_sections.paper_part(session, engagement_id)
     content: dict[str, Any] = {
         "format": FORMAT,
         "provisional": PROVISIONAL_NOTE,
@@ -249,6 +255,8 @@ def _build(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
         "ageing_method": list(AGE_METHOD),
         "scope": _text_out(latest_text(session, engagement_id, "scope")),
         "objective": {"objective": OBJECTIVE, "standards": STANDARDS},
+        # Sections 3 (planning) and 10 (completion), as the auditor recorded them.
+        "phases": phases,
         "tie_out": checks,
         "disclosures": read_disclosures(session, engagement_id).model_dump(mode="json"),
         "procedures": cards,
@@ -282,7 +290,7 @@ def _build(session: Session, engagement_id: uuid.UUID) -> dict[str, Any]:
         },
         "register": register,
         "conclusion": conclusion,
-        # For section 9, in the auditor's own words.
+        # For the conclusion section, in the auditor's own words.
         **{
             kind: _text_out(latest_text(session, engagement_id, kind))
             for kind in ("significant_matters", "discussions", "inconsistencies")

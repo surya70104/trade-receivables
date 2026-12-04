@@ -43,7 +43,7 @@ def test_an_undated_bill_is_listed_with_its_ledger_and_customer(
 ) -> None:
     words = printed(client, two_years(client))
 
-    exceptions = " ".join(section(words, "7. Exceptions", "8. Underlying register").split())
+    exceptions = " ".join(section(words, "8. Exceptions", "9. Underlying register").split())
     assert "Ledger" in exceptions
     assert "Export" in exceptions and "Debtors" in exceptions
     assert "C001 Name C001" in exceptions
@@ -55,7 +55,7 @@ def test_the_customer_summary_sits_above_the_ageing_totals_for_both_years(
 ) -> None:
     engagement = two_years(client)
 
-    ageing = section(printed(client, engagement), "5. Ageing", "6. Confirmations")
+    ageing = section(printed(client, engagement), "6. Ageing", "7. Confirmations")
 
     summary = ageing.index("Customer-wise summary, both years side by side")
     bands = ageing.index("Age from bill date (for follow-up")
@@ -85,7 +85,7 @@ def test_every_test_the_module_runs_has_a_card(client: TestClient) -> None:  # n
     assert cards[0]["results"] == ["Current year: 2 bills aged.", "Previous year: 1 bill aged."]
     flags = len(content["exceptions"]["items"])
     assert cards[3]["results"][0].startswith(f"{flags} flags raised; 0 with a response.")
-    procedures = section(printed(client, engagement), "4. Procedure cards", "5. Ageing")
+    procedures = section(printed(client, engagement), "5. Procedure cards", "6. Ageing")
     for card in cards:
         assert card["title"] in procedures
 
@@ -93,9 +93,9 @@ def test_every_test_the_module_runs_has_a_card(client: TestClient) -> None:  # n
 def test_both_standards_are_cited_where_they_are_used(client: TestClient) -> None:  # noqa: F811
     words = printed(client, two_years(client))
 
-    assert "SA 505" in section(words, "6. Confirmations", "7. Exceptions")
-    assert "Schedule III" in section(words, "5. Ageing", "6. Confirmations")
-    assert "(SA) 505" in section(words, "2. Objective", "3. Total checks")
+    assert "SA 505" in section(words, "7. Confirmations", "8. Exceptions")
+    assert "Schedule III" in section(words, "6. Ageing", "7. Confirmations")
+    assert "(SA) 505" in section(words, "2. Objective", "4. Total checks")
 
 
 def test_a_copy_signed_in_the_earlier_layout_still_prints(client: TestClient) -> None:  # noqa: F811

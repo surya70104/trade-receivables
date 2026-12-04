@@ -11,10 +11,12 @@
 //   #/engagements/<id>/procedures       procedure cards and evidence
 //   #/engagements/<id>/paper            working paper, sign-off and PDF
 //   #/engagements/<id>/disclosures      loss allowance, related parties, director interest
+//   #/engagements/<id>/section/<key>    a planning or completion section (acceptance, ...)
 // Filters live in the address, so the browser's Back button returns to the same view.
 import { useEffect, useState } from "react";
 
 import type { ConfirmationShow, PeriodKind } from "./api";
+import { SECTION_KEYS, type SectionKey } from "./sectionsApi";
 
 export type Route =
   | { name: "engagements" }
@@ -29,6 +31,7 @@ export type Route =
   | { name: "procedures"; id: string }
   | { name: "paper"; id: string }
   | { name: "disclosures"; id: string }
+  | { name: "section"; id: string; key: SectionKey }
   | { name: "confirmations"; id: string; show: ConfirmationShow; page: number }
   | { name: "not-found" };
 
@@ -43,6 +46,11 @@ function pageNumber(value: string | null): number {
 export function parseRoute(hash: string): Route {
   const [path = "", query = ""] = hash.replace(/^#/, "").split(/\?(.*)/s);
   if (path === "" || path === "/") return { name: "engagements" };
+  const part = /^\/engagements\/([0-9a-fA-F-]{36})\/section\/([a-z_]{1,40})$/.exec(path);
+  if (part?.[1] && part[2]) {
+    const key = SECTION_KEYS.find((k) => k === part[2]);
+    return key ? { name: "section", id: part[1], key } : { name: "not-found" };
+  }
   // Only a well-formed id reaches a backend address.
   const found =
     /^\/engagements\/([0-9a-fA-F-]{36})(\/bills|\/customers|\/operational-ageing|\/schedule-iii|\/exceptions|\/checks|\/confirmations|\/procedures|\/paper|\/disclosures)?$/.exec(
@@ -93,6 +101,7 @@ export function href(route: Exclude<Route, { name: "not-found" }>): string {
   if (route.name === "engagements") return "#/";
   const base = `#/engagements/${route.id}`;
   if (route.name === "engagement") return base;
+  if (route.name === "section") return `${base}/section/${route.key}`;
   const values = new URLSearchParams();
   if (route.name === "confirmations" && route.show !== "all") values.set("show", route.show);
   if (route.name === "exceptions") {
