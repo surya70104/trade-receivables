@@ -107,12 +107,14 @@ const closingTiles = (id: string): Tile[] => [
   { title: "Download shared bill data", about: "A read-only copy of all bills, with a fingerprint.", href: `/api/engagements/${id}/shared-bill-data`, download: true },
 ];
 
-function TileGrid({ tiles, phase }: { tiles: Tile[]; phase: Phase }) {
+/** Tiles in the order the work is done. `first` is the step number of the first tile. */
+function TileGrid({ tiles, phase, first = 1 }: { tiles: Tile[]; phase: Phase; first?: number }) {
+  const phaseNumber = { planning: 1, execution: 2, completion: 3 }[phase];
   // Planning has five sections: one row on a wide screen.
   const columns = phase === "planning" ? "xl:grid-cols-5" : "2xl:grid-cols-4";
   return (
     <div className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-3 ${columns}`}>
-      {tiles.map((tile) => (
+      {tiles.map((tile, index) => (
         <a
           key={tile.title}
           aria-label={tile.title}
@@ -130,6 +132,9 @@ function TileGrid({ tiles, phase }: { tiles: Tile[]; phase: Phase }) {
             </svg>
           </span>
           <span className="min-w-0 flex-1">
+            <span className="block text-[0.7rem] font-semibold tracking-wider text-slate-500 tabular-nums">
+              Step {phaseNumber}.{first + index}
+            </span>
             <strong className="block text-[0.95rem] leading-snug font-semibold text-slate-900 group-hover:text-green-900">{tile.title}</strong>
             {tile.status && (
               <span className="mt-1 block">
@@ -273,8 +278,16 @@ export function EngagementPage({ id }: { id: string }) {
               total={sections ? sections.filter((s) => s.phase === "planning").length : undefined}
             />
             <TileGrid tiles={sectionTiles(engagement.id, sections, "planning")} phase="planning" />
+          </section>
+          <section aria-labelledby="phase-execution" className="space-y-4">
+            <PhaseHeading
+              id="phase-execution"
+              number={2}
+              title="Execution"
+              about="Enter the book balances and upload the bills, then test them: totals, ageing, exceptions, confirmations, disclosures and procedures."
+            />
             <h3 className="flex items-center gap-3 pt-2 text-xs font-bold tracking-[0.18em] text-slate-500 uppercase">
-              Client data
+              Step 2.1 · Client data: book balances and bills
               <span aria-hidden="true" className="h-px flex-1 bg-slate-300/70" />
             </h3>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -288,16 +301,12 @@ export function EngagementPage({ id }: { id: string }) {
               ))}
             </div>
             <UploadCard engagementId={engagement.id} uploadedFileName={engagement.uploaded_file_name ?? null} />
-          </section>
-          <section aria-labelledby="phase-execution" className="space-y-4">
-            <PhaseHeading
-              id="phase-execution"
-              number={2}
-              title="Execution"
-              about="Test the bills: totals, ageing, exceptions, confirmations, disclosures and procedures."
-            />
+            <h3 className="flex items-center gap-3 pt-2 text-xs font-bold tracking-[0.18em] text-slate-500 uppercase">
+              Testing
+              <span aria-hidden="true" className="h-px flex-1 bg-slate-300/70" />
+            </h3>
             <nav aria-label="Saved data">
-              <TileGrid tiles={executionTiles(engagement.id)} phase="execution" />
+              <TileGrid tiles={executionTiles(engagement.id)} phase="execution" first={2} />
             </nav>
           </section>
           <section aria-labelledby="phase-completion" className="space-y-4">

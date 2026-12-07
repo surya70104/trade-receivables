@@ -46,7 +46,7 @@ If any row has an error, **nothing is saved** and the problem rows are listed. A
 accepts **one successful upload**; replacing it is not supported. One file can hold up to
 20,000 bills and be up to 5 MB.
 
-### 3. Review the figures (under "Saved data")
+### 3. Review the figures (Execution, steps 2.2 to 2.10)
 
 | Screen | What it tells you |
 |---|---|
