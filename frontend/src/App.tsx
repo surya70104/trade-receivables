@@ -15,49 +15,64 @@ import { useRoute } from "./router";
 import { setActor, useActor } from "./actor";
 
 /** Who is working. Typed once; kept on this computer; not checked (there is no sign-in). */
-function ActorBox({ dark }: { dark: boolean }) {
+function ActorBox() {
   const name = useActor();
   return (
-    <label className={`flex items-center gap-2 text-sm ${dark ? "text-slate-300" : "text-slate-600"}`}>
-      Who is working (your name, typed)
-      <input
-        className={`w-44 rounded-lg border px-2 py-1 text-sm ${dark ? "border-slate-600 bg-slate-800 text-white" : "border-slate-300 bg-white text-slate-900"}`}
-        maxLength={100}
-        autoComplete="off"
-        value={name}
-        onChange={(e) => setActor(e.target.value)}
-      />
+    <label className="flex items-center gap-2.5 text-sm text-slate-300">
+      <span className="hidden sm:inline">Who is working (your name, typed)</span>
+      <span className="sr-only sm:hidden">Who is working (your name, typed)</span>
+      <span className="relative">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-amber-300"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        >
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8" />
+        </svg>
+        <input
+          className="w-48 rounded-full border border-white/15 bg-white/10 py-1.5 pr-3 pl-8 text-sm text-white placeholder:text-slate-400 hover:border-white/30 focus:border-amber-300 focus:bg-white/15 focus:outline-none"
+          placeholder="Your name"
+          maxLength={100}
+          autoComplete="off"
+          value={name}
+          onChange={(e) => setActor(e.target.value)}
+        />
+      </span>
     </label>
+  );
+}
+
+/** The mark: a ledger page with an oak leaf. */
+function Mark() {
+  return (
+    <span aria-hidden="true" className="seal grid size-10 place-items-center rounded-xl">
+      <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 21V10 M12 21c-4.5 0-7.5-3-7.5-7 1.5.5 2.5 0 2.5-1.5S5.5 9 6.5 7.5C8 8 9 7.5 9 6s1-3 3-3c2 0 3 1.5 3 3s1 2 2.5 1.5c1 1.5-.5 2.5-.5 4s1 2 2.5 1.5c0 4-3 7-7.5 7z M12 14l-2.5-2 M12 17l3-2.5" />
+      </svg>
+    </span>
   );
 }
 
 function Header() {
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-8 py-3">
-        <a href="#/" className="text-lg font-semibold hover:underline">
-          Trade Receivables
-        </a>
-        <ActorBox dark={false} />
-      </div>
-    </header>
-  );
-}
-
-/** The top bar of the first screen. */
-function HomeHeader() {
-  return (
-    <header className="bg-slate-900 text-white shadow-md">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-8 py-3.5">
-        <a href="#/" className="flex items-center gap-3 text-lg font-semibold tracking-tight">
-          <span aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-green-300 text-green-950">
-            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor">
-              <path d="M6 3h9l4 4v14H6z M9 12h7 M9 16h7 M9 8h3" strokeWidth="1.8" />
-            </svg>
+    <header className="ledger-band sticky top-0 z-10 shadow-lg">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
+        <a href="#/" aria-label="Trade Receivables" className="group flex items-center gap-3 rounded-xl">
+          <Mark />
+          <span className="leading-tight">
+            <span className="block font-display text-xl font-semibold tracking-tight text-white">
+              Trade Receivables
+            </span>
+            <span className="block text-[0.68rem] font-semibold tracking-[0.2em] text-amber-300/90 uppercase">
+              Audit working papers
+            </span>
           </span>
-          Trade Receivables
         </a>
-        <ActorBox dark />
+        <ActorBox />
       </div>
     </header>
   );
@@ -66,10 +81,20 @@ function HomeHeader() {
 export function App() {
   const route = useRoute();
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {route.name === "engagements" ? <HomeHeader /> : <Header />}
+    <div className="min-h-screen text-slate-900">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-amber-300 focus:px-3 focus:py-2 focus:text-slate-950"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
+        Skip to the screen
+      </a>
+      <Header />
       {/* The screens use the whole width, with an even margin on both sides. */}
-      <main className={`px-8 ${route.name === "engagements" ? "py-8" : "py-6"}`}>
+      <main id="main" tabIndex={-1} className="mx-auto max-w-[1600px] px-4 py-8 outline-none sm:px-8">
         {route.name === "engagements" && <EngagementsPage />}
         {/* The key clears forms and messages when a different engagement is opened. */}
         {route.name === "engagement" && <EngagementPage key={route.id} id={route.id} />}

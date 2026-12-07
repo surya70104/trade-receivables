@@ -1,13 +1,236 @@
 @import "tailwindcss";
 
-/* Table headings look the same on every screen. */
+/*
+ * The look: an audit ledger. Forest-green ink on warm paper, with brass for
+ * attention. The palettes below replace Tailwind's own slate, green and amber,
+ * so every screen takes the new look without changing its markup.
+ * Fonts are ones Windows already has: nothing is fetched from the internet.
+ */
+@theme {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+  --font-display: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", Georgia, serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+
+  /* Ink: warm neutrals with a trace of green. */
+  --color-slate-50: #f8f7f2;
+  --color-slate-100: #efede5;
+  --color-slate-200: #e3e0d4;
+  --color-slate-300: #cfcbbc;
+  --color-slate-400: #a29e8e;
+  --color-slate-500: #6f6c62;
+  --color-slate-600: #575650;
+  --color-slate-700: #41423c;
+  --color-slate-800: #2a2e28;
+  --color-slate-900: #18201a;
+  --color-slate-950: #0e1410;
+
+  /* Oak: the forest green of the brand. */
+  --color-green-50: #eef6f0;
+  --color-green-100: #d9ebdd;
+  --color-green-200: #b4d6bc;
+  --color-green-300: #88bb96;
+  --color-green-400: #5c9b6e;
+  --color-green-500: #3d7e51;
+  --color-green-600: #2d6641;
+  --color-green-700: #245236;
+  --color-green-800: #1d422c;
+  --color-green-900: #163423;
+  --color-green-950: #0b1f14;
+
+  /* Brass: attention, warnings and the accent line. */
+  --color-amber-50: #fcf7ea;
+  --color-amber-100: #f6eaca;
+  --color-amber-200: #edd699;
+  --color-amber-300: #e0bc65;
+  --color-amber-400: #d0a23e;
+  --color-amber-500: #b9872b;
+  --color-amber-600: #976a21;
+  --color-amber-700: #77521d;
+  --color-amber-800: #5f421c;
+  --color-amber-900: #4f371b;
+  --color-amber-950: #2c1d0b;
+
+  --color-paper: #f4f1e8;
+  --color-brass: #c9a14a;
+
+  --shadow-xs: 0 1px 1px rgb(24 32 26 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(24 32 26 / 0.05), 0 1px 3px rgb(24 32 26 / 0.04);
+  --shadow-md: 0 4px 10px -2px rgb(24 32 26 / 0.08), 0 2px 4px -2px rgb(24 32 26 / 0.05);
+  --shadow-lg: 0 14px 30px -8px rgb(24 32 26 / 0.18), 0 4px 10px -4px rgb(24 32 26 / 0.08);
+
+  --animate-rise: rise 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
 @layer base {
-  thead th {
-    background-color: var(--color-slate-50);
-    color: var(--color-slate-600);
-    font-size: 0.75rem;
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(1200px 500px at 100% -10%, rgb(201 161 74 / 0.1), transparent 60%),
+      radial-gradient(900px 500px at -10% 0%, rgb(61 126 81 / 0.08), transparent 60%);
+    background-attachment: fixed;
+    color: var(--color-slate-900);
+  }
+
+  /* Headings are set in the serif, like the title page of a working paper. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    letter-spacing: -0.005em;
+  }
+
+  ::selection {
+    background-color: var(--color-amber-200);
+    color: var(--color-slate-950);
+  }
+
+  a,
+  button,
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"] {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  button:not(:disabled),
+  summary,
+  select,
+  input[type="checkbox"],
+  input[type="radio"] {
+    cursor: pointer;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-green-700);
+  }
+
+  /* A brass ring shows where the keyboard is, everywhere. */
+  :focus-visible {
+    outline: 2px solid var(--color-amber-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    border: 1px solid var(--color-slate-300);
+    border-radius: 0.5rem;
+    background: white;
+    padding: 0.4rem 0.8rem;
+    font-weight: 600;
+    color: var(--color-slate-800);
+    cursor: pointer;
+  }
+
+  input[type="file"]::file-selector-button:hover {
+    background: var(--color-slate-100);
+  }
+
+  /* Figures line up in columns. */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Table headings look the same on every screen. */
+  thead th {
+    background-color: var(--color-slate-100);
+    color: var(--color-slate-600);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
+    border-bottom: 1px solid var(--color-slate-300);
+  }
+
+  tbody tr {
+    transition: background-color 120ms ease;
+  }
+
+  tbody tr:hover {
+    background-color: rgb(239 237 229 / 0.6);
+  }
+
+  details > summary::marker {
+    color: var(--color-amber-600);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* The dark band at the top of the main screens, with a faint ledger grid. */
+  .ledger-band {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      linear-gradient(135deg, var(--color-green-900) 0%, var(--color-slate-900) 55%, #10160f 100%);
+    color: white;
+  }
+
+  .ledger-band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(90deg, transparent, black 45%, black);
+  }
+
+  .ledger-band::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--color-brass), transparent 70%);
+  }
+
+  /* The monogram of a client: a brass seal. */
+  .seal {
+    background: linear-gradient(145deg, #e7c978, var(--color-brass) 55%, #9b7629);
+    color: var(--color-green-950);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      inset 0 -2px 0 rgb(0 0 0 / 0.15),
+      0 4px 14px -4px rgb(0 0 0 / 0.5);
+    font-family: var(--font-display);
   }
 }

@@ -8,7 +8,7 @@ import {
   createEngagementWithData,
   listEngagements,
 } from "../api";
-import { BUTTON_PLAIN, ErrorMessage, Loading } from "../components/Messages";
+import { BUTTON, BUTTON_PLAIN, ErrorMessage, INPUT, Loading } from "../components/Messages";
 import { formatDate } from "../format";
 import { href } from "../router";
 import { useAction } from "../useAction";
@@ -25,11 +25,9 @@ const EMPTY = {
 };
 
 // These styles belong to this screen only.
-const PANEL = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
-const FIELD =
-  "mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs focus:border-green-500 focus:outline-2 focus:outline-green-200";
-const CREATE =
-  "w-full cursor-pointer rounded-lg bg-green-300 px-4 py-2.5 text-sm font-semibold text-green-950 shadow-sm transition-colors hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-50";
+const PANEL = "rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm";
+const FIELD = INPUT.replace("mt-1 ", "mt-1.5 ");
+const CREATE = `${BUTTON} w-full py-2.5`;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const toText = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -75,7 +73,7 @@ function CreateForm({ onClose }: { onClose: () => void }) {
     max?: string,
   ) => (
     <div>
-      <label htmlFor={key} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={key} className="block text-sm font-semibold text-slate-700">
         {label}
       </label>
       <input
@@ -94,11 +92,14 @@ function CreateForm({ onClose }: { onClose: () => void }) {
   );
 
   return (
-    <section className={PANEL} aria-labelledby="create-heading">
-      <div className="flex items-start justify-between gap-3">
-        <h2 id="create-heading" className="text-lg font-semibold">
-          New engagement
-        </h2>
+    <section className={`${PANEL} animate-rise p-6 shadow-lg sm:p-7`} aria-labelledby="create-heading">
+      <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <p className="text-[0.7rem] font-semibold tracking-[0.18em] text-amber-700 uppercase">New file</p>
+          <h2 id="create-heading" className="text-2xl">
+            New engagement
+          </h2>
+        </div>
         <button type="button" className={BUTTON_PLAIN} onClick={onClose}>
           Cancel
         </button>
@@ -107,7 +108,7 @@ function CreateForm({ onClose }: { onClose: () => void }) {
         {field("reference", "Engagement reference", "text", true)}
         {field("client_name", "Client name", "text", true)}
         <div className="sm:col-span-2">
-          <label htmlFor="client_address" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="client_address" className="block text-sm font-semibold text-slate-700">
             Client address
           </label>
           <textarea
@@ -121,7 +122,7 @@ function CreateForm({ onClose }: { onClose: () => void }) {
           />
         </div>
         <div>
-          <label htmlFor="audit_type" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="audit_type" className="block text-sm font-semibold text-slate-700">
             Type of audit
           </label>
           <select
@@ -188,18 +189,24 @@ export function EngagementsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <header className="animate-rise flex flex-wrap items-end justify-between gap-4 border-b border-slate-300/70 pb-6">
         <div>
-          <h1 id="list-heading" className="text-3xl font-semibold tracking-tight">
+          <p className="text-xs font-semibold tracking-[0.2em] text-amber-700 uppercase">
+            Clients{engagements ? ` · ${engagements.length}` : ""}
+          </p>
+          <h1 id="list-heading" className="mt-1 text-4xl tracking-tight text-slate-900 sm:text-5xl">
             Engagements
           </h1>
-          <p className="mt-1 text-slate-600">Open a client to work on its trade receivables.</p>
+          <p className="mt-2 max-w-xl text-slate-600">Open a client to work on its trade receivables.</p>
         </div>
         <button
           type="button"
-          className="cursor-pointer rounded-lg bg-green-300 px-4 py-2.5 text-sm font-semibold text-green-950 shadow-sm transition-colors hover:bg-green-400"
+          className={`${BUTTON} px-5 py-2.5`}
           onClick={() => setCreating(true)}
         >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <path d="M12 5v14 M5 12h14" />
+          </svg>
           Create engagement
         </button>
       </header>
@@ -215,38 +222,42 @@ export function EngagementsPage() {
           )}
           {error === null && engagements === null && <Loading what="engagements" />}
           {engagements?.length === 0 && (
-            <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-600">
+            <p className="rounded-2xl border-2 border-dashed border-slate-300 bg-white/50 p-12 text-center text-slate-600">
               No engagements yet. Press Create engagement to add the first one.
             </p>
           )}
           {engagements && engagements.length > 0 && (
-            <ul className="space-y-3">
-              {engagements.map((e) => {
+            <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+              {engagements.map((e, index) => {
                 const current = e.periods.find((p) => p.kind === "current");
                 return (
-                  <li key={e.id}>
+                  <li key={e.id} className="animate-rise" style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}>
                     <a
                       href={href({ name: "engagement", id: e.id })}
-                      className={`${PANEL} group flex flex-wrap items-center gap-4 transition hover:border-green-400 hover:shadow-md`}
+                      className={`${PANEL} group relative flex h-full items-center gap-4 overflow-hidden hover:-translate-y-0.5 hover:border-green-600/40 hover:shadow-lg`}
                     >
                       <span
                         aria-hidden="true"
-                        className="grid size-11 shrink-0 place-items-center rounded-lg bg-green-100 text-lg font-semibold text-green-800 uppercase"
+                        className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-amber-400 to-green-700 opacity-0 transition-opacity group-hover:opacity-100"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="grid size-12 shrink-0 place-items-center rounded-xl bg-green-900 font-display text-xl font-semibold text-amber-200 uppercase shadow-sm ring-1 ring-green-950/30 ring-inset transition-colors group-hover:bg-green-800"
                       >
                         {e.client_name.charAt(0)}
                       </span>
-                      <span className="min-w-40 flex-1 break-words">
-                        <strong className="block text-base">{e.client_name}</strong>
-                        <span className="block text-sm text-slate-500">{e.reference}</span>
+                      <span className="min-w-0 flex-1 break-words">
+                        <strong className="block font-display text-lg leading-snug text-slate-900">{e.client_name}</strong>
+                        <span className="block font-mono text-xs tracking-wide text-slate-500">{e.reference}</span>
+                        {current && (
+                          <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-600/20 ring-inset">
+                            Year ended {formatDate(current.reporting_date)}
+                          </span>
+                        )}
                       </span>
-                      {current && (
-                        <span className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700">
-                          Year ended {formatDate(current.reporting_date)}
-                        </span>
-                      )}
                       <span
                         aria-hidden="true"
-                        className="text-xl text-slate-300 group-hover:text-green-600"
+                        className="grid size-9 shrink-0 place-items-center rounded-full border border-slate-200 text-slate-400 transition group-hover:translate-x-0.5 group-hover:border-green-700 group-hover:bg-green-800 group-hover:text-white"
                       >
                         →
                       </span>
@@ -263,7 +274,7 @@ export function EngagementsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-heading"
-          className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4"
+          className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/55 p-4 backdrop-blur-sm"
         >
           <div className="my-8 w-full max-w-2xl">
             <CreateForm onClose={() => setCreating(false)} />

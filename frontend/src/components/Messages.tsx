@@ -3,19 +3,24 @@ import type { ReactNode } from "react";
 
 import { ApiError } from "../api";
 
-export const CARD = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
+export const CARD =
+  "animate-rise rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm ring-1 ring-white/60 backdrop-blur-[2px]";
 // The look of the engagement screen, the same as the engagements list.
-export const PANEL = "rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
+export const PANEL = CARD;
 export const INPUT =
-  "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs focus:border-green-500 focus:outline-2 focus:outline-green-200";
+  "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 hover:border-slate-400 focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/15";
 export const BUTTON =
-  "cursor-pointer rounded-lg bg-green-300 px-4 py-2 text-sm font-semibold text-green-950 shadow-sm transition-colors hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-800 px-4 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-green-950/20 ring-inset hover:bg-green-700 hover:shadow-md active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-sm";
 export const BUTTON_PLAIN =
-  "cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-xs hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Loading({ what }: { what: string }) {
   return (
-    <p role="status" className="text-slate-600">
+    <p role="status" className="flex items-center gap-3 text-slate-600">
+      <span
+        aria-hidden="true"
+        className="size-4 animate-spin rounded-full border-2 border-slate-300 border-t-green-700"
+      />
       Loading {what}…
     </p>
   );
@@ -23,7 +28,10 @@ export function Loading({ what }: { what: string }) {
 
 export function Success({ children }: { children: ReactNode }) {
   return (
-    <div role="status" className="rounded border border-green-300 bg-green-50 p-3 text-green-900">
+    <div
+      role="status"
+      className="animate-rise rounded-xl border border-green-200 border-l-4 border-l-green-600 bg-green-50 p-3 text-green-900"
+    >
       {children}
     </div>
   );
@@ -38,7 +46,10 @@ export function ErrorMessage({ error }: { error: unknown }) {
   const problems = error instanceof ApiError ? error.problems : [];
   const count = error instanceof ApiError ? error.problemCount : 0;
   return (
-    <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-900">
+    <div
+      role="alert"
+      className="animate-rise rounded-xl border border-red-200 border-l-4 border-l-red-600 bg-red-50 p-3 text-red-900"
+    >
       <p>{message}</p>
       {problems.length > 0 && (
         <>

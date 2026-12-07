@@ -129,7 +129,7 @@ function Segments({
             onClick={() => onChange(chosen ? "" : key)}
             className={`cursor-pointer rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
               chosen
-                ? "border-slate-900 bg-slate-900 text-white"
+                ? "border-green-800 bg-green-800 text-white shadow-sm"
                 : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50"
             }`}
           >
@@ -585,7 +585,7 @@ export function SectionPage({ id, sectionKey }: { id: string; sectionKey: Sectio
                             href={href({ name: "section", id, key: s.key })}
                             aria-current={s.key === section.key ? "page" : undefined}
                             className={`flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm ${
-                              s.key === section.key ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"
+                              s.key === section.key ? "bg-green-800 text-white shadow-sm" : "text-slate-700 hover:bg-slate-100"
                             }`}
                           >
                             <span className="truncate">{s.title}</span>

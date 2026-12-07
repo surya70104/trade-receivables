@@ -6,6 +6,7 @@ import { BookBalanceCard } from "../components/BookBalanceCard";
 import { ChangeHistoryCard } from "../components/ChangeHistoryCard";
 import { BUTTON_PLAIN, ErrorMessage, Loading } from "../components/Messages";
 import { UploadCard } from "../components/UploadCard";
+import { BackLink } from "../components/EngagementHeading";
 import { YEAR_NAME, formatDate } from "../format";
 import { href } from "../router";
 import { type AuditSection, SECTION_KEYS, type SectionKey, type ShownStatus, getSections, statusOf } from "../sectionsApi";
@@ -37,9 +38,15 @@ Object.assign(ICON, {
 type Phase = "planning" | "execution" | "completion";
 
 const TONE: Record<Phase, string> = {
-  planning: "bg-sky-100 text-sky-700",
-  execution: "bg-violet-100 text-violet-700",
-  completion: "bg-green-100 text-green-700",
+  planning: "bg-amber-50 text-amber-700 ring-amber-600/20 group-hover:bg-amber-100",
+  execution: "bg-green-50 text-green-700 ring-green-700/20 group-hover:bg-green-100",
+  completion: "bg-slate-900 text-amber-200 ring-slate-950/30 group-hover:bg-green-900",
+};
+
+const ACCENT: Record<Phase, string> = {
+  planning: "from-amber-400",
+  execution: "from-green-600",
+  completion: "from-slate-800",
 };
 
 interface Tile {
@@ -109,17 +116,21 @@ function TileGrid({ tiles, phase }: { tiles: Tile[]; phase: Phase }) {
         <a
           key={tile.title}
           aria-label={tile.title}
-          className="group flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-md"
+          className="group relative flex items-start gap-3.5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-lg"
           href={tile.href}
           download={tile.download}
         >
-          <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-lg ${TONE[phase]}`}>
+          <span
+            aria-hidden="true"
+            className={`absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${ACCENT[phase]} to-transparent opacity-0 transition-opacity group-hover:opacity-100`}
+          />
+          <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl ring-1 ring-inset transition-colors ${TONE[phase]}`}>
             <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d={ICON[tile.title] ?? ""} />
             </svg>
           </span>
           <span className="min-w-0 flex-1">
-            <strong className="block text-base">{tile.title}</strong>
+            <strong className="block text-[0.95rem] leading-snug font-semibold text-slate-900 group-hover:text-green-900">{tile.title}</strong>
             {tile.status && (
               <span className="mt-1 block">
                 <StatusPill status={tile.status} />
@@ -149,14 +160,17 @@ function PhaseHeading({
   total?: number;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 pb-3">
-      <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-slate-900 text-sm font-semibold text-white">
-          {number}
+    <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-300/70 pb-3">
+      <div className="flex items-center gap-4">
+        <span
+          aria-hidden="true"
+          className="font-display text-5xl leading-none font-semibold text-amber-500/80 tabular-nums"
+        >
+          {String(number).padStart(2, "0")}
         </span>
         <div>
-          <h2 id={id} className="text-xl font-semibold tracking-tight">{title}</h2>
-          <p className="text-sm text-slate-500">{about}</p>
+          <h2 id={id} className="text-2xl tracking-tight text-slate-900">{title}</h2>
+          <p className="max-w-2xl text-sm text-slate-600">{about}</p>
         </div>
       </div>
       {total !== undefined && done !== undefined && (
@@ -164,8 +178,8 @@ function PhaseHeading({
           <span>
             {done} of {total} sections done
           </span>
-          <span className="h-2 w-32 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
-            <span className="block h-full rounded-full bg-green-600" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+          <span className="h-2 w-36 overflow-hidden rounded-full bg-slate-200 ring-1 ring-slate-300/50 ring-inset" aria-hidden="true">
+            <span className="block h-full rounded-full bg-gradient-to-r from-green-700 to-green-500 transition-[width] duration-500" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
           </span>
         </div>
       )}
@@ -204,10 +218,8 @@ export function EngagementPage({ id }: { id: string }) {
   }, [id]);
 
   return (
-    <div className="space-y-6">
-      <a href="#/" className="text-sm text-slate-600 hover:underline">
-        ← All engagements
-      </a>
+    <div className="space-y-8">
+      <BackLink to="#/">All engagements</BackLink>
       {error !== null && (
         <div className="space-y-3">
           <ErrorMessage error={error} />
@@ -219,33 +231,34 @@ export function EngagementPage({ id }: { id: string }) {
       {error === null && engagement === null && <Loading what="the engagement" />}
       {engagement && (
         <>
-          <header className="flex flex-wrap items-center gap-4 rounded-2xl bg-slate-900 p-6 text-white shadow-md">
+          <header className="ledger-band animate-rise flex flex-wrap items-center gap-5 rounded-3xl p-6 shadow-lg sm:p-8">
             <span
               aria-hidden="true"
-              className="grid size-16 shrink-0 place-items-center rounded-xl bg-green-300 text-3xl font-bold text-green-950 uppercase"
+              className="seal grid size-16 shrink-0 place-items-center rounded-2xl text-3xl font-bold uppercase sm:size-20 sm:text-4xl"
             >
               {engagement.client_name.charAt(0)}
             </span>
             <div className="min-w-0 flex-1">
-              <h1 className="text-3xl font-semibold tracking-tight break-words">{engagement.client_name}</h1>
-              <p className="text-slate-300">
+              <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-amber-300/90 uppercase">Engagement file</p>
+              <h1 className="text-3xl tracking-tight break-words text-white sm:text-4xl">{engagement.client_name}</h1>
+              <p className="mt-1 text-slate-300">
                 Engagement {engagement.reference}
                 {engagement.audit_type && ` · ${AUDIT_TYPE_NAME[engagement.audit_type]}`}
               </p>
               {engagement.client_address && (
-                <p className="text-sm text-slate-400">{engagement.client_address}</p>
+                <p className="mt-0.5 text-sm text-slate-400">{engagement.client_address}</p>
               )}
             </div>
             <div className="flex flex-wrap gap-2">
               {engagement.periods.map((period) => (
-                <span key={period.kind} className="rounded-full bg-slate-800 px-3 py-1 text-sm text-slate-200">
+                <span key={period.kind} className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-sm text-slate-100 backdrop-blur">
                   {YEAR_NAME[period.kind]}: ended {formatDate(period.reporting_date)}
                 </span>
               ))}
             </div>
           </header>
           {engagement.locked && (
-            <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p role="status" className="rounded-xl border border-amber-300 border-l-4 border-l-amber-500 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               <strong>Approved and locked.</strong> Nothing here can be changed until the paper is
               unlocked on the working paper screen.
             </p>
@@ -260,7 +273,10 @@ export function EngagementPage({ id }: { id: string }) {
               total={sections ? sections.filter((s) => s.phase === "planning").length : undefined}
             />
             <TileGrid tiles={sectionTiles(engagement.id, sections, "planning")} phase="planning" />
-            <h3 className="pt-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">Client data</h3>
+            <h3 className="flex items-center gap-3 pt-2 text-xs font-bold tracking-[0.18em] text-slate-500 uppercase">
+              Client data
+              <span aria-hidden="true" className="h-px flex-1 bg-slate-300/70" />
+            </h3>
             <div className="grid gap-4 sm:grid-cols-2">
               {engagement.periods.map((period) => (
                 <BookBalanceCard
