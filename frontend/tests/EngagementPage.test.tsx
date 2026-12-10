@@ -36,7 +36,7 @@ describe("engagement home", () => {
   it("shows the client, both years and their balances", async () => {
     await open();
 
-    expect(screen.getByText("Engagement DEMO-1")).toBeInTheDocument();
+    expect(screen.getByText("DEMO-1")).toBeInTheDocument();
     expect(screen.getByText("Year ended 31 Mar 2026")).toBeInTheDocument();
     expect(currentYear().getByText("not entered")).toBeInTheDocument();
     const prior = within(screen.getByRole("region", { name: "Previous year" }));

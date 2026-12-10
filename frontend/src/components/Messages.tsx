@@ -3,23 +3,22 @@ import type { ReactNode } from "react";
 
 import { ApiError } from "../api";
 
-export const CARD =
-  "animate-rise rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-sm ring-1 ring-white/60 backdrop-blur-[2px]";
+export const CARD = "rounded-md border border-slate-200 bg-white p-5";
 // The look of the engagement screen, the same as the engagements list.
 export const PANEL = CARD;
 export const INPUT =
-  "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs placeholder:text-slate-400 hover:border-slate-400 focus:border-green-600 focus:outline-none focus:ring-4 focus:ring-green-600/15";
+  "mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-400 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-600/20";
 export const BUTTON =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-green-800 px-4 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-green-950/20 ring-inset hover:bg-green-700 hover:shadow-md active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-sm";
+  "inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-green-700 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50";
 export const BUTTON_PLAIN =
-  "inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-xs hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-50";
 
 export function Loading({ what }: { what: string }) {
   return (
     <p role="status" className="flex items-center gap-3 text-slate-600">
       <span
         aria-hidden="true"
-        className="size-4 animate-spin rounded-full border-2 border-slate-300 border-t-green-700"
+        className="size-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-slate-600"
       />
       Loading {what}…
     </p>
@@ -30,7 +29,7 @@ export function Success({ children }: { children: ReactNode }) {
   return (
     <div
       role="status"
-      className="animate-rise rounded-xl border border-green-200 border-l-4 border-l-green-600 bg-green-50 p-3 text-green-900"
+      className="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-900"
     >
       {children}
     </div>
@@ -48,7 +47,7 @@ export function ErrorMessage({ error }: { error: unknown }) {
   return (
     <div
       role="alert"
-      className="animate-rise rounded-xl border border-red-200 border-l-4 border-l-red-600 bg-red-50 p-3 text-red-900"
+      className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900"
     >
       <p>{message}</p>
       {problems.length > 0 && (

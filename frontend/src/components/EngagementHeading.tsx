@@ -1,42 +1,42 @@
-// The top of a screen inside an engagement: back link, which client, and the screen's name.
+// The top of a screen inside an engagement: which client, which step, and the screen's name.
 import type { Engagement } from "../api";
-import { href } from "../router";
+import { PHASES, steps } from "./WorkflowNav";
 
 export function BackLink({ to, children }: { to: string; children: string }) {
   return (
-    <a
-      href={to}
-      className="group inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-slate-600 hover:text-green-800"
-    >
-      <span aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5">
-        ←
-      </span>
+    <a href={to} className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 hover:underline">
+      <span aria-hidden="true">←</span>
       {children}
     </a>
   );
 }
 
+// Screens whose title differs from the name of their step.
+const SAME_STEP: Record<string, string> = { Bills: "View bills", "Confirmations (SA 505)": "Confirmations" };
+
+/** "Execution · Step 2.2", found from the screen's title. */
+function stepOf(id: string, title: string): string | null {
+  const all = steps(id);
+  const name = SAME_STEP[title] ?? title;
+  for (const phase of PHASES) {
+    const step = all[phase.key].find((s) => s.title === name);
+    if (step) return `${phase.title} · Step ${step.number}`;
+  }
+  return null;
+}
+
 export function EngagementHeading({ engagement, title }: { engagement: Engagement; title: string }) {
+  const step = stepOf(engagement.id, title);
   return (
-    <header className="space-y-3">
-      <BackLink to={href({ name: "engagement", id: engagement.id })}>Back to engagement</BackLink>
-      <div className="ledger-band animate-rise flex flex-wrap items-center gap-4 rounded-2xl p-5 shadow-lg sm:p-6">
-        <span
-          aria-hidden="true"
-          className="seal grid size-12 shrink-0 place-items-center rounded-xl text-2xl font-bold uppercase"
-        >
-          {engagement.client_name.charAt(0)}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[0.7rem] font-semibold tracking-[0.18em] text-amber-300/90 uppercase">
-            {engagement.client_name} · {engagement.reference}
-          </p>
-          <h1 className="text-2xl tracking-tight break-words text-white sm:text-3xl">{title}</h1>
-          <p className="sr-only">
-            {engagement.client_name}, engagement {engagement.reference}
-          </p>
-        </div>
-      </div>
+    <header className="border-b border-slate-200 pb-4">
+      <p className="text-xs text-slate-500">
+        {engagement.client_name} · {engagement.reference}
+        {step && ` · ${step}`}
+      </p>
+      <h1 className="mt-1 text-2xl break-words text-slate-900">{title}</h1>
+      <p className="sr-only">
+        {engagement.client_name}, engagement {engagement.reference}
+      </p>
     </header>
   );
 }

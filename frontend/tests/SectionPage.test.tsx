@@ -166,7 +166,7 @@ describe("planning and completion sections", () => {
     expect(screen.getByRole("checkbox", { name: "Gives the form of the report" })).toBeChecked();
     expect(screen.getByText("Fees")).toBeInTheDocument();
     expect(screen.getByText("Optional")).toBeInTheDocument();
-    expect(screen.getByText("Planning · Step 2 of 3")).toBeInTheDocument();
+    expect(within(screen.getByRole("main")).getByText(/Planning · Step 1\.2$/)).toBeInTheDocument();
     expect(screen.getAllByText("Done").length).toBeGreaterThan(0);
   });
 

@@ -87,11 +87,16 @@ export async function saveSection(
   status: SectionStatus,
 ): Promise<SectionList> {
   const body = { answers, status, recorded_by: requireActor() };
-  return (await request(
+  const list = (await request(
     `${engagementPath(id)}/audit-sections/${key}`,
     json("POST", body),
   )) as SectionList;
+  // The step list beside every screen shows the new status at once.
+  window.dispatchEvent(new Event(SECTIONS_SAVED));
+  return list;
 }
+
+export const SECTIONS_SAVED = "audit-sections-saved";
 
 /** Whether a field must be answered before the section can be marked done. */
 export function isNeeded(field: SectionField, answers: Answers): boolean {

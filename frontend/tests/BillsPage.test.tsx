@@ -196,7 +196,8 @@ describe("bills screen", () => {
 
     expect(await screen.findByText("This engagement has no previous year.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Previous year" })).not.toBeInTheDocument();
-    expect(server.calls.map((c) => c.key)).toEqual([GET]);
+    // Only the step list beside the screen asks for anything else.
+    expect(server.calls.map((c) => c.key).filter((key) => !key.endsWith("/audit-sections"))).toEqual([GET, GET]);
   });
 
   it("shows a failure and tries again", async () => {

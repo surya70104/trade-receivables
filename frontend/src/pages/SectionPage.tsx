@@ -44,7 +44,7 @@ const RISK_LOOK: Record<string, string> = {
 export function StatusPill({ status }: { status: ShownStatus }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${STATUS_LOOK[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium ${STATUS_LOOK[status]}`}
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {STATUS_NAME[status]}
@@ -293,7 +293,7 @@ function RiskMatrix({
   return (
     <div className="overflow-hidden rounded-lg border border-slate-200">
       <table className="w-full text-left text-sm">
-        <thead className="bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
+        <thead className="bg-slate-50 text-xs text-slate-600">
           <tr>
             <th scope="col" className="w-1/4 px-4 py-2.5 font-medium">Assertion</th>
             <th scope="col" className="w-56 px-4 py-2.5 font-medium">Risk of material misstatement</th>
@@ -422,16 +422,16 @@ function Form({
 
   return (
     <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
+      <div className="rounded-md border border-slate-200 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Questions</h2>
+            <h2 className="font-semibold text-slate-900">Questions</h2>
             <p className="text-sm text-slate-500">
               {answered.length} of {needed.length} required answers given
             </p>
           </div>
-          <div className="h-2 w-48 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-            <div className="h-full rounded-full bg-green-600 transition-all" style={{ width: `${percent}%` }} />
+          <div className="h-1.5 w-40 overflow-hidden rounded-sm bg-slate-200" aria-hidden="true">
+            <div className="h-full bg-green-600" style={{ width: `${percent}%` }} />
           </div>
         </div>
         <div className="divide-y divide-slate-100">
@@ -440,7 +440,7 @@ function Form({
             if (!first) return null;
             if (first.kind === "tick" || first.kind === "risk") {
               return (
-                <div key={first.key} className="space-y-2 px-6 py-5">
+                <div key={first.key} className="space-y-2 px-5 py-4">
                   <span className="block text-sm font-medium text-slate-800">
                     {first.kind === "tick" ? "Confirm each of the following" : "Risk assessment by assertion"}
                   </span>
@@ -455,7 +455,7 @@ function Form({
             const needs = isNeeded(first, answers);
             const plainLabel = first.kind === "yes_no" || (first.kind === "choice" && first.options.length <= 3);
             return (
-              <div key={first.key} className="grid gap-1 px-6 py-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
+              <div key={first.key} className="grid gap-1 px-5 py-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-8">
                 <div>
                   <Label
                     field={first}
@@ -479,7 +479,7 @@ function Form({
           })}
         </div>
       </div>
-      <div className="sticky bottom-0 -mx-1 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white/95 px-6 py-4 shadow-lg backdrop-blur">
+      <div className="sticky bottom-0 flex flex-wrap items-center gap-3 rounded-md border border-slate-200 bg-white px-5 py-3 shadow-lg">
         <button type="button" className={BUTTON_PLAIN} disabled={action.busy || locked} onClick={() => save("in_progress")}>
           Save as in progress
         </button>
@@ -511,8 +511,8 @@ function Form({
 
 function SideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{title}</h2>
+    <section className="rounded-md border border-slate-200 bg-white p-4">
+      <h2 className="text-sm font-semibold text-slate-700">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -553,56 +553,20 @@ export function SectionPage({ id, sectionKey }: { id: string; sectionKey: Sectio
   if (!engagement || !list) return <Loading what="the section" />;
   const section = list.sections.find((s) => s.key === sectionKey);
   if (!section) return <p>There is no such section.</p>;
-  const inPhase = list.sections.filter((s) => s.phase === section.phase);
-  const step = inPhase.indexOf(section) + 1;
   const status = statusOf(section);
 
   return (
     <div className="space-y-6">
       <EngagementHeading engagement={engagement} title={section.title} />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <span className="font-medium text-slate-700">
-          {PHASE_NAME[section.phase]} · Step {step} of {inPhase.length}
-        </span>
-        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">{section.standard}</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+        <span className="text-slate-600">{section.standard}</span>
+        <span aria-hidden="true" className="text-slate-300">|</span>
         <StatusPill status={status} />
       </div>
-      <p className="max-w-4xl text-slate-600">{section.purpose}</p>
+      <p className="max-w-4xl text-slate-700">{section.purpose}</p>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <Form key={section.key} engagement={engagement} section={section} onSaved={setList} />
-        <aside className="space-y-4 xl:sticky xl:top-4">
-          <SideCard title="Sections">
-            <nav aria-label="Planning and completion sections">
-              {(["planning", "completion"] as const).map((phase) => (
-                <div key={phase} className="mb-3 last:mb-0">
-                  <p className="mb-1 text-xs font-medium text-slate-400">{PHASE_NAME[phase]}</p>
-                  <ul className="space-y-0.5">
-                    {list.sections
-                      .filter((s) => s.phase === phase)
-                      .map((s) => (
-                        <li key={s.key}>
-                          <a
-                            href={href({ name: "section", id, key: s.key })}
-                            aria-current={s.key === section.key ? "page" : undefined}
-                            className={`flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm ${
-                              s.key === section.key ? "bg-green-800 text-white shadow-sm" : "text-slate-700 hover:bg-slate-100"
-                            }`}
-                          >
-                            <span className="truncate">{s.title}</span>
-                            <span
-                              aria-label={STATUS_NAME[statusOf(s)]}
-                              className={`size-2 shrink-0 rounded-full ${
-                                statusOf(s) === "done" ? "bg-green-500" : statusOf(s) === "in_progress" ? "bg-amber-400" : "bg-slate-300"
-                              }`}
-                            />
-                          </a>
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              ))}
-            </nav>
-          </SideCard>
+        <aside className="space-y-4 xl:sticky xl:top-16">
           <SideCard title="Version history">
             {section.history.length === 0 ? (
               <p className="text-sm text-slate-500">Not saved yet.</p>

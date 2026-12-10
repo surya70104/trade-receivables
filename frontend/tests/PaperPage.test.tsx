@@ -469,7 +469,7 @@ describe("working paper screen", () => {
     expect(screen.getByRole("heading", { name: /3\. Planning/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /10\. Completion/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /11\. Conclusion/ })).toBeInTheDocument();
-    expect(screen.getByText("Engagement letter")).toBeInTheDocument();
+    expect(within(screen.getByRole("main")).getByText("Engagement letter")).toBeInTheDocument();
     expect(screen.getAllByText("EL-1")).toHaveLength(2);
   });
 

@@ -92,11 +92,10 @@ function CreateForm({ onClose }: { onClose: () => void }) {
   );
 
   return (
-    <section className={`${PANEL} animate-rise p-6 shadow-lg sm:p-7`} aria-labelledby="create-heading">
+    <section className={`${PANEL} p-6 shadow-xl`} aria-labelledby="create-heading">
       <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
-          <p className="text-[0.7rem] font-semibold tracking-[0.18em] text-amber-700 uppercase">New file</p>
-          <h2 id="create-heading" className="text-2xl">
+          <h2 id="create-heading" className="text-xl">
             New engagement
           </h2>
         </div>
@@ -189,92 +188,79 @@ export function EngagementsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="animate-rise flex flex-wrap items-end justify-between gap-4 border-b border-slate-300/70 pb-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
-          <p className="text-xs font-semibold tracking-[0.2em] text-amber-700 uppercase">
-            Clients{engagements ? ` · ${engagements.length}` : ""}
-          </p>
-          <h1 id="list-heading" className="mt-1 text-4xl tracking-tight text-slate-900 sm:text-5xl">
+          <h1 id="list-heading" className="text-2xl text-slate-900">
             Engagements
           </h1>
-          <p className="mt-2 max-w-xl text-slate-600">Open a client to work on its trade receivables.</p>
+          <p className="mt-0.5 text-sm text-slate-500">
+            Open a client to work on its trade receivables.
+            {engagements ? ` ${engagements.length} ${engagements.length === 1 ? "engagement" : "engagements"}.` : ""}
+          </p>
         </div>
-        <button
-          type="button"
-          className={`${BUTTON} px-5 py-2.5`}
-          onClick={() => setCreating(true)}
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-            <path d="M12 5v14 M5 12h14" />
-          </svg>
+        <button type="button" className={BUTTON} onClick={() => setCreating(true)}>
           Create engagement
         </button>
       </header>
-      <div>
-        <section aria-labelledby="list-heading" className="space-y-3">
-          {error !== null && (
-            <>
-              <ErrorMessage error={error} />
-              <button type="button" className={BUTTON_PLAIN} onClick={() => void load()}>
-                Try again
-              </button>
-            </>
-          )}
-          {error === null && engagements === null && <Loading what="engagements" />}
-          {engagements?.length === 0 && (
-            <p className="rounded-2xl border-2 border-dashed border-slate-300 bg-white/50 p-12 text-center text-slate-600">
-              No engagements yet. Press Create engagement to add the first one.
-            </p>
-          )}
-          {engagements && engagements.length > 0 && (
-            <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-              {engagements.map((e, index) => {
+      <section aria-labelledby="list-heading" className="space-y-3">
+        {error !== null && (
+          <>
+            <ErrorMessage error={error} />
+            <button type="button" className={BUTTON_PLAIN} onClick={() => void load()}>
+              Try again
+            </button>
+          </>
+        )}
+        {error === null && engagements === null && <Loading what="engagements" />}
+        {engagements?.length === 0 && (
+          <p className="rounded-md border border-dashed border-slate-300 bg-white p-10 text-center text-slate-600">
+            No engagements yet. Press Create engagement to add the first one.
+          </p>
+        )}
+        {engagements && engagements.length > 0 && (
+          <div className="overflow-hidden rounded-md border border-slate-200 bg-white">
+            <div
+              aria-hidden="true"
+              className="hidden grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.2fr)_11rem] gap-4 border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600 md:grid"
+            >
+              <span>Client</span>
+              <span>Reference</span>
+              <span>Type of audit</span>
+              <span>Year-end</span>
+            </div>
+            <ul className="divide-y divide-slate-200">
+              {engagements.map((e) => {
                 const current = e.periods.find((p) => p.kind === "current");
                 return (
-                  <li key={e.id} className="animate-rise" style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}>
+                  <li key={e.id}>
                     <a
                       href={href({ name: "engagement", id: e.id })}
-                      className={`${PANEL} group relative flex h-full items-center gap-4 overflow-hidden hover:-translate-y-0.5 hover:border-green-600/40 hover:shadow-lg`}
+                      className="group grid gap-x-4 gap-y-0.5 px-4 py-2.5 hover:bg-slate-50 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.2fr)_11rem] md:items-center"
                     >
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-amber-400 to-green-700 opacity-0 transition-opacity group-hover:opacity-100"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="grid size-12 shrink-0 place-items-center rounded-xl bg-green-900 font-display text-xl font-semibold text-amber-200 uppercase shadow-sm ring-1 ring-green-950/30 ring-inset transition-colors group-hover:bg-green-800"
-                      >
-                        {e.client_name.charAt(0)}
+                      <strong className="font-medium break-words text-slate-900 group-hover:text-green-800 group-hover:underline">
+                        {e.client_name}
+                      </strong>
+                      <span className="text-sm break-words text-slate-600">{e.reference}</span>
+                      <span className="text-sm text-slate-600">
+                        {e.audit_type ? AUDIT_TYPE_NAME[e.audit_type] : <span className="text-slate-400">Not given</span>}
                       </span>
-                      <span className="min-w-0 flex-1 break-words">
-                        <strong className="block font-display text-lg leading-snug text-slate-900">{e.client_name}</strong>
-                        <span className="block font-mono text-xs tracking-wide text-slate-500">{e.reference}</span>
-                        {current && (
-                          <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-600/20 ring-inset">
-                            Year ended {formatDate(current.reporting_date)}
-                          </span>
-                        )}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="grid size-9 shrink-0 place-items-center rounded-full border border-slate-200 text-slate-400 transition group-hover:translate-x-0.5 group-hover:border-green-700 group-hover:bg-green-800 group-hover:text-white"
-                      >
-                        →
+                      <span className="text-sm text-slate-600 tabular-nums">
+                        {current && `Year ended ${formatDate(current.reporting_date)}`}
                       </span>
                     </a>
                   </li>
                 );
               })}
             </ul>
-          )}
-        </section>
-      </div>
+          </div>
+        )}
+      </section>
       {creating && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-heading"
-          className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/55 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-20 flex items-start justify-center overflow-y-auto bg-slate-950/40 p-4"
         >
           <div className="my-8 w-full max-w-2xl">
             <CreateForm onClose={() => setCreating(false)} />
