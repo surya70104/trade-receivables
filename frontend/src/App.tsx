@@ -11,20 +11,35 @@ import { DisclosuresPage } from "./pages/DisclosuresPage";
 import { ProceduresPage } from "./pages/ProceduresPage";
 import { SectionPage } from "./pages/SectionPage";
 import { StatutoryAgeingPage } from "./pages/StatutoryAgeingPage";
-import { useRoute } from "./router";
+import { type ReactNode, useEffect, useState } from "react";
+
+import { type Engagement, getEngagement } from "./api";
+import { type Route, href, useRoute } from "./router";
 import { setActor, useActor } from "./actor";
-import { WorkflowNav } from "./components/WorkflowNav";
+import { WorkflowNav, stepShown } from "./components/WorkflowNav";
+
+/** A labelled slot on the right of the top bar. */
+function Slot({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="border-l border-white/20 pl-4 leading-tight">
+      <div className="text-xs text-white/65">{label}</div>
+      <div className="mt-0.5 text-sm font-semibold text-white">{children}</div>
+    </div>
+  );
+}
 
 /** Who is working. Typed once; kept on this computer; not checked (there is no sign-in). */
 function ActorBox() {
   const name = useActor();
   return (
-    <label className="flex items-center gap-2 text-sm text-slate-600">
-      <span className="hidden sm:inline">Who is working (your name, typed)</span>
-      <span className="sr-only sm:hidden">Who is working (your name, typed)</span>
+    <label className="block border-l border-white/20 pl-4 leading-tight">
+      <span aria-hidden="true" className="block text-xs text-white/65">
+        Preparer
+      </span>
+      <span className="sr-only">Who is working (your name, typed)</span>
       <input
-        className="w-44 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-400 focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-600/20"
-        placeholder="Your name"
+        className="mt-0.5 w-40 rounded-sm border border-white/30 bg-white/10 px-2 py-0.5 text-sm font-semibold text-white placeholder:font-normal placeholder:text-white/55 focus:border-white focus:outline-none"
+        placeholder="Type your name"
         maxLength={100}
         autoComplete="off"
         value={name}
@@ -34,23 +49,79 @@ function ActorBox() {
   );
 }
 
-function Header() {
+function Header({ route, engagement }: { route: Route; engagement: Engagement | null }) {
+  const id = "id" in route ? route.id : null;
+  const shown = id ? stepShown(route, id) : null;
+  const crumbs: { label: string; to?: string }[] = [{ label: "Engagements", to: "#/" }];
+  if (id && engagement) crumbs.push({ label: engagement.client_name, to: href({ name: "engagement", id }) });
+  if (shown) crumbs.push({ label: `${shown.step.number} ${shown.step.title}` });
+  const last = crumbs[crumbs.length - 1];
+  if (last) delete last.to;
   return (
-    <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
-      <div className="flex h-12 items-center justify-between gap-3 px-4 sm:px-6">
-        <a href="#/" aria-label="Trade Receivables" className="flex items-baseline gap-2">
-          <span className="font-semibold text-slate-900">Trade Receivables</span>
-          <span className="hidden text-sm text-slate-500 sm:inline">Audit working papers</span>
-        </a>
-        <ActorBox />
+    <header className="sticky top-0 z-10 bg-navy-900 text-white">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2 sm:px-6">
+        <div className="min-w-0">
+          <a href="#/" aria-label="Trade Receivables" className="text-[0.95rem] font-semibold text-white hover:underline">
+            Trade Receivables — Audit Working Papers
+          </a>
+          <nav aria-label="Breadcrumbs">
+            <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs text-white/70">
+              {crumbs.map((crumb, index) => (
+                <li key={index} className="flex min-w-0 items-center gap-1.5">
+                  {index > 0 && <span aria-hidden="true">/</span>}
+                  {crumb.to ? (
+                    <a href={crumb.to} className="truncate hover:text-white hover:underline">
+                      {crumb.label}
+                    </a>
+                  ) : (
+                    <span aria-current="page" className="truncate text-white/90">
+                      {crumb.label}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+        <div className="flex items-center gap-4">
+          {shown && <Slot label="Workpaper">WP {shown.step.number}</Slot>}
+          <ActorBox />
+          {id && (
+            <a
+              href={href({ name: "paper", id })}
+              className="rounded-sm border border-white/40 px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/10"
+            >
+              Sign-off workpaper
+            </a>
+          )}
+        </div>
       </div>
     </header>
   );
 }
 
+/** The engagement of the screen shown, for the top bar and the step list. */
+function useEngagement(id: string | null): Engagement | null {
+  const [found, setFound] = useState<Engagement | null>(null);
+  useEffect(() => {
+    setFound(null);
+    if (!id) return;
+    let wanted = true;
+    getEngagement(id).then(
+      (e) => wanted && setFound(e),
+      () => undefined,
+    );
+    return () => {
+      wanted = false;
+    };
+  }, [id]);
+  return found;
+}
+
 export function App() {
   const route = useRoute();
   const engagementId = "id" in route ? route.id : null;
+  const engagement = useEngagement(engagementId);
   return (
     <div className="min-h-screen text-slate-900">
       <a
@@ -63,18 +134,18 @@ export function App() {
       >
         Skip to the screen
       </a>
-      <Header />
+      <Header route={route} engagement={engagement} />
       <div className={engagementId ? "lg:flex" : undefined}>
         {/* Inside an engagement, its steps are listed on the left in the order of the work. */}
         {engagementId && (
-          <aside className="border-b border-slate-200 bg-white lg:sticky lg:top-12 lg:h-[calc(100vh-3rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-b-0">
-            <WorkflowNav route={route} id={engagementId} />
+          <aside className="border-b border-slate-200 bg-slate-50 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-b-0">
+            <WorkflowNav route={route} id={engagementId} engagement={engagement} />
           </aside>
         )}
       <main
         id="main"
         tabIndex={-1}
-        className={`min-w-0 flex-1 px-4 py-6 outline-none sm:px-6 ${engagementId ? "" : "mx-auto max-w-6xl"}`}
+        className={`min-w-0 flex-1 px-4 py-6 outline-none sm:px-8`}
       >
         {route.name === "engagements" && <EngagementsPage />}
         {/* The key clears forms and messages when a different engagement is opened. */}

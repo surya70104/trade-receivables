@@ -11,8 +11,8 @@ import { YEAR_NAME, formatDate, formatMoney } from "../format";
 import { useLoad } from "../useLoad";
 
 const RESULT: Record<CheckResult, [string, string]> = {
-  passed: ["Passed", "bg-green-100 text-green-900"],
-  failed: ["Failed", "bg-red-100 text-red-900"],
+  passed: ["Passed", "font-semibold text-green-700"],
+  failed: ["Failed", "font-semibold text-red-700"],
   not_checked: ["Not checked", "bg-slate-200 text-slate-800"],
 };
 

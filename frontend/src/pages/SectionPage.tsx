@@ -29,10 +29,11 @@ import { useAction } from "../useAction";
 
 const PHASE_NAME = { planning: "Planning", completion: "Completion" } as const;
 
+// Status is plain coloured text, not a badge.
 const STATUS_LOOK: Record<ShownStatus, string> = {
-  done: "bg-green-100 text-green-800 ring-green-600/20",
-  in_progress: "bg-amber-100 text-amber-800 ring-amber-600/20",
-  not_started: "bg-slate-100 text-slate-600 ring-slate-500/20",
+  done: "text-green-700",
+  in_progress: "text-amber-700",
+  not_started: "text-slate-600",
 };
 
 const RISK_LOOK: Record<string, string> = {
@@ -43,10 +44,8 @@ const RISK_LOOK: Record<string, string> = {
 
 export function StatusPill({ status }: { status: ShownStatus }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-medium ${STATUS_LOOK[status]}`}
-    >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
+    <span className={`inline-flex items-center text-sm font-semibold ${STATUS_LOOK[status]}`}>
+      {status === "done" && <span aria-hidden="true" className="mr-1">✓</span>}
       {STATUS_NAME[status]}
     </span>
   );
@@ -252,7 +251,7 @@ function Checklist({
   disabled: boolean;
 }) {
   return (
-    <fieldset className="rounded-lg border border-slate-200">
+    <fieldset className="border border-slate-200">
       <legend className="sr-only">Checklist</legend>
       <ul className="divide-y divide-slate-200">
         {fields.map((field) => (
@@ -260,7 +259,7 @@ function Checklist({
             <label className="flex cursor-pointer items-start gap-3 px-4 py-3 text-sm hover:bg-slate-50">
               <input
                 type="checkbox"
-                className="mt-0.5 size-4 accent-green-700"
+                className="mt-0.5 size-4 rounded-none"
                 checked={answers[field.key] === true}
                 disabled={disabled}
                 onChange={(e) => onChange(field.key, e.target.checked)}
@@ -418,20 +417,16 @@ function Form({
     section.key === "materiality"
       ? suggestedMateriality(String(answers.benchmark_amount ?? ""), String(answers.percentage ?? ""))
       : null;
-  const percent = needed.length ? Math.round((answered.length / needed.length) * 100) : 100;
 
   return (
     <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
-      <div className="rounded-md border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-3">
+      <div className="border border-slate-200 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-headrow px-5 py-2.5">
           <div>
             <h2 className="font-semibold text-slate-900">Questions</h2>
             <p className="text-sm text-slate-500">
               {answered.length} of {needed.length} required answers given
             </p>
-          </div>
-          <div className="h-1.5 w-40 overflow-hidden rounded-sm bg-slate-200" aria-hidden="true">
-            <div className="h-full bg-green-600" style={{ width: `${percent}%` }} />
           </div>
         </div>
         <div className="divide-y divide-slate-100">
@@ -479,12 +474,12 @@ function Form({
           })}
         </div>
       </div>
-      <div className="sticky bottom-0 flex flex-wrap items-center gap-3 rounded-md border border-slate-200 bg-white px-5 py-3 shadow-lg">
+      <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border border-slate-200 bg-slate-50 px-5 py-3">
         <button type="button" className={BUTTON_PLAIN} disabled={action.busy || locked} onClick={() => save("in_progress")}>
-          Save as in progress
+          Save Draft
         </button>
         <button type="button" className={BUTTON} disabled={action.busy || locked} onClick={() => save("done")}>
-          Save and mark done
+          Save and Mark Done
         </button>
         {changed && !action.busy && <span className="text-sm text-amber-700">Unsaved changes</span>}
         {message && !changed && (
@@ -511,9 +506,9 @@ function Form({
 
 function SideCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-md border border-slate-200 bg-white p-4">
-      <h2 className="text-sm font-semibold text-slate-700">{title}</h2>
-      <div className="mt-3">{children}</div>
+    <section className="border border-slate-200 bg-white">
+      <h2 className="border-b border-slate-200 bg-headrow px-4 py-2 text-sm font-semibold text-slate-900">{title}</h2>
+      <div className="p-4">{children}</div>
     </section>
   );
 }
@@ -558,9 +553,10 @@ export function SectionPage({ id, sectionKey }: { id: string; sectionKey: Sectio
   return (
     <div className="space-y-6">
       <EngagementHeading engagement={engagement} title={section.title} />
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-        <span className="text-slate-600">{section.standard}</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span className="text-slate-600">Standard: {section.standard}</span>
         <span aria-hidden="true" className="text-slate-300">|</span>
+        <span className="text-slate-600">Status:</span>
         <StatusPill status={status} />
       </div>
       <p className="max-w-4xl text-slate-700">{section.purpose}</p>
@@ -588,11 +584,14 @@ export function SectionPage({ id, sectionKey }: { id: string; sectionKey: Sectio
                 )}
               </ol>
             )}
-            <p className="mt-3 text-xs text-slate-400">Every save is kept. Names are typed and not checked.</p>
+            <p className="mt-3 text-xs text-slate-600">Every save is kept. Names are typed and not checked.</p>
           </SideCard>
-          <p className="px-1 text-xs text-slate-400">
-            {list.note} Year-end {formatDate(engagement.periods.find((p) => p.kind === "current")?.reporting_date ?? "")}.
-          </p>
+          <SideCard title={`Audit note · ${section.standard}`}>
+            <p className="text-sm text-slate-700">{section.purpose}</p>
+            <p className="mt-2 text-xs text-slate-600">
+              {list.note} Year-end {formatDate(engagement.periods.find((p) => p.kind === "current")?.reporting_date ?? "")}.
+            </p>
+          </SideCard>
         </aside>
       </div>
     </div>

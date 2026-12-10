@@ -1,45 +1,44 @@
 @import "tailwindcss";
 
 /*
- * The look: plain and dense, like audit software. Neutral grey surfaces, one dark
- * green for actions and "done", amber only for attention. Small corners, thin
- * borders, no decoration. The palettes below replace Tailwind's own slate, green
- * and amber, and the radius and shadow scales are flattened, so every screen
- * takes the look without changing its markup.
+ * The look: institutional audit working papers. Oxford navy header, cool grey canvas,
+ * white working surfaces, 1px grid borders, square 4px corners, no shadows, no pills.
+ * Forest green only for submit buttons and completion marks.
+ * Tailwind's own slate, green and amber are replaced, and the radius and shadow scales
+ * are flattened, so every screen takes the look without changing its markup.
  * Fonts are ones Windows already has: nothing is fetched from the internet.
  */
 @theme {
-  --font-sans: "Segoe UI", "Segoe UI Variable Text", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-sans);
-  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --font-mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
 
-  /* Neutral grey with a little blue: text, borders and surfaces. */
-  --color-slate-50: #f7f8fa;
-  --color-slate-100: #eff1f4;
-  --color-slate-200: #e1e4e9;
-  --color-slate-300: #c9ced6;
-  --color-slate-400: #98a0ac;
-  --color-slate-500: #69717e;
-  --color-slate-600: #535a66;
-  --color-slate-700: #3d434d;
-  --color-slate-800: #282d35;
-  --color-slate-900: #191d23;
-  --color-slate-950: #0f1216;
+  /* Grey: text #0f172a, grid borders #d0d7de, input borders #cbd5e1. */
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #eef1f5;
+  --color-slate-200: #d0d7de;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
 
-  /* One dark green: actions, the current step and "done". */
-  --color-green-50: #eef6f1;
-  --color-green-100: #d7ebdf;
-  --color-green-200: #b0d6bf;
-  --color-green-300: #82bb98;
-  --color-green-400: #55996f;
-  --color-green-500: #357c51;
-  --color-green-600: #276741;
-  --color-green-700: #1f5535;
-  --color-green-800: #1a462d;
-  --color-green-900: #153824;
-  --color-green-950: #0b2115;
+  /* Forest green (#157347): submit buttons and completion marks only. */
+  --color-green-50: #edf7f1;
+  --color-green-100: #d3ecdc;
+  --color-green-200: #a8d7b9;
+  --color-green-300: #74bb90;
+  --color-green-400: #449c69;
+  --color-green-500: #23834f;
+  --color-green-600: #157347;
+  --color-green-700: #11613b;
+  --color-green-800: #0e4f30;
+  --color-green-900: #0b4027;
+  --color-green-950: #062616;
 
-  /* Amber: attention and "in progress" only. */
   --color-amber-50: #fdf7e8;
   --color-amber-100: #f9ebc5;
   --color-amber-200: #f2d68d;
@@ -52,23 +51,33 @@
   --color-amber-900: #553718;
   --color-amber-950: #301c09;
 
-  --color-paper: #f4f5f7;
+  /* Oxford navy: the top bar, modal headers and links. */
+  --color-navy-50: #eef2f8;
+  --color-navy-100: #dce6f2;
+  --color-navy-200: #b9cce3;
+  --color-navy-700: #234574;
+  --color-navy-800: #1f3e68;
+  --color-navy-900: #1b365d;
 
-  /* Small corners everywhere. */
+  --color-canvas: #f4f6f9;
+  --color-headrow: #e9eef5;
+  --color-cream: #fef9e7;
+
+  /* Square 4px corners everywhere. */
+  --radius-sm: 3px;
   --radius-md: 4px;
-  --radius-lg: 5px;
-  --radius-xl: 6px;
-  --radius-2xl: 6px;
-  --radius-3xl: 6px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
 
-  /* Almost no shadow: surfaces are separated by borders. */
+  /* No drop shadows; only the modal is lifted. */
   --shadow-xs: none;
   --shadow-sm: none;
-  --shadow-md: 0 1px 2px rgb(15 18 22 / 0.06);
-  --shadow-lg: 0 2px 8px rgb(15 18 22 / 0.08);
-  --shadow-xl: 0 8px 24px rgb(15 18 22 / 0.14);
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: 0 12px 32px rgb(15 23 42 / 0.25);
 
-  /* Screens appear at once. */
   --animate-rise: none;
 }
 
@@ -78,7 +87,7 @@
   }
 
   body {
-    background-color: var(--color-paper);
+    background-color: var(--color-canvas);
     color: var(--color-slate-900);
     font-size: 0.9375rem;
   }
@@ -91,17 +100,7 @@
   }
 
   ::selection {
-    background-color: var(--color-green-100);
-  }
-
-  a,
-  button,
-  summary,
-  select,
-  input,
-  textarea {
-    transition-property: color, background-color, border-color;
-    transition-duration: 120ms;
+    background-color: var(--color-navy-100);
   }
 
   button:not(:disabled),
@@ -114,11 +113,11 @@
 
   input[type="checkbox"],
   input[type="radio"] {
-    accent-color: var(--color-green-700);
+    accent-color: var(--color-navy-900);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-green-600);
+    outline: 2px solid var(--color-navy-700);
     outline-offset: 1px;
   }
 
@@ -133,29 +132,35 @@
     cursor: pointer;
   }
 
-  input[type="file"]::file-selector-button:hover {
-    background: var(--color-slate-100);
-  }
-
-  /* Figures line up in columns. */
-  table {
+  /* Tables are ruled like ledgers: every cell has a 1px grid line; figures line up. */
+  main table {
+    border-collapse: collapse;
     font-variant-numeric: tabular-nums;
   }
 
-  /* Table headings look the same on every screen. */
+  main table th,
+  main table td {
+    border: 1px solid var(--color-slate-200);
+  }
+
   thead th {
-    background-color: var(--color-slate-50);
-    color: var(--color-slate-600);
-    font-size: 0.75rem;
+    background-color: var(--color-headrow);
+    color: var(--color-slate-800);
+    font-size: 0.8125rem;
     font-weight: 600;
-    border-bottom: 1px solid var(--color-slate-200);
+  }
+
+  tfoot th,
+  tfoot td {
+    background-color: var(--color-cream);
+    font-weight: 700;
   }
 
   tbody tr:hover {
     background-color: var(--color-slate-50);
   }
 
-  /* Hover lifts and slides are switched off: nothing on the screen moves. */
+  /* Nothing on the screen moves on hover. */
   [class*="hover\:-translate"]:hover,
   [class*="group-hover\:translate"],
   [class*="group-hover\:-translate"],

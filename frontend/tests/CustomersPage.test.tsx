@@ -70,8 +70,8 @@ describe("customer summary", () => {
       .getAllByRole("cell")
       .map((c) => c.textContent);
     expect(cells).toEqual([
-      "2", "₹900.00", "-₹100.00", "₹800.00", "100.00%",
-      "1", "₹70.00", "₹0.00", "₹70.00", "100.00%",
+      "2", "900.00", "-100.00", "800.00", "100.00%",
+      "1", "70.00", "0.00", "70.00", "100.00%",
     ]);
   });
 
@@ -91,7 +91,8 @@ describe("customer summary", () => {
 
     const total = await screen.findByRole("row", { name: /All customers/ });
 
-    expect(total).toHaveTextContent("₹1,300.00-₹300.00₹1,000.00");
+    // The "(₹)" is in the column headings, so the figures are shown without it.
+    expect(total).toHaveTextContent("1,300.00-300.001,000.00");
   });
 
   it("hides the previous year when there is none", async () => {

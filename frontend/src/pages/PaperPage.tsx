@@ -668,8 +668,8 @@ function Link({ to, children }: { to: Exclude<Route, { name: "not-found" }>; chi
 }
 
 const PHASE_STATUS = {
-  done: ["Done", "bg-green-100 text-green-800"],
-  in_progress: ["In progress", "bg-amber-100 text-amber-800"],
+  done: ["Done", "font-semibold text-green-700"],
+  in_progress: ["In progress", "font-semibold text-amber-700"],
   not_started: ["Not started", "bg-slate-100 text-slate-600"],
 } as const;
 
@@ -687,7 +687,7 @@ function PhaseSummary({ engagementId, sections }: { engagementId: string; sectio
                 <span className="text-xs text-slate-500">({section.standard})</span>
               </div>
               <div className="flex items-center gap-3">
-                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${look}`}>{label}</span>
+                <span className={`text-sm ${look}`}>{label}</span>
                 <a
                   className="text-sm underline"
                   href={href({ name: "section", id: engagementId, key: section.key as SectionKey })}

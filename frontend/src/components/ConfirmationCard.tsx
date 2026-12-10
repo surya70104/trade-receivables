@@ -23,9 +23,9 @@ import { BUTTON, BUTTON_PLAIN, CARD, ErrorMessage, INPUT } from "./Messages";
 import { SelectionForm } from "./SelectionForm";
 
 const GREY = "bg-slate-200 text-slate-800";
-const GREEN = "bg-green-100 text-green-900";
-const AMBER = "bg-amber-100 text-amber-900";
-const RED = "bg-red-100 text-red-900";
+const GREEN = "font-semibold text-green-700";
+const AMBER = "font-semibold text-amber-700";
+const RED = "font-semibold text-red-700";
 
 export const CONFIRMATION_STATUS: Record<ConfirmationStatus, [string, string]> = {
   selected: ["Chosen, not sent", GREY],

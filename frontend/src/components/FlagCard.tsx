@@ -31,8 +31,8 @@ function Badge({ response }: { response: SavedResponse | null }) {
   const colour = !response
     ? "bg-slate-200 text-slate-800"
     : response.status === "reviewed"
-      ? "bg-green-100 text-green-900"
-      : "bg-amber-100 text-amber-900";
+      ? "font-semibold text-green-700"
+      : "font-semibold text-amber-700";
   return (
     <span className={`rounded px-2 py-0.5 text-sm font-medium ${colour}`}>
       {response ? STATUS_TEXT[response.status] : "No response"}

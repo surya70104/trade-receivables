@@ -93,7 +93,7 @@ describe("planning and completion sections", () => {
     fireEvent.change(screen.getByLabelText(/Details of the concern/), { target: { value: "Resolved." } });
     fireEvent.click(within(screen.getByRole("radiogroup", { name: "Independence confirmed" })).getByRole("radio", { name: "Yes" }));
     expect(screen.getByText("3 of 4 required answers given")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Save as in progress" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save Draft" }));
 
     await waitFor(() => expect(server.sent(save("acceptance"))).toHaveLength(1));
     expect(body(server, "acceptance")).toEqual({
@@ -111,7 +111,7 @@ describe("planning and completion sections", () => {
     fireEvent.click(concern.getByRole("radio", { name: "Yes" }));
     fireEvent.change(screen.getByLabelText(/Details of the concern/), { target: { value: "Gone" } });
     fireEvent.click(concern.getByRole("radio", { name: "No" }));
-    fireEvent.click(screen.getByRole("button", { name: "Save and mark done" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save and Mark Done" }));
 
     await waitFor(() => expect(server.sent(save("acceptance"))).toHaveLength(1));
     expect(body(server, "acceptance").answers).toEqual({ concern: "no" });
@@ -123,7 +123,7 @@ describe("planning and completion sections", () => {
       [save("acceptance")]: () => answer({ detail: "Nothing was saved. To mark this section done, answer: Date of decision." }, 400),
     });
     await screen.findByRole("heading", { name: "Engagement acceptance" });
-    fireEvent.click(screen.getByRole("button", { name: "Save and mark done" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save and Mark Done" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("answer: Date of decision");
     expect(screen.getAllByText("Answer needed")).toHaveLength(3);
@@ -135,7 +135,7 @@ describe("planning and completion sections", () => {
 
     fireEvent.click(within(screen.getByRole("radiogroup", { name: "Existence risk" })).getByRole("radio", { name: "high" }));
     fireEvent.change(screen.getByLabelText("Existence planned response"), { target: { value: "Confirm balances." } });
-    fireEvent.click(screen.getByRole("button", { name: "Save as in progress" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save Draft" }));
 
     await waitFor(() => expect(server.sent(save("risk_response"))).toHaveLength(1));
     expect(body(server, "risk_response").answers).toEqual({
@@ -151,7 +151,7 @@ describe("planning and completion sections", () => {
       within(screen.getByRole("radiogroup", { name: "Cut-off risk" })).getByRole("radio", { name: "medium" }).click();
       fireEvent.change(screen.getByLabelText("Cut-off planned response"), { target: { value: "Test cut-off." } });
     });
-    fireEvent.click(screen.getByRole("button", { name: "Save as in progress" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save Draft" }));
 
     await waitFor(() => expect(server.sent(save("risk_response"))).toHaveLength(1));
     expect(body(server, "risk_response").answers).toEqual({
@@ -166,7 +166,7 @@ describe("planning and completion sections", () => {
     expect(screen.getByRole("checkbox", { name: "Gives the form of the report" })).toBeChecked();
     expect(screen.getByText("Fees")).toBeInTheDocument();
     expect(screen.getByText("Optional")).toBeInTheDocument();
-    expect(within(screen.getByRole("main")).getByText(/Planning · Step 1\.2$/)).toBeInTheDocument();
+    expect(within(screen.getByRole("main")).getByText("WP 1.2")).toBeInTheDocument();
     expect(screen.getAllByText("Done").length).toBeGreaterThan(0);
   });
 
@@ -174,7 +174,7 @@ describe("planning and completion sections", () => {
     window.localStorage.clear();
     const server = open("acceptance");
     await screen.findByRole("heading", { name: "Engagement acceptance" });
-    fireEvent.click(screen.getByRole("button", { name: "Save as in progress" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save Draft" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Type your name");
     expect(server.sent(save("acceptance"))).toHaveLength(0);

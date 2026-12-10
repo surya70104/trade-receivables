@@ -48,8 +48,8 @@ function Nature({ bill }: { bill: Bill }) {
     <>
       {bill.nature && (
         <span
-          className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-            bill.nature === "not_trade" ? "bg-red-100 text-red-900" : "bg-green-100 text-green-900"
+          className={`inline-block text-xs ${
+            bill.nature === "not_trade" ? "font-semibold text-red-700" : "text-slate-700"
           }`}
         >
           {NATURE_NAME[bill.nature] ?? bill.nature}

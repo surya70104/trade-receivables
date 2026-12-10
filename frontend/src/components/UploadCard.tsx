@@ -64,7 +64,7 @@ export function UploadCard({
         </h2>
         <p className="mt-2 text-sm">
           Filled template (.xlsx): <strong>{loaded}</strong>{" "}
-          <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-900">
+          <span className="text-sm font-semibold text-green-700">
             Loaded
           </span>
         </p>

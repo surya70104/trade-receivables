@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { EngagementsPage } from "../src/pages/EngagementsPage";
@@ -16,7 +16,7 @@ function fillForm() {
   fill("Current year-end", "2026-03-31");
 }
 
-const submit = () => fireEvent.click(screen.getByRole("button", { name: "Create" }));
+const submit = () => fireEvent.click(screen.getByRole("button", { name: "Create Engagement" }));
 
 describe("engagement list", () => {
   it("shows loading and then each engagement with its year-end", async () => {
@@ -115,9 +115,10 @@ describe("new engagement", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Create engagement" }));
 
     expect(screen.getByLabelText("Client address")).toBeRequired();
-    expect(screen.getByLabelText("Type of audit")).toBeRequired();
-    expect(screen.getByRole("option", { name: "Statutory audit" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Tax audit" })).toBeInTheDocument();
+    const type = screen.getByLabelText("Type of audit");
+    expect(type).toBeRequired();
+    expect(within(type).getByRole("option", { name: "Statutory audit" })).toBeInTheDocument();
+    expect(within(type).getByRole("option", { name: "Tax audit" })).toBeInTheDocument();
   });
 
   it("sends the previous year-end when given", async () => {
@@ -198,7 +199,7 @@ describe("new engagement", () => {
     });
     render(<EngagementsPage />);
     fillForm();
-    const form = screen.getByRole("button", { name: "Create" }).closest("form");
+    const form = screen.getByRole("button", { name: "Create Engagement" }).closest("form");
 
     fireEvent.submit(form as HTMLFormElement);
     fireEvent.submit(form as HTMLFormElement);
